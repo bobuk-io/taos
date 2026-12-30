@@ -1,0 +1,119 @@
+<Project>
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>obj/portable/</BaseIntermediateOutputPath>
+  </PropertyGroup>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <OutputPath>bin/portable/</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.13" />
+    <!-- The five tests, then every file of the client they lead to: a part of InteropSmoke.csproj's list without Windows' own APIs. -->
+    <Compile Include="PortableFilesProgram.cs" />
+    <Compile Include="TaoTestIdentity.cs" />
+    <Compile Include="TaoBlobFilesTests.cs" />
+    <Compile Include="TaoFileTransferTests.cs" />
+    <Compile Include="TaoStoreScopeTests.cs" />
+    <Compile Include="TaoHistorySearchTests.cs" />
+    <Compile Include="../TaoAccountRegistry.cs" />
+    <Compile Include="../TaoApiHttp.cs" />
+    <Compile Include="../TaoBlobCache.cs" />
+    <Compile Include="../TaoBlobCrypto.cs" />
+    <Compile Include="../TaoBotContent.cs" />
+    <Compile Include="../TaoCallTiles.cs" />
+    <Compile Include="../TaoCallWire.cs" />
+    <Compile Include="../TaoChatMutes.cs" />
+    <Compile Include="../TaoClock.cs" />
+    <Compile Include="../TaoContactBundle.cs" />
+    <Compile Include="../TaoContactCards.cs" />
+    <Compile Include="../TaoContentSecurity.cs" />
+    <Compile Include="../TaoCore.cs" />
+    <Compile Include="../TaoCoreSecurity.cs" />
+    <Compile Include="../TaoDeviceKeys.cs" />
+    <Compile Include="../TaoEnvelopeVerification.cs" />
+    <Compile Include="../TaoFileTransfer.cs" />
+    <Compile Include="../TaoFileVault.cs" />
+    <Compile Include="../TaoFileVaultSession.cs" />
+    <Compile Include="../TaoForwarding.cs" />
+    <Compile Include="../TaoFreeze.cs" />
+    <Compile Include="../TaoGroups.cs" />
+    <Compile Include="../TaoHistorySearch.cs" />
+    <Compile Include="../TaoInvitation.cs" />
+    <Compile Include="../TaoKeyChainBook.cs" />
+    <Compile Include="../TaoKeyPinning.cs" />
+    <Compile Include="../TaoLink.cs" />
+    <Compile Include="../TaoLinkPreview.cs" />
+    <Compile Include="../TaoLinkPreviewFetcher.cs" />
+    <Compile Include="../TaoLocalSeal.cs" />
+    <Compile Include="../TaoLocalStore.Blocks.cs" />
+    <Compile Include="../TaoLocalStore.Calls.cs" />
+    <Compile Include="../TaoLocalStore.ChatList.cs" />
+    <Compile Include="../TaoLocalStore.ContentSecurity.cs" />
+    <Compile Include="../TaoLocalStore.Deletions.cs" />
+    <Compile Include="../TaoLocalStore.Drafts.cs" />
+    <Compile Include="../TaoLocalStore.FileVault.cs" />
+    <Compile Include="../TaoLocalStore.Forwarding.cs" />
+    <Compile Include="../TaoLocalStore.Groups.cs" />
+    <Compile Include="../TaoLocalStore.History.cs" />
+    <Compile Include="../TaoLocalStore.HistorySearch.cs" />
+    <Compile Include="../TaoLocalStore.KeyChainMarks.cs" />
+    <Compile Include="../TaoLocalStore.KeyReissue.cs" />
+    <Compile Include="../TaoLocalStore.Locations.cs" />
+    <Compile Include="../TaoLocalStore.Outbox.cs" />
+    <Compile Include="../TaoLocalStore.Pages.cs" />
+    <Compile Include="../TaoLocalStore.Previews.cs" />
+    <Compile Include="../TaoLocalStore.ReadState.cs" />
+    <Compile Include="../TaoLocalStore.Replies.cs" />
+    <Compile Include="../TaoLocalStore.RetainedControls.cs" />
+    <Compile Include="../TaoLocalStore.Sealing.cs" />
+    <Compile Include="../TaoLocalStore.State.cs" />
+    <Compile Include="../TaoLocalStore.SystemMessages.cs" />
+    <Compile Include="../TaoLocalStore.UpdateOrder.cs" />
+    <Compile Include="../TaoLocalStore.We.cs" />
+    <Compile Include="../TaoLocalStore.cs" />
+    <Compile Include="../TaoLocalStoreKey.cs" />
+    <Compile Include="../TaoLocalStoreOpening.cs" />
+    <Compile Include="../TaoLocation.cs" />
+    <Compile Include="../TaoMarkdown.cs" />
+    <Compile Include="../TaoMessageDeletion.cs" />
+    <Compile Include="../TaoNotificationSounds.cs" />
+    <Compile Include="../TaoOutbox.cs" />
+    <Compile Include="../TaoReadState.cs" />
+    <Compile Include="../TaoReplies.cs" />
+    <Compile Include="../TaoReport.cs" />
+    <Compile Include="../TaoResponseBytes.cs" />
+    <Compile Include="../TaoSavedMessages.cs" />
+    <Compile Include="../TaoServerAddress.cs" />
+    <Compile Include="../TaoServerClient.Calls.cs" />
+    <Compile Include="../TaoServerClient.Details.cs" />
+    <Compile Include="../TaoServerClient.DeviceKeys.cs" />
+    <Compile Include="../TaoServerClient.Mutes.cs" />
+    <Compile Include="../TaoServerClient.Orders.cs" />
+    <Compile Include="../TaoServerClient.RetiredKeys.cs" />
+    <Compile Include="../TaoServerClient.Transfers.cs" />
+    <Compile Include="../TaoServerClient.cs" />
+    <Compile Include="../TaoServerFacts.cs" />
+    <Compile Include="../TaoSettingValues.cs" />
+    <Compile Include="../TaoSignOut.cs" />
+    <Compile Include="../TaoSignedOrders.cs" />
+    <Compile Include="../TaoStoreScope.cs" />
+    <Compile Include="../TaoSystemMessages.cs" />
+    <Compile Include="../TaoTechnical.cs" />
+    <Compile Include="../TaoText.Ui.cs" />
+    <Compile Include="../TaoText.cs" />
+    <Compile Include="../TaoTimestamp.cs" />
+    <Compile Include="../TaoTransferV2.cs" />
+    <Compile Include="../TaoTrustAndTransfer.cs" />
+    <Compile Include="../TaoUpdateOrder.cs" />
+    <Compile Include="../TaoWe.cs" />
+    <Compile Include="../TaoWipe.cs" />
+    <!-- The stores check keys through the core. -->
+    <Content Include="../Native/tao_core.dll" Link="tao_core.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('../Native/tao_core.dll')" />
+  </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+</Project>

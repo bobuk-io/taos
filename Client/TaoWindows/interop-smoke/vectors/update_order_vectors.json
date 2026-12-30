@@ -1,0 +1,240 @@
+{
+  "about": "docs/protocol.md \"Reactions, Edits, Read Receipts, and Streaming\": the order of updates to one message. An update's key is (t, message_id): t is the payload's edited_at or reacted_at, else the envelope's signed sent_at; message_id is the envelope's transport id; keys compare t first, then message_id byte for byte. An edit applies only above the message's stored key; a reaction keeps, per reactor and emoji, the latest add or remove (a remove is a tombstone). Stream deltas with seq apply in seq order from 1, a repeat (by seq or message_id) is dropped and a gap waits; nothing applies after done, done itself once. Each case starts from a message with text \"original\" (streams: an empty streaming anchor) and applies the updates in the order listed. Run by Bot/tests/test_update_order.py (a reference implementation), the Mac's TaoUpdateOrderTests (an embedded copy) and Android's TaoUpdateOrderTest; written by hand.",
+  "edits": [
+    {
+      "name": "edits in order",
+      "updates": [
+        {"text": "one", "edited_at": 1000, "sent_at": 1000, "message_id": "e-1"},
+        {"text": "two", "edited_at": 2000, "sent_at": 2000, "message_id": "e-2"}
+      ],
+      "text": "two",
+      "edited": true
+    },
+    {
+      "name": "an older edit delivered again does not roll the text back",
+      "updates": [
+        {"text": "one", "edited_at": 1000, "sent_at": 1000, "message_id": "e-1"},
+        {"text": "two", "edited_at": 2000, "sent_at": 2000, "message_id": "e-2"},
+        {"text": "one", "edited_at": 1000, "sent_at": 1000, "message_id": "e-1"}
+      ],
+      "text": "two",
+      "edited": true
+    },
+    {
+      "name": "edits out of order: the newest wins",
+      "updates": [
+        {"text": "two", "edited_at": 2000, "sent_at": 2000, "message_id": "e-2"},
+        {"text": "one", "edited_at": 1000, "sent_at": 1000, "message_id": "e-1"}
+      ],
+      "text": "two",
+      "edited": true
+    },
+    {
+      "name": "the same time: the bigger transport id wins, whatever arrives last",
+      "updates": [
+        {"text": "from b", "edited_at": 1000, "sent_at": 1000, "message_id": "b"},
+        {"text": "from a", "edited_at": 1000, "sent_at": 1000, "message_id": "a"}
+      ],
+      "text": "from b",
+      "edited": true
+    },
+    {
+      "name": "the same key again is nothing",
+      "updates": [
+        {"text": "one", "edited_at": 1000, "sent_at": 1000, "message_id": "e-1"},
+        {"text": "forged twin", "edited_at": 1000, "sent_at": 1000, "message_id": "e-1"}
+      ],
+      "text": "one",
+      "edited": true
+    },
+    {
+      "name": "edited_at decides, not the envelope's sent_at",
+      "updates": [
+        {"text": "later edit", "edited_at": 3000, "sent_at": 1000, "message_id": "e-1"},
+        {"text": "earlier edit", "edited_at": 2000, "sent_at": 9000, "message_id": "e-2"}
+      ],
+      "text": "later edit",
+      "edited": true
+    },
+    {
+      "name": "an older sender without edited_at: sent_at stands in",
+      "updates": [
+        {"text": "two", "edited_at": null, "sent_at": 2000, "message_id": "e-2"},
+        {"text": "one", "edited_at": null, "sent_at": 1000, "message_id": "e-1"}
+      ],
+      "text": "two",
+      "edited": true
+    },
+    {
+      "name": "no update: the message stays as sent",
+      "updates": [],
+      "text": "original",
+      "edited": false
+    }
+  ],
+  "reactions": [
+    {
+      "name": "add, then remove",
+      "updates": [
+        {"reactor": "anna", "emoji": "👍", "action": "add", "reacted_at": 1000, "sent_at": 1000, "message_id": "r-1"},
+        {"reactor": "anna", "emoji": "👍", "action": "remove", "reacted_at": 2000, "sent_at": 2000, "message_id": "r-2"}
+      ],
+      "reactions": {}
+    },
+    {
+      "name": "a replayed add after the remove changes nothing (the remove is a tombstone)",
+      "updates": [
+        {"reactor": "anna", "emoji": "👍", "action": "add", "reacted_at": 1000, "sent_at": 1000, "message_id": "r-1"},
+        {"reactor": "anna", "emoji": "👍", "action": "remove", "reacted_at": 2000, "sent_at": 2000, "message_id": "r-2"},
+        {"reactor": "anna", "emoji": "👍", "action": "add", "reacted_at": 1000, "sent_at": 1000, "message_id": "r-1"}
+      ],
+      "reactions": {}
+    },
+    {
+      "name": "a remove that comes before its add",
+      "updates": [
+        {"reactor": "anna", "emoji": "👍", "action": "remove", "reacted_at": 2000, "sent_at": 2000, "message_id": "r-2"},
+        {"reactor": "anna", "emoji": "👍", "action": "add", "reacted_at": 1000, "sent_at": 1000, "message_id": "r-1"}
+      ],
+      "reactions": {}
+    },
+    {
+      "name": "add again later",
+      "updates": [
+        {"reactor": "anna", "emoji": "👍", "action": "add", "reacted_at": 1000, "sent_at": 1000, "message_id": "r-1"},
+        {"reactor": "anna", "emoji": "👍", "action": "remove", "reacted_at": 2000, "sent_at": 2000, "message_id": "r-2"},
+        {"reactor": "anna", "emoji": "👍", "action": "add", "reacted_at": 3000, "sent_at": 3000, "message_id": "r-3"}
+      ],
+      "reactions": {"👍": ["anna"]}
+    },
+    {
+      "name": "each reactor and each emoji apart",
+      "updates": [
+        {"reactor": "anna", "emoji": "👍", "action": "add", "reacted_at": 1000, "sent_at": 1000, "message_id": "r-1"},
+        {"reactor": "boris", "emoji": "👍", "action": "add", "reacted_at": 1500, "sent_at": 1500, "message_id": "r-2"},
+        {"reactor": "anna", "emoji": "🎉", "action": "add", "reacted_at": 1200, "sent_at": 1200, "message_id": "r-3"},
+        {"reactor": "boris", "emoji": "👍", "action": "remove", "reacted_at": 1400, "sent_at": 1400, "message_id": "r-4"},
+        {"reactor": "anna", "emoji": "🎉", "action": "remove", "reacted_at": 1300, "sent_at": 1300, "message_id": "r-5"}
+      ],
+      "reactions": {"👍": ["anna", "boris"]}
+    },
+    {
+      "name": "the same time: the bigger transport id wins",
+      "updates": [
+        {"reactor": "anna", "emoji": "👍", "action": "remove", "reacted_at": 1000, "sent_at": 1000, "message_id": "b"},
+        {"reactor": "anna", "emoji": "👍", "action": "add", "reacted_at": 1000, "sent_at": 1000, "message_id": "a"}
+      ],
+      "reactions": {}
+    },
+    {
+      "name": "an older sender without reacted_at: sent_at stands in",
+      "updates": [
+        {"reactor": "anna", "emoji": "👍", "action": "add", "reacted_at": null, "sent_at": 3000, "message_id": "r-3"},
+        {"reactor": "anna", "emoji": "👍", "action": "remove", "reacted_at": null, "sent_at": 2000, "message_id": "r-2"}
+      ],
+      "reactions": {"👍": ["anna"]}
+    }
+  ],
+  "streams": [
+    {
+      "name": "numbered deltas in order, then done",
+      "updates": [
+        {"state": "append", "delta": "Hel", "seq": 1, "message_id": "s-1"},
+        {"state": "append", "delta": "lo", "seq": 2, "message_id": "s-2"},
+        {"state": "done", "text": "Hello", "message_id": "s-3"}
+      ],
+      "text": "Hello",
+      "streaming": false
+    },
+    {
+      "name": "a repeated delta is dropped",
+      "updates": [
+        {"state": "append", "delta": "Hel", "seq": 1, "message_id": "s-1"},
+        {"state": "append", "delta": "Hel", "seq": 1, "message_id": "s-1"},
+        {"state": "append", "delta": "lo", "seq": 2, "message_id": "s-2"}
+      ],
+      "text": "Hello",
+      "streaming": true
+    },
+    {
+      "name": "the same seq under another transport id is still a repeat",
+      "updates": [
+        {"state": "append", "delta": "Hel", "seq": 1, "message_id": "s-1"},
+        {"state": "append", "delta": "XX", "seq": 1, "message_id": "s-9"}
+      ],
+      "text": "Hel",
+      "streaming": true
+    },
+    {
+      "name": "a gap waits for the missing delta",
+      "updates": [
+        {"state": "append", "delta": "A", "seq": 1, "message_id": "s-1"},
+        {"state": "append", "delta": "C", "seq": 3, "message_id": "s-3"},
+        {"state": "append", "delta": "D", "seq": 4, "message_id": "s-4"}
+      ],
+      "text": "A",
+      "streaming": true
+    },
+    {
+      "name": "the missing delta arrives and the waiting ones follow",
+      "updates": [
+        {"state": "append", "delta": "A", "seq": 1, "message_id": "s-1"},
+        {"state": "append", "delta": "C", "seq": 3, "message_id": "s-3"},
+        {"state": "append", "delta": "B", "seq": 2, "message_id": "s-2"},
+        {"state": "append", "delta": "D", "seq": 4, "message_id": "s-4"}
+      ],
+      "text": "ABCD",
+      "streaming": true
+    },
+    {
+      "name": "done fills the gap with the whole text",
+      "updates": [
+        {"state": "append", "delta": "A", "seq": 1, "message_id": "s-1"},
+        {"state": "append", "delta": "C", "seq": 3, "message_id": "s-3"},
+        {"state": "done", "text": "ABC", "message_id": "s-4"}
+      ],
+      "text": "ABC",
+      "streaming": false
+    },
+    {
+      "name": "nothing after done",
+      "updates": [
+        {"state": "append", "delta": "Hi", "seq": 1, "message_id": "s-1"},
+        {"state": "done", "text": "Hi", "message_id": "s-2"},
+        {"state": "append", "delta": " again", "seq": 2, "message_id": "s-3"},
+        {"state": "append", "delta": " and again", "message_id": "s-4"},
+        {"state": "done", "text": "Something else", "message_id": "s-5"}
+      ],
+      "text": "Hi",
+      "streaming": false
+    },
+    {
+      "name": "a replayed done changes nothing",
+      "updates": [
+        {"state": "done", "text": "Final", "message_id": "s-2"},
+        {"state": "done", "text": "Final", "message_id": "s-2"}
+      ],
+      "text": "Final",
+      "streaming": false
+    },
+    {
+      "name": "an older sender's deltas without seq go by arrival, a repeat by transport id dropped",
+      "updates": [
+        {"state": "append", "delta": "Hel", "message_id": "s-1"},
+        {"state": "append", "delta": "lo", "message_id": "s-2"},
+        {"state": "append", "delta": "lo", "message_id": "s-2"}
+      ],
+      "text": "Hello",
+      "streaming": true
+    },
+    {
+      "name": "done without text keeps what was streamed",
+      "updates": [
+        {"state": "append", "delta": "Hey", "seq": 1, "message_id": "s-1"},
+        {"state": "done", "message_id": "s-2"}
+      ],
+      "text": "Hey",
+      "streaming": false
+    }
+  ]
+}

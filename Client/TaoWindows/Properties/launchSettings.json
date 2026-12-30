@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "TaoWindows (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "TaoWindows (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

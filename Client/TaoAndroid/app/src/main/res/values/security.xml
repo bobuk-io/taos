@@ -33,10 +33,10 @@
     <string name="welcome_invitation">I Have an Invitation</string>
     <string name="welcome_transfer">Transfer from Another Device</string>
     <string name="invite_title">Invitation</string>
-    <string name="invite_body">Scan the invitation\'s QR code or paste the invitation code or link.</string>
+    <string name="invite_body">Scan the invitation\'s Baukode or paste the invitation code or link.</string>
     <string name="invite_field">Invitation code or link</string>
-    <string name="invite_scan">Scan QR Code</string>
-    <string name="invite_need_link">Paste the whole invitation link or scan its QR code: the code alone doesn\'t say which server it is for.</string>
+    <string name="invite_scan">Scan Baukode</string>
+    <string name="invite_need_link">Paste the whole invitation link or scan its Baukode: the code alone doesn\'t say which server it is for.</string>
     <string name="invite_https_only">This link points to a server without HTTPS. TaoS connects only over HTTPS.</string>
     <string name="wiped_title">This device was erased</string>
     <string name="wiped_body_admin">The server\'s administrator erased TaoS on this device. The account, its messages and files are no longer here.</string>

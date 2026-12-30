@@ -352,7 +352,7 @@ private fun TaoGroupMemberRow(member: TaoGroupMemberView, removable: Boolean, on
 
 /**
  * A member's card (docs/group-chats.md §4.2, §6.3): its name and account id, the safety code with it and
- * its QR, Mark as Verified, the changed key with Accept New Key, and Message when it is a contact. Inside
+ * its Baukode, Mark as Verified, the changed key with Accept New Key, and Message when it is a contact. Inside
  * Group Info: the open chat stays the group.
  */
 @Composable
@@ -392,7 +392,7 @@ private fun TaoGroupMemberCard(repository: TaoRepository, member: TaoGroupMember
                 SelectionContainer {
                     Text(TaoKeyPinning.formatted(digits), fontFamily = FontFamily.Monospace, fontSize = 17.sp, lineHeight = 24.sp, color = colors.incomingText)
                 }
-                link?.let { TaoQrCode(it, 160.dp) }
+                link?.let { TaoCode(TaoCodeContent(it), 320.dp, stringResource(R.string.baukode_safety_label)) }
                 TaoInfoNote(stringResource(R.string.safety_code_compare, member.name))
                 if (member.verified) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -93,7 +93,7 @@ call has not accepted would be heard. Without it the library's device module is 
 
 ## Pictures
 
-- **Own**: `MediaCapture` with a `MediaFrameReader`, as the QR scanner has it, at most 1280 × 720, Bgra8. VP8, 1.7 Mbit/s, 30 frames, one layer. The camera's track is made once; off and on only mutes it, so there is one sender.
+- **Own**: `MediaCapture` with a `MediaFrameReader`, as the code scanner has it, at most 1280 × 720, Bgra8. VP8, 1.7 Mbit/s, 30 frames, one layer. The camera's track is made once; off and on only mutes it, so there is one sender.
 - **The peer's**: `VideoStream` in the library's `BGRA`, one frame in the queue. The library hands that type to libyuv's `ARGB`, which is B, G, R, A in memory, as Bgra8. **[run]** the colours. Phones send pictures lying on their side; the client turns them.
 - **On the screen**: a `SoftwareBitmapSource` for each view; a frame that comes while the last one is drawn is left out. **[run]** the processor's load at 720p.
 

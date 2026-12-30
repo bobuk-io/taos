@@ -735,6 +735,18 @@ internal object IntegrityCheckingUniffiLib {
     }
 
     internal fun ensureInitialized() = Unit
+    external fun uniffi_tao_core_checksum_func_baukode_raster(
+    ): Int
+    external fun uniffi_tao_core_checksum_func_baukode_read(
+    ): Int
+    external fun uniffi_tao_core_checksum_func_baukode_read_yuv(
+    ): Int
+    external fun uniffi_tao_core_checksum_func_baukode_server_mark(
+    ): Int
+    external fun uniffi_tao_core_checksum_func_baukode_style(
+    ): Int
+    external fun uniffi_tao_core_checksum_func_baukode_write(
+    ): Int
     external fun uniffi_tao_core_checksum_func_canonical_group_document(
     ): Int
     external fun uniffi_tao_core_checksum_func_canonical_group_leave(
@@ -1076,6 +1088,18 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_tao_core_fn_method_taotransferoffer_verify_join(`ptr`: Long,`transferId`: RustBuffer.ByValue,`publicKey`: RustBuffer.ByValue,`label`: RustBuffer.ByValue,`proof`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Byte
+    external fun uniffi_tao_core_fn_func_baukode_raster(`text`: RustBuffer.ByValue,`pixels`: Int,`size`: RustBuffer.ByValue,`mark`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_tao_core_fn_func_baukode_read(`pixels`: RustBuffer.ByValue,`width`: Int,`height`: Int,`rowStride`: Int,`format`: RustBuffer.ByValue,`budgetMs`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_tao_core_fn_func_baukode_read_yuv(`width`: Int,`height`: Int,`y`: RustBuffer.ByValue,`u`: RustBuffer.ByValue,`v`: RustBuffer.ByValue,`budgetMs`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_tao_core_fn_func_baukode_server_mark(`origin`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Int
+    external fun uniffi_tao_core_fn_func_baukode_style(uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_tao_core_fn_func_baukode_write(`text`: RustBuffer.ByValue,`size`: RustBuffer.ByValue,`mark`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_tao_core_fn_func_canonical_group_document(`document`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_tao_core_fn_func_canonical_group_leave(`groupId`: RustBuffer.ByValue,`leave`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
@@ -1283,6 +1307,24 @@ private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
 }
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
+    if ((lib.uniffi_tao_core_checksum_func_baukode_raster() and 0xFFFF) != 61681) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_tao_core_checksum_func_baukode_read() and 0xFFFF) != 26774) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_tao_core_checksum_func_baukode_read_yuv() and 0xFFFF) != 39403) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_tao_core_checksum_func_baukode_server_mark() and 0xFFFF) != 31319) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_tao_core_checksum_func_baukode_style() and 0xFFFF) != 58690) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_tao_core_checksum_func_baukode_write() and 0xFFFF) != 8667) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_tao_core_checksum_func_canonical_group_document() and 0xFFFF) != 5514) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1740,6 +1782,33 @@ private class AndroidSystemCleanable(
 /**
  * @suppress
  */
+public object FfiConverterUByte: FfiConverter<UByte, Byte> {
+    override fun lift(value: Byte): UByte {
+        return value.toUByte()
+    }
+
+    fun lift(value: Int): UByte {
+        return value.toUByte()
+    }
+
+    override fun read(buf: ByteBuffer): UByte {
+        return lift(buf.get())
+    }
+
+    override fun lower(value: UByte): Byte {
+        return value.toByte()
+    }
+
+    override fun allocationSize(value: UByte) = 1UL
+
+    override fun write(value: UByte, buf: ByteBuffer) {
+        buf.put(value.toByte())
+    }
+}
+
+/**
+ * @suppress
+ */
 public object FfiConverterUInt: FfiConverter<UInt, Int> {
     override fun lift(value: Int): UInt {
         return value.toUInt()
@@ -1757,6 +1826,29 @@ public object FfiConverterUInt: FfiConverter<UInt, Int> {
 
     override fun write(value: UInt, buf: ByteBuffer) {
         buf.putInt(value.toInt())
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterInt: FfiConverter<Int, Int> {
+    override fun lift(value: Int): Int {
+        return value
+    }
+
+    override fun read(buf: ByteBuffer): Int {
+        return buf.getInt()
+    }
+
+    override fun lower(value: Int): Int {
+        return value
+    }
+
+    override fun allocationSize(value: Int) = 4UL
+
+    override fun write(value: Int, buf: ByteBuffer) {
+        buf.putInt(value)
     }
 }
 
@@ -1803,6 +1895,29 @@ public object FfiConverterLong: FfiConverter<Long, Long> {
 
     override fun write(value: Long, buf: ByteBuffer) {
         buf.putLong(value)
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterDouble: FfiConverter<Double, Double> {
+    override fun lift(value: Double): Double {
+        return value
+    }
+
+    override fun read(buf: ByteBuffer): Double {
+        return buf.getDouble()
+    }
+
+    override fun lower(value: Double): Double {
+        return value
+    }
+
+    override fun allocationSize(value: Double) = 8UL
+
+    override fun write(value: Double, buf: ByteBuffer) {
+        buf.putDouble(value)
     }
 }
 
@@ -3840,6 +3955,407 @@ public object FfiConverterTypeTaoTransferOffer: FfiConverter<TaoTransferOffer, L
 
 
 
+data class BaukodeCell (
+    /**
+     * Its place in `BaukodeStyle.palette`.
+     */
+    var `color`: kotlin.Int
+    , 
+    var `shape`: BaukodeShape
+    , 
+    /**
+     * Where a triangle has its right angle: 0 top left, 1 top right, 2 bottom right, 3 bottom left;
+     * 0 for the other shapes.
+     */
+    var `corner`: kotlin.Int
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBaukodeCell: FfiConverterRustBuffer<BaukodeCell> {
+    override fun read(buf: ByteBuffer): BaukodeCell {
+        return BaukodeCell(
+            FfiConverterInt.read(buf),
+            FfiConverterTypeBaukodeShape.read(buf),
+            FfiConverterInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BaukodeCell) = (
+            FfiConverterInt.allocationSize(value.`color`) +
+            FfiConverterTypeBaukodeShape.allocationSize(value.`shape`) +
+            FfiConverterInt.allocationSize(value.`corner`)
+    )
+
+    override fun write(value: BaukodeCell, buf: ByteBuffer) {
+            FfiConverterInt.write(value.`color`, buf)
+            FfiConverterTypeBaukodeShape.write(value.`shape`, buf)
+            FfiConverterInt.write(value.`corner`, buf)
+    }
+}
+
+
+
+/**
+ * What to draw: `width` x `height` cells in reading order.
+ */
+data class BaukodeFigure (
+    var `width`: kotlin.Int
+    , 
+    var `height`: kotlin.Int
+    , 
+    var `kind`: BaukodeKind
+    , 
+    var `cells`: List<BaukodeCell>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBaukodeFigure: FfiConverterRustBuffer<BaukodeFigure> {
+    override fun read(buf: ByteBuffer): BaukodeFigure {
+        return BaukodeFigure(
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterTypeBaukodeKind.read(buf),
+            FfiConverterSequenceTypeBaukodeCell.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BaukodeFigure) = (
+            FfiConverterInt.allocationSize(value.`width`) +
+            FfiConverterInt.allocationSize(value.`height`) +
+            FfiConverterTypeBaukodeKind.allocationSize(value.`kind`) +
+            FfiConverterSequenceTypeBaukodeCell.allocationSize(value.`cells`)
+    )
+
+    override fun write(value: BaukodeFigure, buf: ByteBuffer) {
+            FfiConverterInt.write(value.`width`, buf)
+            FfiConverterInt.write(value.`height`, buf)
+            FfiConverterTypeBaukodeKind.write(value.`kind`, buf)
+            FfiConverterSequenceTypeBaukodeCell.write(value.`cells`, buf)
+    }
+}
+
+
+
+/**
+ * One plane of a `YUV_420_888` picture, as `ImageProxy.PlaneProxy` gives it.
+ */
+data class BaukodePlane (
+    var `data`: kotlin.ByteArray
+    , 
+    var `rowStride`: kotlin.Int
+    , 
+    var `pixelStride`: kotlin.Int
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBaukodePlane: FfiConverterRustBuffer<BaukodePlane> {
+    override fun read(buf: ByteBuffer): BaukodePlane {
+        return BaukodePlane(
+            FfiConverterByteArray.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BaukodePlane) = (
+            FfiConverterByteArray.allocationSize(value.`data`) +
+            FfiConverterInt.allocationSize(value.`rowStride`) +
+            FfiConverterInt.allocationSize(value.`pixelStride`)
+    )
+
+    override fun write(value: BaukodePlane, buf: ByteBuffer) {
+            FfiConverterByteArray.write(value.`data`, buf)
+            FfiConverterInt.write(value.`rowStride`, buf)
+            FfiConverterInt.write(value.`pixelStride`, buf)
+    }
+}
+
+
+
+data class BaukodePoint (
+    var `x`: kotlin.Double
+    , 
+    var `y`: kotlin.Double
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBaukodePoint: FfiConverterRustBuffer<BaukodePoint> {
+    override fun read(buf: ByteBuffer): BaukodePoint {
+        return BaukodePoint(
+            FfiConverterDouble.read(buf),
+            FfiConverterDouble.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BaukodePoint) = (
+            FfiConverterDouble.allocationSize(value.`x`) +
+            FfiConverterDouble.allocationSize(value.`y`)
+    )
+
+    override fun write(value: BaukodePoint, buf: ByteBuffer) {
+            FfiConverterDouble.write(value.`x`, buf)
+            FfiConverterDouble.write(value.`y`, buf)
+    }
+}
+
+
+
+/**
+ * RGBA without gaps, as `Bitmap.copyPixelsFromBuffer` takes it for `ARGB_8888`.
+ */
+data class BaukodeRaster (
+    var `width`: kotlin.Int
+    , 
+    var `height`: kotlin.Int
+    , 
+    var `rgba`: kotlin.ByteArray
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBaukodeRaster: FfiConverterRustBuffer<BaukodeRaster> {
+    override fun read(buf: ByteBuffer): BaukodeRaster {
+        return BaukodeRaster(
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterByteArray.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BaukodeRaster) = (
+            FfiConverterInt.allocationSize(value.`width`) +
+            FfiConverterInt.allocationSize(value.`height`) +
+            FfiConverterByteArray.allocationSize(value.`rgba`)
+    )
+
+    override fun write(value: BaukodeRaster, buf: ByteBuffer) {
+            FfiConverterInt.write(value.`width`, buf)
+            FfiConverterInt.write(value.`height`, buf)
+            FfiConverterByteArray.write(value.`rgba`, buf)
+    }
+}
+
+
+
+/**
+ * What a picture says. **Untrusted input**, as the text of a QR is.
+ */
+data class BaukodeReading (
+    var `kind`: BaukodeKind
+    , 
+    var `text`: kotlin.String
+    , 
+    /**
+     * The `baukode_server_mark` of a contact's server; `None` unless it is a contact.
+     */
+    var `mark`: kotlin.UByte?
+    , 
+    var `size`: BaukodeSize
+    , 
+    /**
+     * The outer corners of the black frame in the picture's pixels: the figure's own top left one,
+     * then clockwise.
+     */
+    var `corners`: List<BaukodePoint>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBaukodeReading: FfiConverterRustBuffer<BaukodeReading> {
+    override fun read(buf: ByteBuffer): BaukodeReading {
+        return BaukodeReading(
+            FfiConverterTypeBaukodeKind.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalUByte.read(buf),
+            FfiConverterTypeBaukodeSize.read(buf),
+            FfiConverterSequenceTypeBaukodePoint.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BaukodeReading) = (
+            FfiConverterTypeBaukodeKind.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`text`) +
+            FfiConverterOptionalUByte.allocationSize(value.`mark`) +
+            FfiConverterTypeBaukodeSize.allocationSize(value.`size`) +
+            FfiConverterSequenceTypeBaukodePoint.allocationSize(value.`corners`)
+    )
+
+    override fun write(value: BaukodeReading, buf: ByteBuffer) {
+            FfiConverterTypeBaukodeKind.write(value.`kind`, buf)
+            FfiConverterString.write(value.`text`, buf)
+            FfiConverterOptionalUByte.write(value.`mark`, buf)
+            FfiConverterTypeBaukodeSize.write(value.`size`, buf)
+            FfiConverterSequenceTypeBaukodePoint.write(value.`corners`, buf)
+    }
+}
+
+
+
+/**
+ * Cells across and down.
+ */
+data class BaukodeSize (
+    var `width`: kotlin.Int
+    , 
+    var `height`: kotlin.Int
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBaukodeSize: FfiConverterRustBuffer<BaukodeSize> {
+    override fun read(buf: ByteBuffer): BaukodeSize {
+        return BaukodeSize(
+            FfiConverterInt.read(buf),
+            FfiConverterInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BaukodeSize) = (
+            FfiConverterInt.allocationSize(value.`width`) +
+            FfiConverterInt.allocationSize(value.`height`)
+    )
+
+    override fun write(value: BaukodeSize, buf: ByteBuffer) {
+            FfiConverterInt.write(value.`width`, buf)
+            FfiConverterInt.write(value.`height`, buf)
+    }
+}
+
+
+
+/**
+ * The colors, and the proportions in cells. The whole drawing is (width + 2) x (height + 2) cells:
+ * the grid, a black frame around it, a cream field around that. Shapes stand on cream; every cell
+ * and shape has a black outline centered on its edge.
+ */
+data class BaukodeStyle (
+    /**
+     * ARGB: black, blue, yellow, red, cream.
+     */
+    var `palette`: List<kotlin.Int>
+    , 
+    var `frame`: kotlin.Double
+    , 
+    var `field`: kotlin.Double
+    , 
+    var `line`: kotlin.Double
+    , 
+    var `circleRadius`: kotlin.Double
+    , 
+    var `dotRadius`: kotlin.Double
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBaukodeStyle: FfiConverterRustBuffer<BaukodeStyle> {
+    override fun read(buf: ByteBuffer): BaukodeStyle {
+        return BaukodeStyle(
+            FfiConverterSequenceInt.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterDouble.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BaukodeStyle) = (
+            FfiConverterSequenceInt.allocationSize(value.`palette`) +
+            FfiConverterDouble.allocationSize(value.`frame`) +
+            FfiConverterDouble.allocationSize(value.`field`) +
+            FfiConverterDouble.allocationSize(value.`line`) +
+            FfiConverterDouble.allocationSize(value.`circleRadius`) +
+            FfiConverterDouble.allocationSize(value.`dotRadius`)
+    )
+
+    override fun write(value: BaukodeStyle, buf: ByteBuffer) {
+            FfiConverterSequenceInt.write(value.`palette`, buf)
+            FfiConverterDouble.write(value.`frame`, buf)
+            FfiConverterDouble.write(value.`field`, buf)
+            FfiConverterDouble.write(value.`line`, buf)
+            FfiConverterDouble.write(value.`circleRadius`, buf)
+            FfiConverterDouble.write(value.`dotRadius`, buf)
+    }
+}
+
+
+
 /**
  * `chat_revision` of a group or We payload: the revision of the member list the sender had applied
  * when it sealed the copy, and the hex SHA-256 of that revision's canon. It is inside the
@@ -4702,6 +5218,390 @@ public object FfiConverterTypeTransferV2LinkData: FfiConverterRustBuffer<Transfe
 
 
 
+
+
+/**
+ * Why there is no figure, or why a picture cannot be looked at. A picture without a figure is no
+ * error.
+ */
+sealed class BaukodeFailure: kotlin.Exception() {
+    
+    class Empty(
+        ) : BaukodeFailure() {
+        override val message
+            get() = ""
+    }
+    
+    class BadText(
+        ) : BaukodeFailure() {
+        override val message
+            get() = ""
+    }
+    
+    class BadSize(
+        ) : BaukodeFailure() {
+        override val message
+            get() = ""
+    }
+    
+    /**
+     * `needs` would do.
+     */
+    class TooSmall(
+        
+        val `needs`: BaukodeSize
+        ) : BaukodeFailure() {
+        override val message
+            get() = "needs=${ `needs` }"
+    }
+    
+    /**
+     * Not into any size of this proportion; `needs` is a square that would do, if one does.
+     */
+    class TooLong(
+        
+        val `needs`: BaukodeSize?
+        ) : BaukodeFailure() {
+        override val message
+            get() = "needs=${ `needs` }"
+    }
+    
+    /**
+     * Width, height, strides and the number of bytes do not go together, or the picture is over
+     * 64 million pixels.
+     */
+    class BadPicture(
+        ) : BaukodeFailure() {
+        override val message
+            get() = ""
+    }
+    
+    /**
+     * A drawing is 16 to 4096 pixels.
+     */
+    class BadPixels(
+        ) : BaukodeFailure() {
+        override val message
+            get() = ""
+    }
+    
+
+    
+
+
+    companion object ErrorHandler : UniffiRustCallStatusErrorHandler<BaukodeFailure> {
+        override fun lift(error_buf: RustBuffer.ByValue): BaukodeFailure = FfiConverterTypeBaukodeFailure.lift(error_buf)
+    }
+
+    
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBaukodeFailure : FfiConverterRustBuffer<BaukodeFailure> {
+    override fun read(buf: ByteBuffer): BaukodeFailure {
+        
+
+        return when(buf.getInt()) {
+            1 -> BaukodeFailure.Empty()
+            2 -> BaukodeFailure.BadText()
+            3 -> BaukodeFailure.BadSize()
+            4 -> BaukodeFailure.TooSmall(
+                FfiConverterTypeBaukodeSize.read(buf),
+                )
+            5 -> BaukodeFailure.TooLong(
+                FfiConverterOptionalTypeBaukodeSize.read(buf),
+                )
+            6 -> BaukodeFailure.BadPicture()
+            7 -> BaukodeFailure.BadPixels()
+            else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: BaukodeFailure): ULong {
+        return when(value) {
+            is BaukodeFailure.Empty -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is BaukodeFailure.BadText -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is BaukodeFailure.BadSize -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is BaukodeFailure.TooSmall -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterTypeBaukodeSize.allocationSize(value.`needs`)
+            )
+            is BaukodeFailure.TooLong -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterOptionalTypeBaukodeSize.allocationSize(value.`needs`)
+            )
+            is BaukodeFailure.BadPicture -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is BaukodeFailure.BadPixels -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+        }
+    }
+
+    override fun write(value: BaukodeFailure, buf: ByteBuffer) {
+        when(value) {
+            is BaukodeFailure.Empty -> {
+                buf.putInt(1)
+                Unit
+            }
+            is BaukodeFailure.BadText -> {
+                buf.putInt(2)
+                Unit
+            }
+            is BaukodeFailure.BadSize -> {
+                buf.putInt(3)
+                Unit
+            }
+            is BaukodeFailure.TooSmall -> {
+                buf.putInt(4)
+                FfiConverterTypeBaukodeSize.write(value.`needs`, buf)
+                Unit
+            }
+            is BaukodeFailure.TooLong -> {
+                buf.putInt(5)
+                FfiConverterOptionalTypeBaukodeSize.write(value.`needs`, buf)
+                Unit
+            }
+            is BaukodeFailure.BadPicture -> {
+                buf.putInt(6)
+                Unit
+            }
+            is BaukodeFailure.BadPixels -> {
+                buf.putInt(7)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+
+}
+
+
+
+/**
+ * How the text was written; says nothing about who wrote it.
+ */
+
+enum class BaukodeKind {
+    
+    CONTACT,
+    INVITE,
+    TRANSFER,
+    SAFETY,
+    TEXT;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBaukodeKind: FfiConverterRustBuffer<BaukodeKind> {
+    override fun read(buf: ByteBuffer) = try {
+        BaukodeKind.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: BaukodeKind) = 4UL
+
+    override fun write(value: BaukodeKind, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+
+enum class BaukodePixels {
+    
+    RGBA,
+    BGRA;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBaukodePixels: FfiConverterRustBuffer<BaukodePixels> {
+    override fun read(buf: ByteBuffer) = try {
+        BaukodePixels.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: BaukodePixels) = 4UL
+
+    override fun write(value: BaukodePixels, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+
+enum class BaukodeShape {
+    
+    SQUARE,
+    CIRCLE,
+    TRIANGLE,
+    /**
+     * A full square with a dot in its middle: cream, black on the cream square.
+     */
+    REFERENCE;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBaukodeShape: FfiConverterRustBuffer<BaukodeShape> {
+    override fun read(buf: ByteBuffer) = try {
+        BaukodeShape.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: BaukodeShape) = 4UL
+
+    override fun write(value: BaukodeShape, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+/**
+ * Which size a figure gets: the smallest square when none is given.
+ */
+sealed class BaukodeSizing {
+    
+    /**
+     * The smallest size of about this proportion, width / height.
+     */
+    data class Aspect(
+        val `ratio`: kotlin.Double) : BaukodeSizing()
+        
+    {
+        
+
+        companion object
+    }
+    
+    /**
+     * Exactly this size, 7 to 24 cells a side.
+     */
+    data class Exact(
+        val `width`: kotlin.Int, 
+        val `height`: kotlin.Int) : BaukodeSizing()
+        
+    {
+        
+
+        companion object
+    }
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBaukodeSizing : FfiConverterRustBuffer<BaukodeSizing>{
+    override fun read(buf: ByteBuffer): BaukodeSizing {
+        return when(buf.getInt()) {
+            1 -> BaukodeSizing.Aspect(
+                FfiConverterDouble.read(buf),
+                )
+            2 -> BaukodeSizing.Exact(
+                FfiConverterInt.read(buf),
+                FfiConverterInt.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: BaukodeSizing): ULong = when(value) {
+        is BaukodeSizing.Aspect -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterDouble.allocationSize(value.`ratio`)
+            )
+        }
+        is BaukodeSizing.Exact -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterInt.allocationSize(value.`width`)
+                + FfiConverterInt.allocationSize(value.`height`)
+            )
+        }
+    }
+
+    override fun write(value: BaukodeSizing, buf: ByteBuffer) {
+        when(value) {
+            is BaukodeSizing.Aspect -> {
+                buf.putInt(1)
+                FfiConverterDouble.write(value.`ratio`, buf)
+                Unit
+            }
+            is BaukodeSizing.Exact -> {
+                buf.putInt(2)
+                FfiConverterInt.write(value.`width`, buf)
+                FfiConverterInt.write(value.`height`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
 /**
  * What a device holding the chain `held` for an account does with `offered`, a chain that holds for
  * it (docs/protocol.md "Retired keys": a chain is replaced only by its continuation).
@@ -5114,6 +6014,70 @@ public object FfiConverterTypeGroupDocumentDecision: FfiConverterRustBuffer<Grou
 /**
  * @suppress
  */
+public object FfiConverterOptionalUByte: FfiConverterRustBuffer<kotlin.UByte?> {
+    override fun read(buf: ByteBuffer): kotlin.UByte? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterUByte.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.UByte?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterUByte.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.UByte?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterUByte.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalUInt: FfiConverterRustBuffer<kotlin.UInt?> {
+    override fun read(buf: ByteBuffer): kotlin.UInt? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterUInt.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.UInt?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterUInt.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.UInt?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterUInt.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalLong: FfiConverterRustBuffer<kotlin.Long?> {
     override fun read(buf: ByteBuffer): kotlin.Long? {
         if (buf.get().toInt() == 0) {
@@ -5168,6 +6132,70 @@ public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?>
         } else {
             buf.put(1)
             FfiConverterString.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeBaukodeReading: FfiConverterRustBuffer<BaukodeReading?> {
+    override fun read(buf: ByteBuffer): BaukodeReading? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeBaukodeReading.read(buf)
+    }
+
+    override fun allocationSize(value: BaukodeReading?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeBaukodeReading.allocationSize(value)
+        }
+    }
+
+    override fun write(value: BaukodeReading?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeBaukodeReading.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeBaukodeSize: FfiConverterRustBuffer<BaukodeSize?> {
+    override fun read(buf: ByteBuffer): BaukodeSize? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeBaukodeSize.read(buf)
+    }
+
+    override fun allocationSize(value: BaukodeSize?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeBaukodeSize.allocationSize(value)
+        }
+    }
+
+    override fun write(value: BaukodeSize?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeBaukodeSize.write(value, buf)
         }
     }
 }
@@ -5274,6 +6302,38 @@ public object FfiConverterOptionalTypeGroupMessageRef: FfiConverterRustBuffer<Gr
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeBaukodeSizing: FfiConverterRustBuffer<BaukodeSizing?> {
+    override fun read(buf: ByteBuffer): BaukodeSizing? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeBaukodeSizing.read(buf)
+    }
+
+    override fun allocationSize(value: BaukodeSizing?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeBaukodeSizing.allocationSize(value)
+        }
+    }
+
+    override fun write(value: BaukodeSizing?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeBaukodeSizing.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalSequenceString: FfiConverterRustBuffer<List<kotlin.String>?> {
     override fun read(buf: ByteBuffer): List<kotlin.String>? {
         if (buf.get().toInt() == 0) {
@@ -5306,6 +6366,34 @@ public object FfiConverterOptionalSequenceString: FfiConverterRustBuffer<List<ko
 /**
  * @suppress
  */
+public object FfiConverterSequenceInt: FfiConverterRustBuffer<List<kotlin.Int>> {
+    override fun read(buf: ByteBuffer): List<kotlin.Int> {
+        val len = buf.getInt()
+        return List<kotlin.Int>(len) {
+            FfiConverterInt.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<kotlin.Int>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterInt.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<kotlin.Int>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterInt.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.String>> {
     override fun read(buf: ByteBuffer): List<kotlin.String> {
         val len = buf.getInt()
@@ -5324,6 +6412,62 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterString.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeBaukodeCell: FfiConverterRustBuffer<List<BaukodeCell>> {
+    override fun read(buf: ByteBuffer): List<BaukodeCell> {
+        val len = buf.getInt()
+        return List<BaukodeCell>(len) {
+            FfiConverterTypeBaukodeCell.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<BaukodeCell>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeBaukodeCell.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<BaukodeCell>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeBaukodeCell.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeBaukodePoint: FfiConverterRustBuffer<List<BaukodePoint>> {
+    override fun read(buf: ByteBuffer): List<BaukodePoint> {
+        val len = buf.getInt()
+        return List<BaukodePoint>(len) {
+            FfiConverterTypeBaukodePoint.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<BaukodePoint>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeBaukodePoint.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<BaukodePoint>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeBaukodePoint.write(it, buf)
         }
     }
 }
@@ -5506,6 +6650,109 @@ public object FfiConverterMapUIntLong: FfiConverterRustBuffer<Map<kotlin.UInt, k
         }
     }
 }
+        /**
+         * The same figure as smooth, opaque pixels; `pixels` is the longer side with the cream field, 16
+         * to 4096.
+         */
+    @Throws(BaukodeFailure::class) fun `baukodeRaster`(`text`: kotlin.String, `pixels`: kotlin.Int, `size`: BaukodeSizing? = null, `mark`: kotlin.UByte? = null): BaukodeRaster {
+            return FfiConverterTypeBaukodeRaster.lift(
+    uniffiRustCallWithError(BaukodeFailure) { _status ->
+    UniffiLib.uniffi_tao_core_fn_func_baukode_raster(
+    
+        
+        FfiConverterString.lower(`text`),
+        FfiConverterInt.lower(`pixels`),
+        FfiConverterOptionalTypeBaukodeSizing.lower(`size`),
+        FfiConverterOptionalUByte.lower(`mark`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Reads the figure in a picture, at any turn; `None` when there is none. `row_stride`: bytes from
+         * one row to the next. `budget_ms`: when to give up, `None` for never: a picture without a figure
+         * takes the longest.
+         */
+    @Throws(BaukodeFailure::class) fun `baukodeRead`(`pixels`: kotlin.ByteArray, `width`: kotlin.Int, `height`: kotlin.Int, `rowStride`: kotlin.Int, `format`: BaukodePixels, `budgetMs`: kotlin.UInt? = null): BaukodeReading? {
+            return FfiConverterOptionalTypeBaukodeReading.lift(
+    uniffiRustCallWithError(BaukodeFailure) { _status ->
+    UniffiLib.uniffi_tao_core_fn_func_baukode_read(
+    
+        
+        FfiConverterByteArray.lower(`pixels`),
+        FfiConverterInt.lower(`width`),
+        FfiConverterInt.lower(`height`),
+        FfiConverterInt.lower(`rowStride`),
+        FfiConverterTypeBaukodePixels.lower(`format`),
+        FfiConverterOptionalUInt.lower(`budgetMs`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * [`baukode_read`] for the three planes of a camera's `YUV_420_888` frame.
+         */
+    @Throws(BaukodeFailure::class) fun `baukodeReadYuv`(`width`: kotlin.Int, `height`: kotlin.Int, `y`: BaukodePlane, `u`: BaukodePlane, `v`: BaukodePlane, `budgetMs`: kotlin.UInt? = null): BaukodeReading? {
+            return FfiConverterOptionalTypeBaukodeReading.lift(
+    uniffiRustCallWithError(BaukodeFailure) { _status ->
+    UniffiLib.uniffi_tao_core_fn_func_baukode_read_yuv(
+    
+        
+        FfiConverterInt.lower(`width`),
+        FfiConverterInt.lower(`height`),
+        FfiConverterTypeBaukodePlane.lower(`y`),
+        FfiConverterTypeBaukodePlane.lower(`u`),
+        FfiConverterTypeBaukodePlane.lower(`v`),
+        FfiConverterOptionalUInt.lower(`budgetMs`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * One byte that says which server a contact code belongs to: a hint, one other server in 256 has
+         * the same.
+         */ fun `baukodeServerMark`(`origin`: kotlin.String): kotlin.UByte {
+            return FfiConverterUByte.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_tao_core_fn_func_baukode_server_mark(
+    
+        
+        FfiConverterString.lower(`origin`),_status)
+}
+    )
+    }
+    
+ fun `baukodeStyle`(): BaukodeStyle {
+            return FfiConverterTypeBaukodeStyle.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_tao_core_fn_func_baukode_style(
+    
+        _status)
+}
+    )
+    }
+    
+
+        /**
+         * The figure of any text or link, for the app to draw. `mark` is kept by a contact link only.
+         */
+    @Throws(BaukodeFailure::class) fun `baukodeWrite`(`text`: kotlin.String, `size`: BaukodeSizing? = null, `mark`: kotlin.UByte? = null): BaukodeFigure {
+            return FfiConverterTypeBaukodeFigure.lift(
+    uniffiRustCallWithError(BaukodeFailure) { _status ->
+    UniffiLib.uniffi_tao_core_fn_func_baukode_write(
+    
+        
+        FfiConverterString.lower(`text`),
+        FfiConverterOptionalTypeBaukodeSizing.lower(`size`),
+        FfiConverterOptionalUByte.lower(`mark`),_status)
+}
+    )
+    }
+    
+
         /**
          * What the admin signs: ten lines joined by `\n`, no trailing newline.
          */ fun `canonicalGroupDocument`(`document`: GroupDocument): kotlin.String {

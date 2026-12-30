@@ -410,7 +410,7 @@ struct TaoIOSMessageRow: View, Equatable {
             .frame(width: bubbleWidth, height: menuPreviewHeight, alignment: .top)
             .clipped()
             .overlay(alignment: .bottom) {
-                let ground = isOutgoing ? TaoUIColor.outgoingBubble : TaoUIColor.incomingBubble
+                let ground = isOutgoing ? TaoUIColor.outgoingBubble : TaoUIColor.messageFill
                 LinearGradient(colors: [ground.opacity(0), ground], startPoint: .top, endPoint: .bottom)
                     .frame(height: 48)
             }

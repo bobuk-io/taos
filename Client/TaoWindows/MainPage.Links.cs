@@ -15,12 +15,12 @@ public sealed partial class MainPage
     }
 
     /** A link the person opened, pasted or scanned here goes to the account it is for (MainWindow.Accounts.cs). */
-    private Task HandleTaoLinkAsync(string value, bool scanned = false, bool fromCamera = false) =>
-        Host is { } host ? host.OpenLinkAsync(value, scanned, fromCamera) : OpenTaoLinkAsync(value, scanned, fromCamera);
+    private Task HandleTaoLinkAsync(string value, bool scanned = false, bool fromCamera = false, int? mark = null) =>
+        Host is { } host ? host.OpenLinkAsync(value, scanned, fromCamera, mark) : OpenTaoLinkAsync(value, scanned, fromCamera);
 
     /**
-     * A `taos://` link for this account, from outside, a pasted one, or one read from a QR picture or the camera. <paramref name="scanned"/>:
-     * read by the camera scanner or from a QR picture, which a transfer treats as the scanner. <paramref name="fromCamera"/>
+     * A `taos://` link for this account, from outside, a pasted one, or one read from a picture of a code or the camera. <paramref name="scanned"/>:
+     * read by the camera scanner or from a picture of a code, which a transfer treats as the scanner. <paramref name="fromCamera"/>
      * is true only for this PC's own camera scanner (MainPage.CameraQr.cs): only it may mark a safety code verified. A contact link asks before it adds anyone.
      */
     internal async Task OpenTaoLinkAsync(string value, bool scanned = false, bool fromCamera = false)
@@ -71,7 +71,7 @@ public sealed partial class MainPage
     }
 
     /**
-     * A safety-code link opened from outside, pasted, or read from a QR picture only compares —
+     * A safety-code link opened from outside, pasted, or read from a picture only compares —
      * it says whether the digits match and marks nothing. Only the camera scanner offers Mark as verified.
      */
     private async Task CompareSafetyLinkAsync(TaoLink.Safety link, bool fromCamera)

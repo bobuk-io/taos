@@ -6,7 +6,19 @@ internal abstract record TaoLink
     /** docs/protocol.md "Account transfer v2": a rendezvous invitation; tao-core reads its parameters. */
     internal sealed record LinkDevice(string Value) : TaoLink;
     internal sealed record Invite(TaoInvitation Invitation) : TaoLink;
-    internal sealed record Bundle(string Code, string? Server = null) : TaoLink;
+    internal sealed record Bundle(string Code, string? Server = null) : TaoLink
+    {
+        /**
+         * docs/client.md "Several accounts": whether an account on <paramref name="accountServer"/> may take this link. A link that
+         * names its server is for that one; <paramref name="mark"/>, the server mark of a scanned Baukode, leaves the servers that have it.
+         */
+        internal bool IsFor(string? accountServer, int? mark) =>
+            (Server is null || TaoServerAddress.Same(accountServer, Server)) && (mark is null || TaoCore.BaukodeMark(accountServer) == mark);
+
+        /** What is said when no account here may take it. */
+        internal string OtherServerNotice =>
+            Server is null ? TaoText.Get("baukode_other_server") : TaoText.Get("link_other_server", TaoServerAddress.Host(Server));
+    }
     internal sealed record Safety(string FirstAccount, string SecondAccount, string Digits) : TaoLink;
 
     internal static TaoLink Parse(string text)

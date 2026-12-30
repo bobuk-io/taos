@@ -1829,7 +1829,7 @@ nonisolated enum TaoGroupText {
     static var unmarkVerified: String { String(localized: "Mark as Not Verified", comment: "Member card: unmark") }
     static var verified: String { String(localized: "Verified", comment: "Member card: the safety code was compared") }
     static var safetyCode: String { String(localized: "Safety Code", comment: "Member card: the section with the 60 digits") }
-    static var safetyCodeQR: String { String(localized: "Safety code QR", comment: "Member card: accessibility label of the safety code's QR") }
+    static var safetyCodeBaukode: String { String(localized: "Safety code Baukode", comment: "Member card: accessibility label of the safety code's Baukode") }
     static func compareMemberCode(_ name: String) -> String {
         String(localized: "Compare these digits with the ones \(name) sees for you — read them to each other or scan the code. If they match, nobody is between you.",
                comment: "Member card: how to compare the safety code with a group member")

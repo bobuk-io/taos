@@ -649,14 +649,10 @@ struct TaoGroupMemberCard: View {
                         .frame(maxWidth: .infinity, alignment: .center)
                         .accessibilityLabel(Text(TaoGroupText.safetyCode))
                         .accessibilityValue(Text(digits))
-                    // The QR of the same digits, as Contact Info shows it for a contact.
-                    if let link = host.memberSafetyCodeLink(accountID), let qr = TaoGroupQRCode.image(link) {
-                        qr
-                            .interpolation(.none)
-                            .resizable()
-                            .frame(width: 160, height: 160)
+                    // The Baukode of the same digits, as Contact Info shows it for a contact.
+                    if let link = host.memberSafetyCodeLink(accountID), let picture = TaoCodePicture(link) {
+                        TaoCodeCard(picture: picture, side: 280, padding: 12, label: Text(TaoGroupText.safetyCodeBaukode))
                             .frame(maxWidth: .infinity, alignment: .center)
-                            .accessibilityLabel(Text(TaoGroupText.safetyCodeQR))
                     }
                     Text(TaoGroupText.compareMemberCode(name))
                         .font(.caption)
@@ -681,17 +677,6 @@ struct TaoGroupMemberCard: View {
         #if os(iOS)
         .navigationTitle(name)
         .taoIOSDemoStage("membercard \(name)")
-        #endif
-    }
-}
-
-/// The QR of a safety-code link, drawn by each platform's renderer.
-enum TaoGroupQRCode {
-    static func image(_ text: String) -> Image? {
-        #if os(macOS)
-        QRCodeRenderer.image(from: text).map { Image(nsImage: $0) }
-        #else
-        TaoIOSQRCodeRenderer.image(from: text).map { Image(uiImage: $0) }
         #endif
     }
 }

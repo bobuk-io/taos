@@ -2,15 +2,17 @@
 //  TaoIOSQRScanner.swift
 //  TaoSiOS
 //
-//  The QR scanner cover (design-spec §4.5.2) and the QR code renderer (I-QR-04).
+//  The scanner cover (design-spec §4.5.2) and the QR code renderer (I-QR-04).
 //
 //  Step I6 turned the chromeless sheet of I-QR-01 into a **full-screen cover** with a viewfinder, a
 //  ✕ and a torch, and gave the denied case the room UX-58 asked for — the pre-redesign scanner showed
 //  a black rectangle with no message when camera access was refused, and no way out but a swipe. The
-//  capture logic itself is kept verbatim: `.qr` only, `didScan` guarantees one callback, the session
-//  is stopped **before** the callback and `isScanningQRCode` is cleared before `handleScannedQRCode`
+//  capture logic itself is kept: `didScan` guarantees one callback, the session
+//  is stopped **before** the callback and `isScanningQRCode` is cleared before `handleScannedCode`
 //  (the one-shot flow of I-QR-03). What is new is the relayout in `layoutSubviews` (rotation) and the
 //  stop on disappear, which the old view left running.
+//
+//  Baukodes are read from the camera's frames, QR codes (older clients) by the system; the first wins.
 //
 
 import AVFoundation
@@ -39,7 +41,7 @@ enum TaoIOSScannerState: Equatable {
 /// The scanner as the user sees it (§4.5.2): the camera under a dimmed surround, a 260 pt viewfinder
 /// with white corner brackets, ✕ and torch as 44 pt glass circles, and one line of instruction.
 struct TaoIOSQRScannerCover: View {
-    var onScan: (String) -> Void
+    var onScan: (TaoScannedCode) -> Void
     var onClose: () -> Void
 
     /// Resolved before the first body pass, not in `onAppear`: the denied and unavailable rooms are
@@ -63,7 +65,7 @@ struct TaoIOSQRScannerCover: View {
                 HStack {
                     TaoIOSScannerCircleButton(
                         systemImage: "xmark",
-                        label: String(localized: "Close", comment: "QR scanner button"),
+                        label: String(localized: "Close", comment: "Scanner button"),
                         action: onClose
                     )
                     Spacer()
@@ -71,8 +73,8 @@ struct TaoIOSQRScannerCover: View {
                         TaoIOSScannerCircleButton(
                             systemImage: isTorchOn ? "flashlight.on.fill" : "flashlight.off.fill",
                             label: isTorchOn
-                                ? String(localized: "Turn Off Torch", comment: "QR scanner button")
-                                : String(localized: "Turn On Torch", comment: "QR scanner button")
+                                ? String(localized: "Turn Off Torch", comment: "Scanner button")
+                                : String(localized: "Turn On Torch", comment: "Scanner button")
                         ) {
                             isTorchOn = TaoIOSScannerTorch.toggle(on: !isTorchOn)
                         }
@@ -124,7 +126,7 @@ struct TaoIOSQRScannerCover: View {
 
             VStack {
                 Spacer()
-                Text("Point at a TaoS QR code")
+                Text("Point at a TaoS Baukode")
                     .font(.headline)
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
@@ -134,7 +136,7 @@ struct TaoIOSQRScannerCover: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(String(
-            localized: "Point at a TaoS QR code",
+            localized: "Point at a TaoS Baukode",
             comment: "Accessibility label of the scanner viewfinder"
         )))
     }
@@ -149,9 +151,9 @@ struct TaoIOSQRScannerCover: View {
                 ContentUnavailableView {
                     Label("Camera Access Needed", systemImage: "camera")
                 } description: {
-                    Text("Allow camera access in Settings to scan QR codes. You can also close this and choose the code from Photos.")
+                    Text("Allow camera access in Settings to scan codes. You can also close this and choose the code from Photos.")
                 } actions: {
-                    Button(String(localized: "Open Settings", comment: "QR scanner denied action")) {
+                    Button(String(localized: "Open Settings", comment: "Scanner denied action")) {
                         guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
                         UIApplication.shared.open(url)
                     }
@@ -321,7 +323,7 @@ enum TaoIOSScannerTorch {
 }
 
 struct TaoIOSQRScannerView: UIViewControllerRepresentable {
-    var onScan: (String) -> Void
+    var onScan: (TaoScannedCode) -> Void
     var onStateChange: (TaoIOSScannerState) -> Void
 
     func makeCoordinator() -> Coordinator {
@@ -356,12 +358,15 @@ struct TaoIOSQRScannerView: UIViewControllerRepresentable {
     }
 
     final class Coordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
-        private let onScan: (String) -> Void
+        private let onScan: (TaoScannedCode) -> Void
         private let onStateChange: (TaoIOSScannerState) -> Void
         private let session = AVCaptureSession()
+        /// Starts and stops the session, in the order they were asked for.
+        private let sessionQueue = DispatchQueue(label: "taos.scanner.session", qos: .userInitiated)
+        private var frames: TaoIOSBaukodeFrames?
         private var didScan = false
 
-        init(onScan: @escaping (String) -> Void, onStateChange: @escaping (TaoIOSScannerState) -> Void) {
+        init(onScan: @escaping (TaoScannedCode) -> Void, onStateChange: @escaping (TaoIOSScannerState) -> Void) {
             self.onScan = onScan
             self.onStateChange = onStateChange
         }
@@ -401,20 +406,10 @@ struct TaoIOSQRScannerView: UIViewControllerRepresentable {
         private func start(in controller: TaoIOSScannerController) {
             guard let device = AVCaptureDevice.default(for: .video),
                   let input = try? AVCaptureDeviceInput(device: device),
-                  session.canAddInput(input) else {
+                  setUp(with: input) else {
                 onStateChange(.unavailable)
                 return
             }
-            session.addInput(input)
-
-            let output = AVCaptureMetadataOutput()
-            guard session.canAddOutput(output) else {
-                onStateChange(.unavailable)
-                return
-            }
-            session.addOutput(output)
-            output.setMetadataObjectsDelegate(self, queue: .main)
-            output.metadataObjectTypes = [.qr]
 
             let preview = AVCaptureVideoPreviewLayer(session: session)
             preview.videoGravity = .resizeAspectFill
@@ -423,9 +418,35 @@ struct TaoIOSQRScannerView: UIViewControllerRepresentable {
             // New in §4.5.2: the preview follows a rotation instead of staying at its first frame.
             controller.previewLayer = preview
 
-            DispatchQueue.global(qos: .userInitiated).async { [session] in
+            sessionQueue.async { [session] in
                 session.startRunning()
             }
+        }
+
+        /// The input and both readers. The configuration is committed when this returns: starting the session
+        /// before that raises an exception.
+        private func setUp(with input: AVCaptureDeviceInput) -> Bool {
+            session.beginConfiguration()
+            defer { session.commitConfiguration() }
+            guard session.canAddInput(input) else { return false }
+            session.addInput(input)
+            // A transfer's code, a Baukode of 20 cells or an old dense QR code, needs the pixels.
+            if let preset = [AVCaptureSession.Preset.hd1920x1080, .hd1280x720].first(where: session.canSetSessionPreset) {
+                session.sessionPreset = preset
+            }
+
+            let output = AVCaptureMetadataOutput()
+            guard session.canAddOutput(output) else { return false }
+            session.addOutput(output)
+            output.setMetadataObjectsDelegate(self, queue: .main)
+            output.metadataObjectTypes = [.qr]
+
+            let frames = TaoIOSBaukodeFrames { [weak self] code in self?.finish(code) }
+            if session.canAddOutput(frames.output) {
+                session.addOutput(frames.output)
+                self.frames = frames
+            }
+            return true
         }
 
         /// `stopRunning()` blocks until the capture pipeline is torn down, and Apple's guidance is to
@@ -433,9 +454,8 @@ struct TaoIOSQRScannerView: UIViewControllerRepresentable {
         /// It ran on the main thread here, which stalled the frame that dismisses the scanner cover
         /// and the frame that recognises a code; `deinit` could reach it from either thread.
         func stop() {
-            guard session.isRunning else { return }
-            DispatchQueue.global(qos: .userInitiated).async { [session] in
-                session.stopRunning()
+            sessionQueue.async { [session] in
+                if session.isRunning { session.stopRunning() }
             }
         }
 
@@ -444,18 +464,46 @@ struct TaoIOSQRScannerView: UIViewControllerRepresentable {
             didOutput metadataObjects: [AVMetadataObject],
             from connection: AVCaptureConnection
         ) {
-            guard !didScan,
-                  let code = metadataObjects.compactMap({ $0 as? AVMetadataMachineReadableCodeObject }).first,
+            guard let code = metadataObjects.compactMap({ $0 as? AVMetadataMachineReadableCodeObject }).first,
                   let value = code.stringValue else {
                 return
             }
+            finish(TaoScannedCode(text: value))
+        }
+
+        private func finish(_ code: TaoScannedCode) {
+            guard !didScan else { return }
             didScan = true
-            // The delegate queue is `.main`: the haptic and the hand-off happen now, the blocking
+            // Both readers call on the main queue: the haptic and the hand-off happen now, the blocking
             // teardown happens off it (`stop()`).
             stop()
             UINotificationFeedbackGenerator().notificationOccurred(.success)
-            onScan(value)
+            onScan(code)
         }
+    }
+}
+
+/// Reads Baukodes from the camera's frames on a queue of its own, one at a time: a frame that comes while
+/// another is read is dropped.
+private nonisolated final class TaoIOSBaukodeFrames: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unchecked Sendable {
+    let output = AVCaptureVideoDataOutput()
+    private let onRead: @MainActor @Sendable (TaoScannedCode) -> Void
+    /// Of the queue.
+    private var didRead = false
+
+    init(onRead: @escaping @MainActor @Sendable (TaoScannedCode) -> Void) {
+        self.onRead = onRead
+        super.init()
+        output.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
+        output.alwaysDiscardsLateVideoFrames = true
+        output.setSampleBufferDelegate(self, queue: DispatchQueue(label: "taos.scanner.baukode", qos: .userInitiated))
+    }
+
+    func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+        guard !didRead, let frame = CMSampleBufferGetImageBuffer(sampleBuffer),
+              let code = TaoCodeReader.baukode(inFrame: frame) else { return }
+        didRead = true
+        Task { @MainActor [onRead] in onRead(code) }
     }
 }
 

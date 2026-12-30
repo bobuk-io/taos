@@ -426,7 +426,7 @@ internal fun TaoApp(repository: TaoRepository, onRemoveDamaged: () -> Unit = {})
                         NavigationBarItem(selected = tab == TaoTab.Chats, onClick = { select(TaoTab.Chats) }, colors = itemColors,
                             label = { Text(stringResource(R.string.tab_chats), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             icon = {
-                                BadgedBox(badge = { if (unread > 0) Badge(containerColor = TaoTheme.colors.accentFill, contentColor = TaoTheme.colors.onAccent) { Text(if (unread > 99) "99+" else "$unread") } }) {
+                                BadgedBox(badge = { if (unread > 0) Badge(containerColor = TaoTheme.colors.badgeFill, contentColor = TaoTheme.colors.onBadge) { Text(if (unread > 99) "99+" else "$unread") } }) {
                                     Icon(TaoIcons.Chats, null)
                                 }
                             })
@@ -440,7 +440,7 @@ internal fun TaoApp(repository: TaoRepository, onRemoveDamaged: () -> Unit = {})
                         NavigationBarItem(selected = tab == TaoTab.Settings, onClick = { select(TaoTab.Settings) }, colors = itemColors,
                             modifier = if (accounts == null) Modifier else Modifier.taoLongPress(stringResource(R.string.accounts)) { accounts.openSwitcher(true) },
                             label = { Text(stringResource(R.string.tab_settings), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                            icon = { BadgedBox(badge = { if (others) Badge(containerColor = TaoTheme.colors.accentFill) }) { Icon(Icons.Filled.Settings, null) } })
+                            icon = { BadgedBox(badge = { if (others) Badge(containerColor = TaoTheme.colors.badgeFill) }) { Icon(Icons.Filled.Settings, null) } })
                     }
                 }
             ) { padding ->

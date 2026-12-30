@@ -417,11 +417,11 @@ struct TaoIOSChatsSplitView: View {
                             .foregroundStyle(.secondary)
                     }
                 } description: {
-                    Text("Add the people you want to talk to, or show them your QR code.")
+                    Text("Add the people you want to talk to, or show them your Baukode.")
                 } actions: {
                     Button("Add Contact") { activeSheet = .addContact }
                         .taoProminentButtonStyle()
-                    Button("Show My QR Code") { activeSheet = .shareContact }
+                    Button("Show My Baukode") { activeSheet = .shareContact }
                 }
             }
         }
@@ -852,7 +852,7 @@ private struct TaoIOSQuickActionsMenu: View {
             }
             .disabled(model.account == nil)
             Button(action: addContact) { Label("Add Contact", systemImage: "person.badge.plus") }
-            Button(action: showQR) { Label("My QR Code", systemImage: "qrcode") }
+            Button(action: showQR) { Label("My Baukode", systemImage: TaoCodeSymbol.baukode) }
             Divider()
             Button(action: searchMessages) { Label("Search Messages", systemImage: "magnifyingglass") }
         } label: {

@@ -9,13 +9,13 @@ encryption through generated UniFFI bindings.
 
 - **Accounts.** No server is built in (`docs/client.md` "The server's address"): the first run offers
   I Have an Invitation and Transfer from Another Device, nothing else (`docs/client-ui.md` §4.22.1).
-  An invitation is a scanned QR or a pasted `taos://invite` or `https://<server>/invite/<code>` link,
+  An invitation is a scanned Baukode or a pasted `taos://invite` or `https://<server>/invite/<code>` link,
   which names the server (an `https` origin; plain `http` only to the development stack in a debug
   build, else "This link points to a server without HTTPS"; a bare code alone says to paste the whole
   link); Continue checks the code on that server, then Your Profile — photo and name, the server
   read-only — creates the account with it, and a code the broker refuses asks for another there. A
-  transfer — its QR scanned or its `taos://transfer-account` link pasted (iPhone: Settings › Account ›
-  Transfer to Another Device; Mac: Export Account QR) — brings the account and its server together
+  transfer — its code scanned or its link pasted (Settings › Account › Transfer to Another Device on
+  the other device) — brings the account and its server together
   (`server_url`; an older code without one says to update TaoS on the other device). An install from
   before this, with an account but no stored address, keeps the old built-in one, written once. The
   broker's own `public_url` (`GET /v1/server-info`, read right after registration and with every
@@ -27,19 +27,19 @@ encryption through generated UniFFI bindings.
   roster brings its people; then Add Your People (scan, Photos, Files, a pasted link or code,
   Download Contacts, "N contacts ready.", Start Messaging or Skip for Now). The page an account still
   has ahead of it survives a restart. Settings › Transfer to Another Device shows this account's
-  transfer QR — to a camera only: no copy, no share — so an account that started on Android moves to
+  transfer code — to a camera only (a v2 link may be copied), never shared — so an account that started on Android moves to
   an iPhone or a Mac; it moves the account for ten minutes, so the code is hidden once they are up
   (Show New Code makes another), and an import of an older one says it has expired. Use an Existing
   Account… replaces the account here with one scanned, or read from a photo or a file. A transfer
-  link opened, or a transfer QR scanned or read, while an account is here asks first (Replace this
+  link opened, or a transfer code scanned or read, while an account is here asks first (Replace this
   account?, naming the account that would go and that its keys leave the phone; docs/protocol.md
   "Account Transfer QR"). Keys are kept encrypted with an AES-GCM key held by Android Keystore.
 - **Several accounts.** Up to five, all receiving (`docs/client.md` "Several accounts", `docs/client-ui.md`
   §4.23): the switcher from Settings' Accounts row or a long press on the Settings tab.
 - **Profile and Settings.** Settings has the iPhone's rows (`docs/client-ui.md` §4.16.1): the
   profile (Edit Profile: Add / Choose / Remove Photo and the name; Save sends the profile `PUT` — the
-  photo only when it changed — and an IAM with name and photo to every person, never a bot), My QR
-  Code, Appearance (below), Chats › Message text size (System, or one of the iOS sizes, which the message rows follow and
+  photo only when it changed — and an IAM with name and photo to every person, never a bot), My
+  Baukode, Appearance (below), Chats › Message text size (System, or one of the iOS sizes, which the message rows follow and
   nothing else), Files, Audio › Speech language (below), Notifications (Allowed / Off; a tap opens the
   system's page), Account (Account
   ID that copies with "Copied ✓", Device ID, Your Key Fingerprint, Transfer to Another Device,
@@ -68,10 +68,10 @@ encryption through generated UniFFI bindings.
   values). Use `TaoTheme.dark`, not `isSystemInDarkTheme()`: the mode can override the phone.
 - **Contacts.** Add people and bots by contact link (`taos://contact-bundle/…`, its `https` form,
   or the code) or by account id; opening a `taos://` link from anywhere does the same. Settings ›
-  My QR Code shows this account's card and code, with Share Link, Share QR (the picture) and Copy
+  My Baukode shows this account's card and code, with Share Link, Share Baukode (the picture) and Copy
   Link. The server roster is canonical: contacts removed on another device disappear here too. People who add you wait under Requests at the top
   of Chats for Accept or Decline. Chats › ✎ New Chat is the contacts directory of the Apple
-  clients: Add Contact, My QR Code and Scan QR Code over People, then Bots, each with its short
+  clients: Add Contact, My Baukode and Scan Baukode over People, then Bots, each with its short
   account id, searchable by name or id; ⓘ opens Contact Info, and a long press offers Message,
   Contact Info, Pin Chat, Talk and Remove Contact….
 - **Chat list.** Pinned chats first — the one pinned last on top, on this device only — then by last
@@ -95,7 +95,7 @@ encryption through generated UniFFI bindings.
   before it got here counts no unread and raises no notice or notification. The rows and the
   revision are kept in the local store, so a relaunch starts from them. 🔍 filters the rows by name, account id or preview, and ⋮ › Search messages
   is the history search. "Updating…" shows while the first sync runs; pull to refresh says "Up to
-  date" or "N new messages"; with no chats yet the list offers Add Contact and Show My QR Code.
+  date" or "N new messages"; with no chats yet the list offers Add Contact and Show My Baukode.
 - **Chats.** Text with Markdown (headings, lists, quotes, code, tables, links, and inline images —
   `data:;base64` at once, http(s) after a tap), jumbo emoji, inline and lazily fetched encrypted
   attachments (uploaded as raw bytes where the broker lists `raw-file-upload`; a download that
@@ -282,9 +282,14 @@ encryption through generated UniFFI bindings.
   part at a time for the encrypted upload. There is no size limit: a video over 64 MiB goes in parts;
   one Transformer cannot read goes as a plain file, and the app says so. Forwarding keeps every
   field.
-- **QR codes.** Add Contact › Scan QR Code and onboarding's Scan the transfer QR code read codes from
-  the camera (CameraX, decoded on the device with ZXing) or from a picture in the photo library; a
-  transfer code imports at once, and the wrong kind of code is refused with the reason. Camera and
+- **Baukodes.** What is shown to a camera is a Baukode (`docs/protocol.md` "Baukode"), drawn from the
+  cells tao-core gives: the contact code with its server's mark, the v2 transfer, the safety codes. Only
+  the v1 transfer link, and a text the writer refuses, are drawn as a QR code. Add Contact › Scan Baukode
+  and onboarding's Scan Transfer Code read a Baukode or an old QR code from the camera (CameraX, decoded
+  on the device: ZXing first, then tao-core with 80 ms a frame) or from a picture in the photo library; a
+  transfer code imports at once, and the wrong kind of code is refused with the reason. A contact's
+  Baukode goes to the account whose server has its mark; several are asked about, and with none the app
+  says so and asks no server. Camera and
   microphone access are asked for when first used; without them the scanner and the mic say so
   and offer Settings.
 - **Deleting.** Delete… is for both sides, always (`docs/client.md` "Deleting Messages"), offered
@@ -518,7 +523,8 @@ Not done yet: nothing the gap audit found on the iPhone.
 | `TaoAvatarVideo.kt` | Video avatars: how account JSON and the IAM name one, the files kept by digest, the muted looping layer of a large avatar. |
 | `TaoSettingsModel.kt` | Settings' rules: onboarding stages, the sync phase and connection words, push status, the Activity log, server info, message text size. |
 | `TaoProfileAvatar.kt` | The account's own photo: what may be one, and the display-scale JPEG it is kept and published as. |
-| `TaoQr.kt`, `TaoQrScanner.kt` | What a scanned code is and how frames and pictures are decoded; the scanner layer over the app. |
+| `TaoCodePicture.kt` | A code to be scanned: the Baukode as shapes, the QR code for what does not fit, the picture to share. |
+| `TaoQr.kt`, `TaoQrScanner.kt` | What a scanned code is and how frames and pictures are decoded, Baukode and QR; the scanner layer over the app. |
 | `TaoNotifications.kt`, `TaoNotificationFace.kt` | Local notifications — a conversation per chat, with its shortcut's short life — and the background inbox worker; a chat's or an author's face as a bitmap. |
 | `TaoAccountScope.kt` | One account's space: its preferences, files, databases, Keystore entries, and its memory of the server (clock, key chains, bindings, capabilities). `primary` keeps the names of the builds before spaces. |
 | `TaoAccountRegistry.kt` | The sealed list of the device's accounts (`accounts.sealed`), each with its push tag. |
@@ -651,7 +657,8 @@ receipts, photos, voice notes; `inbox DIR` saves what it receives); both run fro
 
 The emulator's camera can show a picture: start it with `-camera-back imagefile:card.jpg`. Its
 frames are the picture turned a quarter and cropped to the left 720 columns of a 1280×960 card, so
-a QR code meant for the scanner goes around (360, 480). In this mode the preview stays black —
+a code meant for the scanner goes around (360, 480); the file is read again each time the camera
+opens, so another picture needs no restart. In this mode the preview stays black —
 only the analysis stream gets the picture — but scanning works; `-camera-back emulated` shows a
 live preview.
 

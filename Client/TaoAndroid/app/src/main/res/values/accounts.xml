@@ -12,6 +12,7 @@
     <string name="composer_as">Message as %1$s</string>
     <string name="choose_account">Which account?</string>
     <string name="link_other_server">This link is for the server %1$s, and you have no account there.</string>
+    <string name="baukode_other_server">This Baukode is from another server, and you have no account there.</string>
     <string name="sign_out">Sign Out…</string>
     <string name="sign_out_title">Sign out of %1$s?</string>
     <string name="sign_out_text">Its keys and messages are erased from this device. To come back you need another device with this account. Without one the account is lost.</string>

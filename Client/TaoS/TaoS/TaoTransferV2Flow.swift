@@ -376,6 +376,16 @@ final class TaoTransferV2Flow {
     #if DEBUG
     /// Tests: an offer the flow made, its secret and key, to answer as a stranger would.
     var debugOfferLink: TaoTransferV2.Link? { offer?.link }
+
+    /// Demo: an offer that is on no server and holds no key of anybody's, for the transfer page's shot.
+    func debugShowOffer() {
+        let key = Curve25519.KeyAgreement.PrivateKey()
+        let link = TaoTransferV2.Link(
+            server: "https://demo.invalid", transferID: Data.secureRandom(count: 16).base64URLString(),
+            secret: Data.secureRandom(count: 32), offerPublicKey: key.publicKey.rawRepresentation
+        )
+        offer = Offer(link: link, privateKey: key, expiresAt: now().addingTimeInterval(TaoAccountTransfer.lifetime), phase: .waiting)
+    }
     #endif
 }
 

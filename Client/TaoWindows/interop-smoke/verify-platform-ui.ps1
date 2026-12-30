@@ -82,7 +82,7 @@ try {
     if (@(Get-Process TaoWindows).Count -ne 1) { throw 'More than one client owns the local account store.' }
     Start-Process 'taos://invite?server=http%3A%2F%2F127.0.0.1%3A9&code=0123456789abcdefghij'
     $null = WaitFor 'Invitation'; Invoke 'Cancel' # No keys, registration or external network.
-    if ($ExpectNoCamera) { Invoke 'Scan QR'; $null = WaitFor 'Camera unavailable'; $null = WaitFor 'Camera settings'; Invoke 'Cancel' }
+    if ($ExpectNoCamera) { Invoke 'Scan Baukode'; $null = WaitFor 'Camera unavailable'; $null = WaitFor 'Camera settings'; Invoke 'Cancel' }
     Start-Sleep -Milliseconds 500
     if (-not [TaoPlatformNative]::PostMessage($window,0x8051,[IntPtr]::Zero,[IntPtr]0x0205)) { throw 'Could not open the test client tray menu.' }
     Start-Sleep -Milliseconds 500

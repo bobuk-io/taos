@@ -158,7 +158,7 @@ private fun TaoThemeCard(
                     .border(if (chosen) 2.dp else 1.dp, if (chosen) app.accentText else app.separator, shape)
             ) {
                 Column(Modifier.padding(horizontal = 8.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    TaoPreviewBubble(preview.incomingBubble, preview.incomingText, Modifier.fillMaxWidth(0.72f),
+                    TaoPreviewBubble(preview.messageFill, preview.incomingText, Modifier.fillMaxWidth(0.72f),
                         stroke = preview.incomingStroke)
                     Row(Modifier.fillMaxWidth()) {
                         Spacer(Modifier.weight(1f))

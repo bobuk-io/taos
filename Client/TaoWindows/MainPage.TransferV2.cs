@@ -7,9 +7,9 @@ namespace TaoWindows;
 
 /**
  * docs/client.md "Moving the account with a code" and docs/client-ui.md §4.22.15 on Windows: on a broker
- * that lists transfer-v2, Settings › Transfer this account… shows the keyless link-device QR instead of the v1 QR,
+ * that lists transfer-v2, Settings › Transfer this account… shows the keyless link-device Baukode instead of the v1 QR,
  * compares the code and seals the payload to the new device; and every place that reads a
- * transfer link or QR also joins a link-device one, then imports what it opens through the ordinary transfer path.
+ * transfer link or code also joins a link-device one, then imports what it opens through the ordinary transfer path.
  */
 public sealed partial class MainPage
 {
@@ -65,7 +65,7 @@ public sealed partial class MainPage
         var card = new Border
         {
             Background = new SolidColorBrush(Colors.White), CornerRadius = new CornerRadius(8), Padding = new Thickness(12),
-            HorizontalAlignment = HorizontalAlignment.Center, Child = await QrImageAsync(session.Link)
+            HorizontalAlignment = HorizontalAlignment.Center, Child = await CodeImageAsync(session.Link, LargeCodeSize)
         };
         var waiting = new StackPanel { Spacing = 12 };
         waiting.Children.Add(new TextBlock { Text = TaoText.Get("transfer_v2_scan_hint"), TextWrapping = TextWrapping.Wrap });
@@ -101,7 +101,7 @@ public sealed partial class MainPage
                     dialog.Hide();
                     break;
                 case TaoTransferOfferPhase.Ended ended:
-                    // The QR is hidden with the rendezvous; a new code is one click away.
+                    // The Baukode is hidden with the rendezvous; a new code is one click away.
                     dialog.Title = TaoText.Get("transfer_v2_title");
                     dialog.Content = new TextBlock { Text = ended.Failure!.Value.Message(), TextWrapping = TextWrapping.Wrap };
                     dialog.PrimaryButtonText = TaoText.Get("transfer_v2_show_new");
@@ -147,7 +147,7 @@ public sealed partial class MainPage
     }
 
     /**
-     * Side N: a link-device link from the scanner, a QR picture (<paramref name="scanned"/>), a pasted or an opened link.
+     * Side N: a link-device link from the scanner, a picture of a code (<paramref name="scanned"/>), a pasted or an opened link.
      * Joins once with this PC's label, shows the code until the payload comes, and imports it through ConnectAccountAsync,
      * where the confirmation rules of a v1 payload apply (a link on an empty PC still asks).
      */

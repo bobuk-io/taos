@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="new_chat">Новий чат</string>
-    <string name="my_qr_code">Мій QR-код</string>
+    <string name="my_baukode">Мій баукод</string>
     <string name="search_contacts">Пошук контактів</string>
     <string name="directory_people">Люди</string>
     <string name="directory_bots">Боти</string>
     <string name="contacts_empty_title">Контактів поки немає</string>
-    <string name="contacts_empty">Додайте тих, з ким хочете листуватися, або покажіть їм свій QR-код.</string>
+    <string name="contacts_empty">Додайте тих, з ким хочете листуватися, або покажіть їм свій баукод.</string>
     <string name="contacts_no_results">Нічого не знайдено за запитом «%1$s»</string>
     <string name="message_contact">Написати</string>
     <string name="remove_contact_ellipsis">Видалити контакт…</string>

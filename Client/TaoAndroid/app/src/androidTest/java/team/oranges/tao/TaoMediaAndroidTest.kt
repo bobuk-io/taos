@@ -126,6 +126,23 @@ class TaoMediaAndroidTest {
         assertNull(TaoQrDecoder.decodeBitmap(Bitmap.createBitmap(300, 300, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }))
     }
 
+    /** The picture Share Baukode hands on, as it is and laid with a gap on a page with an alpha channel. */
+    @Test
+    fun baukodesAreReadFromPictures() {
+        val mark = taoServerMark("https://chat.example.org")
+        val content = TaoCodeContent.contact("taos://contact-bundle/AbCdEfGhIjKlMnOp", "https://chat.example.org")
+        val png = content.png()
+        val picture = BitmapFactory.decodeByteArray(png, 0, png.size)
+        assertEquals(1080, picture.width)
+        assertEquals(TaoScannedCode(content.text, baukode = true, mark = mark), TaoBaukodeDecoder.decodeBitmap(picture))
+        val page = Bitmap.createBitmap(1400, 2000, Bitmap.Config.ARGB_8888).also { Canvas(it).drawBitmap(picture, 160f, 500f, null) }
+        assertEquals(TaoScannedCode(content.text, baukode = true, mark = mark), TaoBaukodeDecoder.decodeBitmap(page))
+        assertNull(TaoBaukodeDecoder.decodeBitmap(Bitmap.createBitmap(300, 300, Bitmap.Config.ARGB_8888)))
+        // What does not fit is shared as a QR code.
+        val v1 = "taos://transfer-account?payload=" + "Q".repeat(500)
+        assertEquals(v1, TaoQrDecoder.decodeBitmap(TaoCodeContent(v1).png().let { BitmapFactory.decodeByteArray(it, 0, it.size) }))
+    }
+
     private fun qr(text: String, size: Int): Bitmap {
         val matrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, size, size, mapOf(EncodeHintType.MARGIN to 4))
         val pixels = IntArray(size * size) { if (matrix[it % size, it / size]) Color.BLACK else Color.WHITE }

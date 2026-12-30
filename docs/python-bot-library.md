@@ -218,7 +218,7 @@ code"); the shared vectors in `tests/envelope_vectors.json` pin all three.
 ### Transfer payloads and message keys
 
 `AccountKeys.export_for_transfer(device_id=, label=, server_url=)` writes the
-transfer QR's payload (`docs/protocol.md` "Account Transfer QR") with the server the
+transfer code's payload (`docs/protocol.md` "Account Transfer QR") with the server the
 account lives on, normalized; an address that is not an `https://` origin
 (`http://` only for `localhost`, `127.0.0.1`, `[::1]`) is a `ValueError`.
 An account that reissued its keys passes its own chain, `key_chain=` (the records of

@@ -170,7 +170,7 @@ struct TaoIOSKeysOnboardingView: View {
                 page = model.account == nil ? .welcome : .profile
             },
             primary: TaoIOSOnboardingButton(
-                title: String(localized: "Scan Transfer QR Code", comment: "Onboarding ② primary"),
+                title: String(localized: "Scan Transfer Code", comment: "Onboarding ② primary"),
                 isEnabled: true,
                 isBusy: false
             ) {
@@ -269,7 +269,7 @@ struct TaoIOSKeysOnboardingView: View {
                             comment: "Onboarding ①a: the server's host first"
                         ))
                     } else {
-                        Text(String(localized: "Scan the invitation's QR code or paste the invitation code or link.", comment: "invite_body"))
+                        Text(String(localized: "Scan the invitation's Baukode or paste the invitation code or link.", comment: "invite_body"))
                     }
                 }
                 .font(.body)
@@ -315,7 +315,7 @@ struct TaoIOSKeysOnboardingView: View {
                 Button {
                     model.scanInvitationQR()
                 } label: {
-                    Label(String(localized: "Scan QR Code", comment: "invite_scan"), systemImage: "qrcode.viewfinder")
+                    Label(String(localized: "Scan Baukode", comment: "invite_scan"), systemImage: TaoCodeSymbol.scan)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
@@ -540,7 +540,7 @@ struct TaoIOSBundleOnboardingView: View {
                 Text("Add Your People")
                     .font(.title.weight(.semibold))
                     .multilineTextAlignment(.center)
-                Text("Scan the QR code a family member shows in TaoS, or paste their link.")
+                Text("Scan the Baukode a family member shows in TaoS, or paste their link.")
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -549,7 +549,7 @@ struct TaoIOSBundleOnboardingView: View {
                 Button {
                     model.scanContactBundleQR()
                 } label: {
-                    Label("Scan QR", systemImage: "qrcode.viewfinder")
+                    Label("Scan Baukode", systemImage: TaoCodeSymbol.scan)
                         .frame(maxWidth: .infinity)
                 }
                 .taoProminentButtonStyle()

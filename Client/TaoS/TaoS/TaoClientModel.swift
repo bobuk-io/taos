@@ -1850,11 +1850,10 @@ final class TaoClientModel: TaoMiniAppHost {
             guard let data = try await item.loadTransferable(type: Data.self) else {
                 throw TaoClientError.invalidImage
             }
-            let text = try QRCodeImageReader.read(from: data)
-            try await importContactBundleFromQRCodeText(text)
+            try await importContactBundle(from: TaoCodeReader.read(imageData: data))
         } catch {
             setContactBundleError(error.localizedDescription)
-            report(String(localized: "QR photo read failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
+            report(String(localized: "Code photo read failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
         }
     }
 
@@ -1864,32 +1863,45 @@ final class TaoClientModel: TaoMiniAppHost {
         defer { isResolvingContact = false }
 
         do {
-            let text = try readQRCodeText(from: url)
-            try await importContactBundleFromQRCodeText(text)
+            try await importContactBundle(from: TaoCodeReader.read(imageAt: url))
         } catch {
             setContactBundleError(error.localizedDescription)
-            report(String(localized: "QR file read failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
+            report(String(localized: "Code file read failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
         }
     }
 
-    private func importContactBundleFromQRCodeText(_ text: String) async throws {
-        switch try TaoQRCodePayload.parse(text) {
+    private func importContactBundle(from scanned: TaoScannedCode) async throws {
+        switch try scanned.payload() {
         case .contactBundle(let code):
+            if let mark = scanned.serverMark, let host = accountsHost {
+                switch host.owner(ofContactMark: mark, readBy: self) {
+                case .reader:
+                    break
+                case .nobody:
+                    throw TaoScanError.otherServer
+                case .others:
+                    isAddingContact = false
+                    // The question comes up once the sheet is gone.
+                    try? await Task.sleep(for: .milliseconds(500))
+                    host.openContactCode(code, mark: mark)
+                    return
+                }
+            }
             try await importContactBundle(code: code)
             contactBundleDraft = ""
             isAddingContact = false
         case .accountTransfer:
             // **Changed** (spec §4.5.1 / §4.18): the tab is called Account now, not QR.
-            report(String(localized: "This QR contains account keys. Import it from Settings > Account.", comment: "Toast"), kind: .error)
+            report(String(localized: "This code contains account keys. Import it from Settings > Account.", comment: "Toast"), kind: .error)
         case .transferInvitation:
-            report(String(localized: "This is a transfer code. Use it in Settings › Account.", comment: "transfer_v2_wrong_place: a transfer QR read where a contact was expected"), kind: .error)
+            report(String(localized: "This is a transfer code. Use it in Settings › Account.", comment: "transfer_v2_wrong_place: a transfer code read where a contact was expected"), kind: .error)
         case .keyExport:
             report(
-                String(localized: "This is an old passphrase-protected key export. Use a transfer QR instead.", comment: "Toast"),
+                String(localized: "This is an old passphrase-protected key export. Use a transfer code instead.", comment: "Toast"),
                 kind: .error
             )
         case .safetyCode(let accountA, let accountB, _):
-            // A QR read from a picture is not the camera: it opens the code to compare.
+            // A code read from a picture is not the camera: it opens the code to compare.
             contactBundleDraft = ""
             isAddingContact = false
             openSafetyCodeLink(accountA: accountA, accountB: accountB)
@@ -1934,7 +1946,7 @@ final class TaoClientModel: TaoMiniAppHost {
                 presentContactBundleQuestion(code: code, bundle: bundle)
             case .keyExport:
                 report(
-                    String(localized: "This is an old passphrase-protected key export. Use a transfer QR instead.", comment: "Toast"),
+                    String(localized: "This is an old passphrase-protected key export. Use a transfer code instead.", comment: "Toast"),
                     kind: .error
                 )
             case .safetyCode(let accountA, let accountB, _):
@@ -4841,7 +4853,7 @@ final class TaoClientModel: TaoMiniAppHost {
             if isDemoLaunch {
                 transferQRPayload = TaoDemoSeed.transferQRPlaceholder
                 scheduleTransferQRExpiry(madeAt: Date())
-                report("Account export QR ready.", kind: .success)
+                report("Account export code ready.", kind: .success)
                 return
             }
             #endif
@@ -4882,9 +4894,9 @@ final class TaoClientModel: TaoMiniAppHost {
                 now: now
             )
             scheduleTransferQRExpiry(madeAt: now)
-            report(String(localized: "Account export QR ready.", comment: "Toast"), kind: .success)
+            report(String(localized: "Account export code ready.", comment: "Toast"), kind: .success)
         } catch {
-            report(String(localized: "Account export QR failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
+            report(String(localized: "Account export code failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
         }
     }
 
@@ -4926,16 +4938,13 @@ final class TaoClientModel: TaoMiniAppHost {
     }
 
     func saveContactShareQRImage() {
-        guard let payload = currentContactShareBundle?.qrPayload else { return }
-        saveQRCodeImage(payload: payload, filename: "taos-contact.png")
+        guard let bundle = currentContactShareBundle else { return }
+        saveCodeImage(TaoCodePicture(contact: bundle, server: serverURL), filename: "taos-contact.png")
     }
 
-    private func saveQRCodeImage(payload: String, filename: String) {
-        guard let image = QRCodeRenderer.image(from: payload),
-              let tiff = image.tiffRepresentation,
-              let bitmap = NSBitmapImageRep(data: tiff),
-              let png = bitmap.representation(using: .png, properties: [:]) else {
-            report(String(localized: "QR image export failed.", comment: "Toast"), kind: .error)
+    private func saveCodeImage(_ picture: TaoCodePicture?, filename: String) {
+        guard let image = picture?.image, let png = TaoBaukodeGeometry.png(image) else {
+            report(String(localized: "Baukode image export failed.", comment: "Toast"), kind: .error)
             return
         }
 
@@ -4946,20 +4955,20 @@ final class TaoClientModel: TaoMiniAppHost {
             guard response == .OK, let url = panel.url else { return }
             do {
                 try png.write(to: url, options: .atomic)
-                Task { @MainActor in self?.report(String(localized: "QR image saved.", comment: "Toast"), kind: .success) }
+                Task { @MainActor in self?.report(String(localized: "Baukode image saved.", comment: "Toast"), kind: .success) }
             } catch {
                 Task { @MainActor in
-                    self?.report(String(localized: "QR image save failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
+                    self?.report(String(localized: "Baukode image save failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
                 }
             }
         }
     }
 
-    func readQRImportImage(from url: URL) {
+    func readQRImportImage(from url: URL) async {
         do {
-            try handleQRImportText(readQRCodeText(from: url))
+            try await handleImportedCode(TaoCodeReader.read(imageAt: url))
         } catch {
-            report(String(localized: "QR image read failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
+            report(String(localized: "Code image read failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
         }
     }
 
@@ -4968,25 +4977,14 @@ final class TaoClientModel: TaoMiniAppHost {
             guard let data = try await item.loadTransferable(type: Data.self) else {
                 throw TaoClientError.invalidImage
             }
-            try handleQRImportText(QRCodeImageReader.read(from: data))
+            try await handleImportedCode(TaoCodeReader.read(imageData: data))
         } catch {
-            report(String(localized: "QR photo read failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
+            report(String(localized: "Code photo read failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
         }
     }
 
-    private func readQRCodeText(from url: URL) throws -> String {
-        let isSecurityScoped = url.startAccessingSecurityScopedResource()
-        defer {
-            if isSecurityScoped {
-                url.stopAccessingSecurityScopedResource()
-            }
-        }
-
-        return try QRCodeImageReader.read(from: url)
-    }
-
-    private func handleQRImportText(_ text: String) throws {
-        switch try TaoQRCodePayload.parse(text) {
+    private func handleImportedCode(_ scanned: TaoScannedCode) throws {
+        switch try scanned.payload() {
         case .accountTransfer(let payload):
             requestTransferImport(payload, origin: .settings)
         case .transferInvitation(let link):
@@ -4994,13 +4992,13 @@ final class TaoClientModel: TaoMiniAppHost {
             startTransferJoin(link, viaLink: false, place: .settings)
         case .keyExport:
             report(
-                String(localized: "This is an old passphrase-protected key export. Use a transfer QR instead.", comment: "Toast"),
+                String(localized: "This is an old passphrase-protected key export. Use a transfer code instead.", comment: "Toast"),
                 kind: .error
             )
         case .contactBundle(let code):
             contactBundleDraft = code
             // §4.21 class D: an info toast in the Settings window that asked for the import (M-SET-10).
-            report(String(localized: "QR contact bundle loaded. Add the bundle from Contacts.", comment: "Toast"), kind: .info)
+            report(String(localized: "Contact bundle loaded. Add the bundle from Contacts.", comment: "Toast"), kind: .info)
         case .safetyCode(let accountA, let accountB, _):
             // A QR picture is not the camera: it opens the code to compare.
             openSafetyCodeLink(accountA: accountA, accountB: accountB)
@@ -11176,37 +11174,6 @@ private nonisolated enum TaoProbeError: LocalizedError {
 }
 #endif
 
-enum QRCodeImageReader {
-    static func read(from data: Data) throws -> String {
-        guard let image = CIImage(data: data) else {
-            throw TaoClientError.invalidImage
-        }
-
-        return try read(from: image)
-    }
-
-    static func read(from url: URL) throws -> String {
-        try read(from: Data(contentsOf: url))
-    }
-
-    private static func read(from image: CIImage) throws -> String {
-        let detector = CIDetector(
-            ofType: CIDetectorTypeQRCode,
-            context: nil,
-            options: [CIDetectorAccuracy: CIDetectorAccuracyHigh]
-        )
-        let messages = detector?
-            .features(in: image)
-            .compactMap { ($0 as? CIQRCodeFeature)?.messageString }
-            .filter { !$0.isEmpty } ?? []
-
-        guard let first = messages.first else {
-            throw TaoClientError.invalidImage
-        }
-        return first
-    }
-}
-
 enum QRCodeRenderer {
     static func image(from text: String) -> NSImage? {
         guard !text.isEmpty else { return nil }
@@ -13677,7 +13644,7 @@ private nonisolated enum TaoDemoSeed {
         now: Date
     ) -> ContactBundleResponsePayload {
         ContactBundleResponsePayload(
-            code: "DEMO",
+            code: "DemoDemoDemoDemo",
             title: displayName,
             issuerAccountID: account.accountID,
             createdAt: Int(now.timeIntervalSince1970),
@@ -13691,9 +13658,9 @@ private nonisolated enum TaoDemoSeed {
                     encryptionPublicKey: account.encryptionPublicKey
                 ),
             ],
-            shortPath: "/contact-bundles/DEMO",
-            bundleURL: "taos://contact-bundle/DEMO",
-            qrPayload: "taos://contact-bundle/DEMO"
+            shortPath: "/contact-bundles/DemoDemoDemoDemo",
+            bundleURL: "taos://contact-bundle/DemoDemoDemoDemo",
+            qrPayload: "taos://contact-bundle/DemoDemoDemoDemo"
         )
     }
 

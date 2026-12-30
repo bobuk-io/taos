@@ -8,7 +8,7 @@
     <string name="clear_search">Clear search</string>
     <string name="quick_actions">Quick actions</string>
     <string name="chats_empty_title">No Chats Yet</string>
-    <string name="show_my_qr_code">Show My QR Code</string>
+    <string name="show_my_baukode">Show My Baukode</string>
     <string name="pinned">Pinned</string>
     <string name="draft_prefix">"Draft: "</string>
     <string name="pin_chat">Pin Chat</string>

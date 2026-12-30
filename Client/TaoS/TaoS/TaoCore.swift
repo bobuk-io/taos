@@ -122,7 +122,7 @@ enum TaoClientError: LocalizedError {
         case .speechRecognitionUnavailable:
             String(localized: "Speech recognition is unavailable.", comment: "Error; may follow the name of the action that failed")
         case .transferExpired:
-            String(localized: "This transfer QR has expired. Show a new one on the other device.", comment: "A scanned or opened account transfer QR older than its ten minutes")
+            String(localized: "This transfer code has expired. Show a new one on the other device.", comment: "A scanned or opened account transfer QR older than its ten minutes")
         case .transferNoServer, .transferNoKeyChain:
             String(localized: "This transfer code is from an older TaoS. Update TaoS on the other device and show a new code.", comment: "transfer_no_server: a transfer payload without server_url")
         case .transferKeyChainUnknown:
@@ -437,7 +437,7 @@ nonisolated struct TaoInviteProblem: LocalizedError, Equatable {
 
     /// `invite_need_link`: a bare code where no server is set.
     static var needLink: TaoInviteProblem {
-        TaoInviteProblem(message: String(localized: "Paste the whole invitation link or scan its QR code: the code alone doesn't say which server it is for.", comment: "invite_need_link"))
+        TaoInviteProblem(message: String(localized: "Paste the whole invitation link or scan its Baukode: the code alone doesn't say which server it is for.", comment: "invite_need_link"))
     }
 
     /// `invite_https_only`: a link to a server in the clear.

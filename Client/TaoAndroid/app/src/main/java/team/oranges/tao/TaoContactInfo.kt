@@ -232,7 +232,7 @@ private fun TaoContactInfoPage(
                     TaoAccountIdRow(id) { repository.log(context.getString(R.string.activity_account_id_copied)) }
                 }
                 TaoContactInfoSection.SECURITY -> TaoInfoSection(stringResource(R.string.contact_info_security)) {
-                    // docs/client.md "Key pinning and the safety code": the 60 digits, their QR, the held key and the verified mark.
+                    // docs/client.md "Key pinning and the safety code": the 60 digits, their Baukode, the held key and the verified mark.
                     val safetyCode = remember(contact.encryptionPublicKey, contact.signingPublicKey) { repository.safetyCode(id) }
                     if (safetyCode != null) {
                         val timeFormat = remember { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT) }
@@ -248,7 +248,7 @@ private fun TaoContactInfoPage(
                         SelectionContainer {
                             Text(TaoKeyPinning.formatted(safetyCode), fontFamily = FontFamily.Monospace, fontSize = 17.sp, lineHeight = 24.sp, color = colors.incomingText)
                         }
-                        repository.safetyCodeLink(id)?.let { TaoQrCode(it, 160.dp) }
+                        repository.safetyCodeLink(id)?.let { TaoCode(TaoCodeContent(it), 320.dp, stringResource(R.string.baukode_safety_label)) }
                         TaoInfoNote(stringResource(R.string.safety_code_compare, contact.displayName))
                         val verifiedAt = contact.keysVerifiedAt
                         if (verifiedAt != null) {

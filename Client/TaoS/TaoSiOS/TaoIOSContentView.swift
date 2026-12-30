@@ -287,11 +287,11 @@ extension View {
                 .frame(width: 0, height: 0)
                 // §4.5.2: a **full-screen cover** with its own ✕, viewfinder, torch and denied state.
                 .fullScreenCover(isPresented: model.taoIOSScanningBinding(isTopmost: isTopmost)) {
-                    TaoIOSQRScannerCover { value in
+                    TaoIOSQRScannerCover { code in
                         // I-QR-03 kept: the flag is cleared **before** the payload is routed, so the
                         // one-shot flow stays one shot and a wrong type closes the cover.
                         model.isScanningQRCode = false
-                        Task { await model.handleScannedQRCode(value) }
+                        Task { await model.handleScannedCode(code) }
                     } onClose: {
                         model.isScanningQRCode = false
                     }
@@ -366,7 +366,7 @@ extension View {
                             Task { await model.readQRCodeFile(from: url) }
                         }
                     case .failure(let error):
-                        model.report(String(localized: "QR file picker failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
+                        model.report(String(localized: "Code file picker failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
                     }
                 }
         }

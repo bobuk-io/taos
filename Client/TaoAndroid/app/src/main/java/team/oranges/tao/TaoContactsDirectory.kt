@@ -81,7 +81,7 @@ internal fun taoDirectorySections(contacts: List<TaoContact>, query: String, nam
 }
 
 /**
- * New Chat (docs/client-ui.md §4.4): Add Contact, My QR Code and Scan QR Code over everyone this
+ * New Chat (docs/client-ui.md §4.4): Add Contact, My Baukode and Scan Baukode over everyone this
  * account knows, People then Bots. A tap opens the chat and ⓘ its Contact Info; a long press
  * offers Message, Contact Info, Pin Chat, Talk and Remove (§4.14.4).
  */
@@ -92,12 +92,12 @@ internal fun TaoContactsDirectory(
     onOpen: (String) -> Unit,
     onContactInfo: (TaoContact) -> Unit,
     onAddContact: () -> Unit,
-    onMyQrCode: () -> Unit,
+    onMyBaukode: () -> Unit,
     onScan: () -> Unit,
     onPin: (TaoContact, Boolean) -> Unit,
     onTalk: (TaoContact) -> Unit,
     onRemove: (TaoContact) -> Unit,
-    /** The server admin's New Group (docs/group-chats.md §6.4), after Add Contact and My QR Code. */
+    /** The server admin's New Group (docs/group-chats.md §6.4), after Add Contact and My Baukode. */
     onNewGroup: (() -> Unit)? = null
 ) {
     val colors = TaoTheme.colors
@@ -106,9 +106,9 @@ internal fun TaoContactsDirectory(
         onInfo = onContactInfo, frozen = state.frozenContacts,
         header = {
             item(key = "add") { TaoDirectoryAction(TaoIcons.PersonAdd, stringResource(R.string.add_contact), onAddContact) }
-            item(key = "qr") { TaoDirectoryAction(TaoIcons.QrCode, stringResource(R.string.my_qr_code), onMyQrCode) }
+            item(key = "qr") { TaoDirectoryAction(TaoIcons.Baukode, stringResource(R.string.my_baukode), onMyBaukode) }
             if (onNewGroup != null) item(key = "new-group") { TaoDirectoryAction(TaoIcons.GroupAdd, stringResource(R.string.group_new), onNewGroup) }
-            item(key = "scan") { TaoDirectoryAction(TaoIcons.QrScan, stringResource(R.string.qr_scan), onScan) }
+            item(key = "scan") { TaoDirectoryAction(TaoIcons.BaukodeScan, stringResource(R.string.baukode_scan), onScan) }
             item(key = "actions-end") { HorizontalDivider(Modifier.padding(vertical = 6.dp), color = colors.separator, thickness = 0.5.dp) }
         },
         menu = { contact, close ->

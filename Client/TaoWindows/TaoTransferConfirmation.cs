@@ -4,7 +4,7 @@ namespace TaoWindows;
 
 /**
  * Why a transfer link or QR asks before it is imported (docs/protocol.md "Account Transfer QR", "Confirmation"): another account is here; this account with other signing keys; this account on another
- * server; or no account here and the payload came through a link, not the camera scanner or a QR picture.
+ * server; or no account here and the payload came through a link, not the camera scanner or a picture of the code.
  */
 internal enum TaoTransferQuestionKind { AnotherAccount, OtherKeys, OtherServer, OpenedLink }
 
@@ -60,7 +60,7 @@ internal static class TaoTransferConfirmation
     /**
      * The payload has been read first (a broken, expired or serverless one failed before this). Anything that would
      * change the account, its keys or its server here asks, and so does a link on a PC with no account; the scanner
-     * (or a QR picture) on an empty PC, and the same keys on the same server, import at once.
+     * (or a picture of the code) on an empty PC, and the same keys on the same server, import at once.
      */
     internal static TaoTransferQuestionKind? Decide(TaoTransferHere? here, TaoTransferIncoming incoming, bool viaLink)
     {

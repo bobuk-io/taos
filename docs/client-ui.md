@@ -105,7 +105,7 @@ All tokens live in the shared file `Client/TaoS/TaoS/TaoUI.swift` (§10.1–§10
 | `reactionChipMineFill` / `…MineStroke` | `#234B3A` @ 12 % / `#1F4F3C` 1 pt | `#2C5E49` @ 34 % / `#89C4A8` 1 pt | — | my reaction | — |
 | `kindBadgeFill` / `kindBadgeText` | `#ECEAE4` / `#4B504C` | `#262A28` / `#C6CEC8` | text primary | "Bot" capsule | 6.8 / 8.9 |
 | `draftLabel` | `#C23B26` (hanko) | `#F06A57` (hanko) | `#9E2A19` / `#FF8875` | "Draft:" prefix in rows | 5.3 / 6.2 |
-| `qrCard` | `#FFFFFF` always | `#FFFFFF` always | — | every QR incl. the transfer QR (quiet zone) | — |
+| `qrCard` | `#FFFFFF` always | `#FFFFFF` always | — | the card under every code to scan. A Baukode brings its own cream field, so the card is only its frame; for the v1 transfer QR code it is the quiet zone | — |
 | `mediaViewerBackground` | `#000000` | `#000000` | — | iOS media viewer | — |
 
 **Semantic (dots, never text colour):** `online` = `Color.green`, `connecting` = `Color.orange`, `offline` = `Color.red`, `recording` = `Color.red`, `destructive` = role `.destructive`. When status is shown in words, the words use `.secondary` or `.primary`, never green.
@@ -233,8 +233,8 @@ Glyphs use `.symbolRenderingMode(.hierarchical)` unless noted. Toolbar glyphs ar
 |---|---|---|---|
 | Chats tab | `bubble.left.and.bubble.right` | Saved tab / Apps tab | `bookmark` / `square.grid.2x2` |
 | Settings tab / Settings | `gearshape` (Advanced `gearshape.2`) | New chat | `square.and.pencil` |
-| Add contact | `person.badge.plus` ("Add People" in onboarding: `person.2.badge.plus`) | My QR code | `qrcode` |
-| Scan QR | `qrcode.viewfinder` | QR from Photos / file | `photo.on.rectangle` / `folder` |
+| Add contact | `person.badge.plus` ("Add People" in onboarding: `person.2.badge.plus`) | My Baukode | `square.on.circle` |
+| Scan Baukode | `viewfinder` | Baukode from Photos / file | `photo.on.rectangle` / `folder` |
 | Contact info | `info.circle` | Bot (rows in Settings/info) | `cpu` |
 | Pin chat / unpin / row pin mark | `pin` / `pin.slash` / `pin.fill` | Mark unread / read | `message.badge` / `checkmark.message` |
 | Remove contact | `trash` | Search | `magnifyingglass` |
@@ -274,7 +274,7 @@ Glyphs use `.symbolRenderingMode(.hierarchical)` unless noted. Toolbar glyphs ar
 | Toast | slide in from its anchor edge + fade, 0.25 s | fade |
 | Day capsule | a floating copy fades in (0.16 s) over the top edge once the day's inline capsule has scrolled away under it, and out as the next day's capsule arrives | same |
 
-**Haptics (iOS, `.sensoryFeedback`; none on the Mac):** recording start `.impact(weight: .medium)`, voice note sent `.impact(flexibility: .soft)`, recording cancelled `.warning`, swipe-to-thread threshold crossed `.impact(weight: .light)`, reaction chosen `.selection`, pin/unpin/mark unread `.selection`, bot button tapped `.impact(weight: .light)`, error toast `.error`, wrong QR `.error`, walkie press `.impact(weight: .heavy)` / release `.impact(weight: .light)`. There is no haptic on ordinary sends or scrolling.
+**Haptics (iOS, `.sensoryFeedback`; none on the Mac):** recording start `.impact(weight: .medium)`, voice note sent `.impact(flexibility: .soft)`, recording cancelled `.warning`, swipe-to-thread threshold crossed `.impact(weight: .light)`, reaction chosen `.selection`, pin/unpin/mark unread `.selection`, bot button tapped `.impact(weight: .light)`, error toast `.error`, wrong code `.error`, walkie press `.impact(weight: .heavy)` / release `.impact(weight: .light)`. There is no haptic on ordinary sends or scrolling.
 
 ### 2.9 Brand touches (the house theme's complete list; colour themes: §2.10)
 
@@ -293,7 +293,8 @@ Settings → **Appearance** has two choices, kept on the device (not synced, not
 - **Mode**: Light / Dark / System (the default: follows the OS). Light and Dark override the OS appearance for the
   whole app (Apple: `preferredColorScheme` on every window/scene; Android: the Compose theme's dark flag).
 - **Theme**: one of the themes in [`themes.json`](themes.json) — **TaoS** (the house look of §2.1, the default),
-  four Daoist themes (Wuxing, Xuanmo, Qingci, Qinglü), and fourteen popular ones: Catppuccin, Dracula, Nord, Gruvbox,
+  four Daoist themes (Wuxing, Xuanmo, Qingci, Qinglü), **Bauhaus** (pure red, yellow, blue, black and
+  white: my bubbles blue and theirs yellow on white in the light, yellow and blue on black in the dark, red badges), and fourteen popular ones: Catppuccin, Dracula, Nord, Gruvbox,
   Solarized, Tokyo Night, Rosé Pine, One, GitHub, Everforest, Kanagawa, Ayu, Monokai Pro, Night Owl. Each has a light
   variant and one or more dark ones (Catppuccin:
   Latte; Mocha / Macchiato / Frappé). The light variant is used in light mode, the chosen dark variant in dark mode;
@@ -305,7 +306,10 @@ Settings → **Appearance** has two choices, kept on the device (not synced, not
 `themes.json` is the one source of the palettes (every client reads the same file). A variant's palette: `bg` (the page, chat background), `card` (lists, sheets, the incoming bubble),
 `surface` (inputs, chips, secondary fills), `border`, `text`, `subtext` (secondary text, timestamps), `primary` (the
 accent: `accentFill` and `accentText`, the outgoing bubble, links, badges, the send button) and the hues `red`
-(destructive, errors), `green` (success, online), `yellow` (warnings), `blue`, `purple`, `pink`, `cyan`.
+(destructive, errors), `green` (success, online), `yellow` (warnings), `blue`, `purple`, `pink`, `cyan`. Two more are optional: `incoming` (the incoming message
+bubble alone, when it is not `card`) and `badge` (the unread badges, when they are not the accent; their digits by the
+rule for text on fills). A theme that names `incoming` picks `text`, `subtext` and `primary` that read on it. Custom
+colours drop both.
 
 Derivation, identical everywhere so the themes look the same in every client:
 
@@ -393,12 +397,12 @@ iPhone (UIDevice idiom .phone) — TabView(selection: model.tab binding)   (auto
 │                      └─ quickLookPreview FILE / VIDEO
 ├─ Tab "Contacts"  person.2     NavigationStack(path: model.contactsPath binding): CONTACTS DIRECTORY (.searchable)
 │                                 → push CONTACT INFO → push SHARED ITEMS
-└─ Tab "Settings"  gearshape    NavigationStack(path: model.settingsPath binding): SETTINGS → Edit Profile · My QR Code · Account · Advanced …
+└─ Tab "Settings"  gearshape    NavigationStack(path: model.settingsPath binding): SETTINGS → Edit Profile · My Baukode · Account · Advanced …
 
 iPad (idiom .pad) — TaoIOSChatsSplitView without a TabView (.balanced)
 ├─ sidebar: CHATS list; toolbar [✎ New Chat] [person.badge.plus Add Contact] [square.grid.2x2 Mini Apps]; bottom ME BAR [avatar·name / ● status] [⚙]
 └─ detail: CHAT; trailing .inspector = CONTACT INFO (inside its own NavigationStack for See All) | THREAD (one mode at a time)
-   sheets/popovers: New Chat (popover from ✎) · Add Contact · My QR Code · Settings (sheet, .presentationSizing(.form))
+   sheets/popovers: New Chat (popover from ✎) · Add Contact · My Baukode · Settings (sheet, .presentationSizing(.form))
 
 macOS — WindowGroup(id: "main") → TaoChatsSplitView (same shape as iPad; the inspector's pages drawn in place, no NavigationStack)
         · Window("Thread", id: "tao-thread-window") · Settings scene
@@ -420,10 +424,10 @@ macOS — WindowGroup(id: "main") → TaoChatsSplitView (same shape as iPad; the
 | Contact Info | push (from header or directory ⓘ) | inspector | inspector | header tap; ⓘ; row menu "Contact Info"; directory ⓘ; Mac Chat menu "Contact Info" |
 | Shared items (See All media / files / voice) | push from Contact Info | push inside the inspector's NavigationStack | drawn in place in the inspector, under its header with Back (§4.15) | Contact Info "See All" |
 | Thread | inspector → sheet (large detent) | inspector column | inspector column + pop-out `Window("Thread")` | double-tap bubble (iOS, kept); swipe left on bubble (iOS); double-click (Mac, kept); hover bar; menu "Reply in Thread"; "N Replies" link; pinned reply; the header's Threads list (§4.7.2) |
-| Contacts directory (People · Bots + Add Contact, My QR Code, Scan QR) | New Chat / Quick Actions sheet | ✎ popover (sheet when compact) | ✎ sheet 440 × 560 | ✎; Quick Actions; ⇧⌘N (Mac); empty states |
+| Contacts directory (People · Bots + Add Contact, My Baukode, Scan Baukode) | New Chat / Quick Actions sheet | ✎ popover (sheet when compact) | ✎ sheet 440 × 560 | ✎; Quick Actions; ⇧⌘N (Mac); empty states |
 | Add Contact | sheet | sheet `.form` | sheet 520 wide (bound to `isAddingContact`) | directory row; Settings; Chats empty state; Mac File menu / sidebar toolbar |
-| QR scanner (camera) | full-screen cover from the topmost presenter (§3.7) | same | — (no camera on Mac, kept) | Add Contact › Scan; onboarding; Settings › Use an Existing Account |
-| My QR Code (Share My Contact) | Quick Actions / Settings; sheet from empty states | sheet `.form` | sheet 520 wide (bound to `isSharingContact`) | directory row; Settings; me-bar `qrcode`; File menu |
+| Baukode scanner (camera) | full-screen cover from the topmost presenter (§3.7) | same | — (no camera on Mac, kept) | Add Contact › Scan; onboarding; Settings › Use an Existing Account |
+| My Baukode (Share My Contact) | Quick Actions / Settings; sheet from empty states | sheet `.form` | sheet 520 wide (bound to `isSharingContact`) | directory row; Settings; me-bar `square.on.circle`; File menu |
 | Settings | Settings tab | sheet from the me-bar | `Settings` scene (4 tabs) | tab; me-bar ⚙ / avatar; ⌘, (Mac) |
 | Edit Profile | push in Settings | same | Settings › General | Settings profile row; onboarding ③; me-bar avatar (iPad and Mac: opens Settings at the profile) |
 | Server Info | Settings › Advanced | same | Settings › Advanced | Settings |
@@ -445,8 +449,8 @@ macOS — WindowGroup(id: "main") → TaoChatsSplitView (same shape as iPad; the
   │                  [Chat]──Talk──▶ (Walkie-Talkie, full screen)
   │                  [Chat]──tap image──▶ (Media viewer) · tap file ▶ (Quick Look)
 [Quick Actions]──Contacts──▶ (directory) ─tap contact─▶ [Chat]   ·   ⓘ ─▶ [Contact Info]
-  │  Add Contact ─▶ (sheet) ─Scan─▶ (scanner cover over the sheet) · My QR Code ─▶ (sheet)
-[Settings tab]──▶ Edit Profile · My QR Code · Add Contact · Audio · Notifications
+  │  Add Contact ─▶ (sheet) ─Scan─▶ (scanner cover over the sheet) · My Baukode ─▶ (sheet)
+[Settings tab]──▶ Edit Profile · My Baukode · Add Contact · Audio · Notifications
                 · Account ▶ Transfer / Use an Existing Account · Advanced ▶ Server Info / Connection & Activity / Storage
 ```
 
@@ -455,7 +459,7 @@ macOS — WindowGroup(id: "main") → TaoChatsSplitView (same shape as iPad; the
 - `NavigationSplitView` with `.navigationSplitViewStyle(.balanced)`. In portrait the sidebar overlays (automatic); in landscape it is shown side by side. Detail with no selection: `ContentUnavailableView { Label { Text("No Chat Selected") } icon: { TaoIOSEnsoMark(size: 64) } } description: { Text("Choose a conversation, or start a new one.") } actions: { New Chat; Add Contact }`.
 - The **me-bar** is the sidebar's `.safeAreaInset(edge: .bottom)`, plain content on the sidebar background: avatar 28 + name (`.subheadline.semibold`) over a status line (`TaoIOSConnectionDot` + "Connected" / "Updating…" / "Offline", the §4.21 words), with a trailing `gearshape` button (help/a11y "Settings"). Tapping the avatar or name opens Settings at the profile (`settingsPath = [.profile]`). Tapping the status line opens Settings › Advanced › Connection & Activity.
 - The inspector shows Contact Info (wrapped in its own `NavigationStack` so See All pushes inside the column) or Thread (one mode; §4.11). In compact width (Slide Over, narrow Split View) the split view collapses to a stack and the inspector becomes a sheet automatically. Selection survives because it is model state.
-- **Multiple windows (I-APP-05).** Navigation is model-owned, so every iPad window mirrors the same selected chat and paths, exactly as every Mac main window mirrors `selectedContactID` (M-APP-02). **Changed:** today each iPad window keeps its own `NavigationStack` path and can show a different chat; the scope's "model-owned navigation/selected chat on iOS" plus G-30 being out of scope decide this trade-off. Sheets, popovers and covers are per-window view state. Everything else that is global today (thread selection, recording, QR flags, one polling loop per window) stays as it is: per-window state and one session loop are G-30, out of scope.
+- **Multiple windows (I-APP-05).** Navigation is model-owned, so every iPad window mirrors the same selected chat and paths, exactly as every Mac main window mirrors `selectedContactID` (M-APP-02). **Changed:** today each iPad window keeps its own `NavigationStack` path and can show a different chat; the scope's "model-owned navigation/selected chat on iOS" plus G-30 being out of scope decide this trade-off. Sheets, popovers and covers are per-window view state. Everything else that is global today (thread selection, recording, scanner flags, one polling loop per window) stays as it is: per-window state and one session loop are G-30, out of scope.
 
 ### 3.5 macOS scenes & window
 
@@ -465,7 +469,7 @@ macOS — WindowGroup(id: "main") → TaoChatsSplitView (same shape as iPad; the
 - `.commands { TaoCommands(model:) }` adds File › New Chat… (⇧⌘N), Add Contact…, Share My Contact…, and the **Chat** menu (§5.1.1). File › New Window **stays ⌘N** (M-KB-09 / M-APP-07).
 - `taos://` links keep today's window behaviour (`.onOpenURL` on the main `WindowGroup`, no `handlesExternalEvents`; a link may open another main window, which is part of G-30 and out of scope).
 - Dock badge = total unread (G-09).
-- **Sidebar** toolbar: `square.and.pencil` **New Chat** (help "New chat"), `person.badge.plus` **Add Contact** (help "Add bot or contact", kept tooltip) and, whenever the server advertises Mini Apps (`mini-apps`, even with no app yet), `square.grid.2x2` **Mini Apps** (help "Mini Apps"), which opens the launchpad sheet; the ⋯ Quick Actions menu keeps Search Messages and Saved Messages only. There is no menu-bar command for it. The **footer me-bar** has avatar 24 + name over the connection line (M-LIST-06 strings, §4.21). Its trailing buttons are `qrcode` **Share My Contact** (help "Share my contact", kept) and a `gearshape` `SettingsLink` (help "Open settings", kept). Clicking the avatar or name opens Settings on the General tab (`@AppStorage("taos.settingsTab") = "general"` + `@Environment(\.openSettings)`), the same room as the iPad me-bar.
+- **Sidebar** toolbar: `square.and.pencil` **New Chat** (help "New chat"), `person.badge.plus` **Add Contact** (help "Add bot or contact", kept tooltip) and, whenever the server advertises Mini Apps (`mini-apps`, even with no app yet), `square.grid.2x2` **Mini Apps** (help "Mini Apps"), which opens the launchpad sheet; the ⋯ Quick Actions menu keeps Search Messages and Saved Messages only. There is no menu-bar command for it. The **footer me-bar** has avatar 24 + name over the connection line (M-LIST-06 strings, §4.21). Its trailing buttons are `square.on.circle` **Share My Contact** (help "Share my contact", kept) and a `gearshape` `SettingsLink` (help "Open settings", kept). Clicking the avatar or name opens Settings on the General tab (`@AppStorage("taos.settingsTab") = "general"` + `@Environment(\.openSettings)`), the same room as the iPad me-bar.
 
 ### 3.6 Navigation state ownership (G-29, I-APP-05)
 
@@ -521,13 +525,13 @@ Onboarding is driven by the existing model `screen` (`.keys` / `.bundle` / `.ros
 │            ○ ○ ○             │ │ ‹ Back         ● ○ ○          │ │           ○ ● ○              │ │           ○ ○ ●              │
 │                              │ │  (iphone.and.arrow.forward)  │ │        ( avatar 96 )         │ │   (person.2.badge.plus 56)   │
 │         ( ensō 120 )         │ │  Move Your Account           │ │    Add Photo · Remove        │ │   Add Your People            │
-│        TaoS           │ │  On your other device open   │ │                              │ │   Scan the QR code a family  │
+│        TaoS           │ │  On your other device open   │ │                              │ │   Scan the Baukode a family  │
 │  (New York .largeTitle)      │ │  Settings › Account ›        │ │  Name [ Anna              ]  │ │   member shows in TaoS│
 │ Quiet, private conversations │ │  Transfer to Another Device  │ │  Your name and photo are     │ │   or paste their link.       │
-│ with your family and bots.   │ │  and scan its code.          │ │  shown to people you talk to.│ │ [ qrcode.viewfinder  Scan  ] │
+│ with your family and bots.   │ │  and scan its code.          │ │  shown to people you talk to.│ │ [ viewfinder  Scan  ] │
 │                              │ │  status footnote             │ │  status footnote             │ │ [ Photos ]      [ Files ]    │
 │ ┌──────────────────────────┐ │ │ ┌──────────────────────────┐ │ │ ┌──────────────────────────┐ │ │ [ link or code    ][Paste]   │
-│ │  Create New Account      │ │ │ │  Scan Transfer QR Code   │ │ │ │        Continue          │ │ │ [↓ Download Contacts]        │
+│ │  Create New Account      │ │ │ │  Scan Transfer Code      │ │ │ │        Continue          │ │ │ [↓ Download Contacts]        │
 │ └──────────────────────────┘ │ │ └──────────────────────────┘ │ │ └──────────────────────────┘ │ │   ✓ 5 contacts ready         │
 │     I Have an Account        │ │ Choose from Photos · Files   │ │  Use a different account…    │ │ ┌──────────────────────────┐ │
 └──────────────────────────────┘ └──────────────────────────────┘ └──────────────────────────────┘ │ │  Start Messaging         │ │
@@ -538,9 +542,9 @@ Onboarding is driven by the existing model `screen` (`.keys` / `.bundle` / `.ros
 - **Layout (I-ONB-01 changed to Apple-style pages).** `ScrollView` column on `chatBackground`, content max width 520 centred (the iPad caps header 520 / card 560 / hero 380 / actions 420 collapse into one 520 column). The bottom buttons sit in `.safeAreaInset(edge: .bottom)`: primary `.taoProminentButtonStyle()` + `.controlSize(.large)` full width, secondary `.borderless`. Three page dots at the top (Account · Profile · People, `accentFill` / `tertiary`), a11y "Step 2 of 3". The old "Setup / Step N / N of 2" chrome is replaced by the dots. **Changed**, because the two stacked large titles were a UX issue (UX-57).
 - **① Welcome** (amended by §4.22.1: the primary is **I Have an Invitation** → ①a, the secondary **Transfer from Another Device** → ②, and Create New Account is gone; what follows is the earlier design). Primary **Create New Account** first asks the broker (`serverRegistersByInvite()`, `GET /v1/server-info`; the button shows a spinner meanwhile): on a broker open to anyone it → `generateNewKeys()` → the view shows ③ (account now exists); on one that registers only by invitation it → ①a. A broker that cannot be asked counts as open. Secondary **I Have an Account** → ②. After a reinstall with a Keychain identity, onboarding is skipped by the model (I-APP-06 kept).
 - **①a Invitation** ([docs/client.md](client.md#registration-by-invitation) "Registration by invitation"). Glyph `envelope.open`, headline **Invitation**, body "<host> creates accounts by invitation. Enter the code from your invitation, or paste the invitation link.", a field "Invitation code or link" (no autocap/autocorrect, ASCII keyboard, submit = Continue) with a trailing `PasteButton`, and the line "Server: <host>". A pasted link (`taos://invite?…` or `<server>/invite/<code>`) leaves only its code in the field and makes its server the one shown. **Continue** (disabled while the field is empty, spinner while checking) → `acceptInvite(code:linkServer:)`: `GET /v1/invites/{code}`, then the server and `pendingInviteCode` are set and — without an account — `generateNewKeys()` makes one, which shows ③. The footnote shows why not ("This invitation doesn't work: …", "Too many invitation checks right now. …", "Couldn't check the invitation with <host>: …"), else the standing refusal's message. **Back** → ③ with an account, else ①. A refusal of `POST /v1/accounts` (`invite_required` / `invite_invalid`) at ③'s Continue or in any sync sets the model's `inviteRefusal`, puts the model back to `screen == .keys` and shows ①a; a good code then returns to ③ and runs its Continue again with the name still typed there. A `taos://invite` link opened while no account (or a refused one, or one still in onboarding without a conversation — a message or a group; the inviter the broker made a contact is none, docs/client.md "The inviter is already a contact") is here fills ①a; otherwise it is the error toast "This iPhone already has an account. An invitation is for creating a new one." Its dot is the first (Account).
-- **② Move Your Account.** Primary **Scan Transfer QR Code** → `scanAccountTransferQR()`. The scanner presents from the root presenter (§3.7). Secondary **Choose from Photos** (`chooseAccountTransferQRPhoto()`) and **Files** (`chooseAccountTransferQRFile()`). The status footnote shows the model `status` verbatim (e.g. "This QR contains a contact bundle. Continue to the bundle step first.") with an error haptic for wrong types. **Back** per the rule above. When an account already exists (arrived from ③) an extra footnote reads "The imported account is added next to the one created on this iPhone."; a QR for another account then asks **Replace this account?** (§4.18). After a transfer import *with* contacts (people: not Saved Messages, not We) the model goes straight to the roster (kept, status "Key imported. Roster ready."), and a transferred account still in onboarding is finished by the first roster pull that brings people. An account made on ①a never is: its first roster holds the inviter (docs/client.md "The inviter is already a contact"), and it still walks ③ and ④. *Without* contacts it stays in `.keys` with an account → ③, with the name pre-filled from `fetchOwnServerDisplayName()` (§7, G-14) and the status "Key imported. Continue to choose a bundle." as the footnote (kept string).
-- **③ Your Profile (G-14).** Avatar 96 with **Add Photo or Video** (`PhotosPicker`, images and videos; photo types png/jpeg/gif/webp/heic/heif, ≤ 4 MB, validated as on the Mac; a video becomes a [video avatar](protocol.md#video-avatars) — a silent 480 × 480 loop of up to 10 s plus its first frame as the still — made with a spinner over the avatar and played in it) and **Remove Photo**. **Name** field (`.textContentType(.givenName)`, words autocapitalised, submit = Continue). **Continue** (= the old "Next", I-ONB-02) is disabled while the trimmed name is empty; it calls `updateProfile(name:avatar:)` and then `continueToBundleStep()` — or shows ①a instead when the broker refused the account (an invitation is needed). The footnote shows `status` (e.g. "New identity ready. Continue to choose a bundle.", or the guard message "Scan a key QR or create a new identity first."). The secondary link **Use a different account…** opens ② (no confirmation — replacing the new account there is today's silent behaviour; UX-61 is deferred with N-05).
-- **④ Add Your People (I-ONB-03, Changed: headline and button titles).** **Scan QR** (`scanContactBundleQR()`), **Photos** / **Files** (`chooseContactBundleQRPhoto/File()`), a field "Link or code" (`bundleDraft`; `.keyboardType(.URL)`, no autocap/autocorrect, submit = Download) with a trailing `PasteButton(payloadType: String.self)` — the field is always visible instead of inside the collapsed "Manual Bundle Code" `DisclosureGroup` — and **Download Contacts** (`arrow.down.circle.fill`, disabled unless `canAddBundle`, spinner while loading). Result line with the kept strings "No bundle selected yet." / "5 contacts ready." (✓ glyph when > 0) plus the status footnote ("Imported 1 contact. Open Messenger when ready." / "Imported N contacts. Open Messenger when ready.", kept). The primary button reads **Start Messaging** (was "Enter Messenger"), or **Skip for Now** with zero contacts; it stays enabled either way, as Enter Messenger does today, and calls `finishOnboarding()`. There is no Back to ① (kept); identity changes live in Settings.
+- **② Move Your Account.** Primary **Scan Transfer Code** → `scanAccountTransferQR()`. The scanner presents from the root presenter (§3.7). Secondary **Choose from Photos** (`chooseAccountTransferQRPhoto()`) and **Files** (`chooseAccountTransferQRFile()`). The status footnote shows the model `status` verbatim (e.g. "This code contains a contact bundle. Continue to the bundle step first.") with an error haptic for wrong types. **Back** per the rule above. When an account already exists (arrived from ③) an extra footnote reads "The imported account is added next to the one created on this iPhone."; a Baukode for another account then asks **Replace this account?** (§4.18). After a transfer import *with* contacts (people: not Saved Messages, not We) the model goes straight to the roster (kept, status "Key imported. Roster ready."), and a transferred account still in onboarding is finished by the first roster pull that brings people. An account made on ①a never is: its first roster holds the inviter (docs/client.md "The inviter is already a contact"), and it still walks ③ and ④. *Without* contacts it stays in `.keys` with an account → ③, with the name pre-filled from `fetchOwnServerDisplayName()` (§7, G-14) and the status "Key imported. Continue to choose a bundle." as the footnote (kept string).
+- **③ Your Profile (G-14).** Avatar 96 with **Add Photo or Video** (`PhotosPicker`, images and videos; photo types png/jpeg/gif/webp/heic/heif, ≤ 4 MB, validated as on the Mac; a video becomes a [video avatar](protocol.md#video-avatars) — a silent 480 × 480 loop of up to 10 s plus its first frame as the still — made with a spinner over the avatar and played in it) and **Remove Photo**. **Name** field (`.textContentType(.givenName)`, words autocapitalised, submit = Continue). **Continue** (= the old "Next", I-ONB-02) is disabled while the trimmed name is empty; it calls `updateProfile(name:avatar:)` and then `continueToBundleStep()` — or shows ①a instead when the broker refused the account (an invitation is needed). The footnote shows `status` (e.g. "New identity ready. Continue to choose a bundle.", or the guard message "Scan a transfer code or create a new identity first."). The secondary link **Use a different account…** opens ② (no confirmation — replacing the new account there is today's silent behaviour; UX-61 is deferred with N-05).
+- **④ Add Your People (I-ONB-03, Changed: headline and button titles).** **Scan Baukode** (`scanContactBundleQR()`), **Photos** / **Files** (`chooseContactBundleQRPhoto/File()`), a field "Link or code" (`bundleDraft`; `.keyboardType(.URL)`, no autocap/autocorrect, submit = Download) with a trailing `PasteButton(payloadType: String.self)` — the field is always visible instead of inside the collapsed "Manual Bundle Code" `DisclosureGroup` — and **Download Contacts** (`arrow.down.circle.fill`, disabled unless `canAddBundle`, spinner while loading). Result line with the kept strings "No bundle selected yet." / "5 contacts ready." (✓ glyph when > 0) plus the status footnote ("Imported 1 contact. Open Messenger when ready." / "Imported N contacts. Open Messenger when ready.", kept). The primary button reads **Start Messaging** (was "Enter Messenger"), or **Skip for Now** with zero contacts; it stays enabled either way, as Enter Messenger does today, and calls `finishOnboarding()`. There is no Back to ① (kept); identity changes live in Settings.
 - **States.** Importing: the primary button shows a `ProgressView` and is disabled. Camera denied: see §4.5.2. Network failure: the footnote shows the kept "Could not add bundle: …" in `draftLabel` red; **Download Contacts** stays enabled to retry.
 
 ### 4.2 macOS first launch (no new UI, no model flag)
@@ -612,7 +616,7 @@ Onboarding is driven by the existing model `screen` (`.keys` / `.bundle` / `.ros
   - **Pull to refresh** → `pollInbox(reportNoMessages: true)`; the result appears as an info toast: "Up to date" when the status is "No new messages.", or "N new messages" for "Received N messages." (I-LIST-04 kept; the result is now visible).
 - **Toolbar (iPhone).** Leading: the **connection lamp** — `TaoIOSConnectionDot` 8 pt inside a 44 × 44 plain button, green / orange / red per §4.21. A11y label "Connected" / "Updating" / "Offline" with the value = the latest status string, so VoiceOver still reads "Connected, <status>" (I-LIST-07). Tap → Settings tab › Advanced › Connection & Activity, whose first row is the current status text. Title: "Chats"; when not ready the inline title reads "Updating…" with a small `ProgressView` (syncing) or "Offline" (no spinner), the §4.21 words. Trailing: `square.and.pencil` **New Chat** → directory sheet (a11y "New Chat").
 - **Toolbar (iPad sidebar).** Trailing `square.and.pencil` New Chat (popover), `person.badge.plus` Add Contact and, whenever the server advertises Mini Apps (`mini-apps`, even with no app yet), `square.grid.2x2` **Mini Apps**, which opens the launchpad as a sheet — the iPad has no tab bar, so this is its door to Mini Apps. Bottom **me-bar** (§3.4) carries the lamp and status text.
-- **Mini Apps are never an item of the ⋯ Quick Actions menu** (Saved Messages · Add Contact · My QR Code · Search Messages). On iPhone the **Apps** tab is their door: it is always in the tab bar (so the bar never reflows) and shows the launchpad when the server advertises Mini Apps, else "No Mini Apps".
+- **Mini Apps are never an item of the ⋯ Quick Actions menu** (Saved Messages · Add Contact · My Baukode · Search Messages). On iPhone the **Apps** tab is their door: it is always in the tab bar (so the bar never reflows) and shows the launchpad when the server advertises Mini Apps, else "No Mini Apps".
 - **Search (G-22 — contacts and chats; there is no message search).** `.searchable(text:, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Search")`, explicit placement on both iOS 18 and 26 so the field never moves into the bottom bar next to the tab bar. While searching, the list shows only the matching rows (same row anatomy and order), matched case- and diacritic-insensitively on display name, account id or the row's preview text (the macOS M-LIST-01 semantics, now on iOS). Tapping a row opens its chat. Return (`onSubmit(of: .search)`) opens the first match and clears the search (M-LIST-01 semantics). Empty → `ContentUnavailableView.search(text:)`. The search text is view state (`@State`), cleared when a chat is opened.
 - **Contact requests** (docs/client.md "Contact Requests"). While `model.contactRequests` is non-empty and no search is active, the list starts with a section headed **"Requests"**, above the pinned chats. One row per request (`TaoIOSContactRequestRow`): `TaoUIAvatar` 52 · name `.semibold` (the account's profile name, else "Contact <short id>") over **"Wants to add you"** (`.secondary`) · trailing **Decline** (`.bordered`) and **Accept** (`.borderedProminent`, `accentFill`), `.controlSize(.small)`. The row is not selectable and has no swipe actions or context menu; while an answer is in flight both buttons are disabled and a small `ProgressView` replaces Accept. Accept → `acceptContactRequest(_:)`: success toast "<Name> added." and `navigate(to: .chat(contactID:, messageID: nil))`; failure toast "Could not accept the request: …". Decline → `declineContactRequest(_:)`; failure toast "Could not decline the request: …". VoiceOver reads the row as one element, "<Name> wants to add you", with the actions Accept and Decline.
 - **States.**
@@ -620,7 +624,7 @@ Onboarding is driven by the existing model `screen` (`.keys` / `.bundle` / `.ros
 | State | Presentation |
 |---|---|
 | Startup sync with an empty roster (`syncPhase != .ready`) | 6 skeleton rows (`.redacted(reason: .placeholder)`, no shimmer) — never "No Contacts" during sync (UX-03) |
-| No contacts at all (I-LIST-03) | `ContentUnavailableView { Label { Text("No Chats Yet") } icon: { TaoIOSEnsoMark(size: 64) } } description: { Text("Add the people you want to talk to, or show them your QR code.") } actions: { Button("Add Contact") ; Button("Show My QR Code") }` |
+| No contacts at all (I-LIST-03) | `ContentUnavailableView { Label { Text("No Chats Yet") } icon: { TaoIOSEnsoMark(size: 64) } } description: { Text("Add the people you want to talk to, or show them your Baukode.") } actions: { Button("Add Contact") ; Button("Show My Baukode") }` |
 | Search, no results | `ContentUnavailableView.search(text:)` |
 | Offline | rows unchanged; lamp red; title "Offline" |
 | Error | toast (§4.21), never inline in rows |
@@ -639,7 +643,7 @@ Onboarding is driven by the existing model `screen` (`.keys` / `.bundle` / `.ros
 │      ✓✓ You: See you at 7        │
 │  …                               │
 │ ──────────────────────────────── │
-│ (A) Anna                  ⌗  ⚙   │  me-bar: name / connection line; qrcode; SettingsLink
+│ (A) Anna                  ⌗  ⚙   │  me-bar: name / connection line; square.on.circle; SettingsLink
 │     ● Online                     │  ● Online / ● Updating… / ● Reconnecting in 8s / ● Offline
 └──────────────────────────────────┘
 ```
@@ -661,8 +665,8 @@ Onboarding is driven by the existing model `screen` (`.keys` / `.bundle` / `.ros
 │ 🔍 Search contacts                    │  .searchable(displayMode: .always)
 │ ┌───────────────────────────────────┐ │
 │ │ (person.badge.plus) Add Contact  › │ │  accent rows
-│ │ (qrcode)       My QR Code        › │ │
-│ │ (qrcode.viewfinder) Scan QR Code   │ │  iOS only
+│ │ (square.on.circle)       My Baukode        › │ │
+│ │ (viewfinder) Scan Baukode   │ │  iOS only
 │ └───────────────────────────────────┘ │
 │ PEOPLE                                │
 │ (D)  Dad                         ⓘ    │
@@ -675,7 +679,7 @@ Onboarding is driven by the existing model `screen` (`.keys` / `.bundle` / `.ros
 └───────────────────────────────────────┘
 ```
 - One view per target, `Tao[IOS]ContactsDirectory`, used by iPhone Quick Actions / New Chat (`.large` sheet), the iPad ✎ popover (a `.form` sheet when compact) and the Mac sheet (440 × 560, Esc = Cancel).
-- Two sections in this order: **People**, then **Bots** (a family messenger: people first). Membership comes from `kind` (iOS uses the new Optional `kind`; unknown kind goes to People). Inside each section rows are sorted by `displayName.localizedStandardCompare`. Each row: avatar 40 (squircle + presence dot for bots), name, `Tao[IOS]KindBadge` for bots, and the short account id (`shortAccount`, `.caption` monospaced, `.secondary`) as the subtitle. The field `.searchable(displayMode: .always)` filters by name or account id. The top action rows are Add Contact (→ §4.5 sheet), My QR Code (→ §4.6: push in the tab, sheet elsewhere) and, on iOS only, Scan QR Code (`scanContactBundleQR()` via the presentation host).
+- Two sections in this order: **People**, then **Bots** (a family messenger: people first). Membership comes from `kind` (iOS uses the new Optional `kind`; unknown kind goes to People). Inside each section rows are sorted by `displayName.localizedStandardCompare`. Each row: avatar 40 (squircle + presence dot for bots), name, `Tao[IOS]KindBadge` for bots, and the short account id (`shortAccount`, `.caption` monospaced, `.secondary`) as the subtitle. The field `.searchable(displayMode: .always)` filters by name or account id. The top action rows are Add Contact (→ §4.5 sheet), My Baukode (→ §4.6: push in the tab, sheet elsewhere) and, on iOS only, Scan Baukode (`scanContactBundleQR()` via the presentation host).
 - **Tap a contact** → open its chat. From the tab this switches to Chats; from a sheet it dismisses and opens the chat. Opening works even without messages; a message-less contact already appears in Chats. **ⓘ** → Contact Info (push inside the Contacts stack; inspector on iPad/Mac). Row context menu: §4.14.4.
 - **Empty:** "No contacts yet"; the three action rows remain.
 
@@ -703,13 +707,13 @@ Drawn by the Share extension (`ShareWindow`), a sheet over the other app; **Canc
 ```
 ┌──────────────────────────────────────────────┐
 │ Cancel         Add Contact            (Add)  │  Mac: title + icon-only Close ✕; bottom Cancel (Esc) / Add (Return)
-│   [ qrcode.viewfinder  Scan QR Code      ]   │  iOS only (large, prominent)
+│   [ viewfinder  Scan Baukode      ]   │  iOS only (large, prominent)
 │   LINK OR CODE                               │
 │   [ taos://contact-bundle/…        ][Paste]  │  PasteButton; Return = Add
 │   Paste a link someone shared with you.      │  footer; errors replace it in draftLabel red
 │   FROM A PICTURE                             │
-│   (photo.on.rectangle) Choose QR from Photos │
-│   (folder)             Choose QR File…       │
+│   (photo.on.rectangle) Baukode from Photos   │
+│   (folder)             Choose Baukode File…  │
 │ ▸ Add a Bot by Account ID            (Mac)   │  DisclosureGroup, collapsed
 │     Account ID [                     ]       │
 │     Name       [ optional            ]       │
@@ -717,16 +721,16 @@ Drawn by the Share extension (`ShareWindow`), a sheet over the other app; **Canc
 └──────────────────────────────────────────────┘
 ```
 - **Link or code** takes a contact link, its code, or a bare account id (40–64 letters and digits) — the id adds that one person like a one-person link (docs/client.md "Contact Requests"); before, an id failed as an unknown bundle.
-- **iOS:** `Form` in a `NavigationStack`, inline title, **Cancel** leading and **Add** trailing (enabled when `canAddBundle`, spinner while loading; kept rule). **Scan QR Code**, **Choose QR from Photos** and **Choose QR File…** call `scanContactBundleQR()` / `chooseContactBundleQRPhoto()` / `chooseContactBundleQRFile()`, and the pickers present **over this sheet** (§3.7); the sheet no longer dismisses first (fixes UX-59). **Success:** the model reports the success toast "Imported 1 contact." / "Imported N contacts." and calls `navigate(to: .chat(contactID: firstImported, messageID: nil))`; the `navigationEvent` change dismisses the sheet and the chat opens, and onboarding is **not** re-entered (§7.3). **Changed** from "sheet stays open with an invisible status". **Failure:** the red footer under the field shows the message ("Could not add bundle: …"), with an error haptic, plus a toast.
+- **iOS:** `Form` in a `NavigationStack`, inline title, **Cancel** leading and **Add** trailing (enabled when `canAddBundle`, spinner while loading; kept rule). **Scan Baukode**, **Choose Baukode from Photos** and **Choose Baukode File…** call `scanContactBundleQR()` / `chooseContactBundleQRPhoto()` / `chooseContactBundleQRFile()`, and the pickers present **over this sheet** (§3.7); the sheet no longer dismisses first (fixes UX-59). **Success:** the model reports the success toast "Imported 1 contact." / "Imported N contacts." and calls `navigate(to: .chat(contactID: firstImported, messageID: nil))`; the `navigationEvent` change dismisses the sheet and the chat opens, and onboarding is **not** re-entered (§7.3). **Changed** from "sheet stays open with an invisible status". **Failure:** the red footer under the field shows the message ("Could not add bundle: …"), with an error haptic, plus a toast.
 - **macOS:** header "Add Contact" with the kept icon-only **Close** button (`xmark`, a11y and help "Close", M-A11Y-01), then a `Form` `.formStyle(.grouped)`, 520 wide, bound to `model.isAddingContact` (M-CONT-01 kept; `beginAddingContact()` resets the drafts). Fields:
   - Bundle link/code (`contactBundleDraft`) with a `PasteButton` and **Add** (`.defaultAction` while this field has text).
-  - **Choose QR from Photos** (`PhotosPicker`; item reset to nil after use) and **Choose QR File…** (`fileImporter` on the sheet root; kept separate from the Settings importers, M-CONT-04).
+  - **Choose Baukode from Photos** (`PhotosPicker`; item reset to nil after use) and **Choose Baukode File…** (`fileImporter` on the sheet root; kept separate from the Settings importers, M-CONT-04).
   - The disclosure **Add a Bot by Account ID** with Account ID + Name and **Add Bot**. Return in these fields submits this path. The label says "Bot" because `addContactFromDraft()` always creates kind `.bot` (UX-55, honest wording, no model change).
 
-  Progress "Adding…" inline. Failures appear **inline in red** (UX-04) as well as in a toast and the Activity log. Routing messages are kept verbatim, except that the transfer-QR message names the new tab: "This QR contains account keys. Import it from Settings > Account." (was "> QR").
+  Progress "Adding…" inline. Failures appear **inline in red** (UX-04) as well as in a toast and the Activity log. Routing messages are kept verbatim, except that the transfer-code message names the new tab: "This code contains account keys. Import it from Settings > Account." (was "> QR").
 - On the Mac the kept bottom **Cancel** button gains `.keyboardShortcut(.cancelAction)` (Esc, UX-54); the header's icon-only Close closes the sheet too. The bundle still imports every contact with no review list (deferred, §9).
 
-#### 4.5.2 QR scanner (iOS, I-QR-01…03)
+#### 4.5.2 Baukode scanner (iOS, I-Baukode-01…03)
 
 ```
 ┌───────────────────────────────┐
@@ -735,36 +739,36 @@ Drawn by the Share extension (`ShareWindow`), a sheet over the other app; **Canc
 │      │    camera     │        │  outside dimmed black @ 45 %
 │      └───────────────┘        │
 │  Point at a TaoS       │  .headline white
-│  QR code                      │
+│  Baukode                      │
 │                               │
 └───────────────────────────────┘
 ```
-- A **full-screen cover** (was a chromeless sheet) attached by the presentation host. It keeps the `TaoIOSQRScannerView` session logic: `.qr` only, first code wins (`didScan`), session stopped before the callback, `startRunning` on a userInitiated queue, `isScanningQRCode = false` set **before** `handleScannedQRCode` (one-shot flow kept).
+- A **full-screen cover** (was a chromeless sheet) attached by the presentation host. It reads Baukodes from the camera's frames and QR codes (`.qr`) as well, for good ([protocol.md "Baukode"](protocol.md#baukode)). It keeps the `TaoIOSQRScannerView` session logic: first code wins (`didScan`), session stopped before the callback, `startRunning` on a userInitiated queue, `isScanningQRCode = false` set **before** `handleScannedQRCode` (one-shot flow kept).
 - Added: the preview layer is re-laid out in `layoutSubviews` (rotation), the session stops in `onDisappear`, a torch toggle (`AVCaptureDevice.torchMode`), a success haptic and ✕ Close (a11y "Close"). There is **no** Photos shortcut inside the scanner: switching from the cover to a picker would re-create the UX-59 dismiss-then-present race and need the private `scannerPurpose`; every screen that offers Scan also offers Photos and Files right next to it.
-- **Denied/restricted:** `ContentUnavailableView("Camera Access Needed", systemImage: "camera", description: Text("Allow camera access in Settings to scan QR codes. You can also close this and choose the code from Photos."))` + **Open Settings** (`UIApplication.openSettingsURLString`) + ✕ Close (UX-58).
-- **Wrong QR type (I-QR-03 kept one-shot):** the scanner closes as it does today. The full message ("This QR contains account keys. Scan it from Key Transfer." / "This QR contains a contact bundle. Continue to the bundle step first." / old-export / "Unsupported QR code: …") then appears as an error toast (on onboarding pages: the footnote) with an error haptic. The scanner does **not** keep scanning, so no validate-before-dismiss model change is needed.
+- **Denied/restricted:** `ContentUnavailableView("Camera Access Needed", systemImage: "camera", description: Text("Allow camera access in Settings to scan codes. You can also close this and choose the code from Photos."))` + **Open Settings** (`UIApplication.openSettingsURLString`) + ✕ Close (UX-58).
+- **Wrong Baukode type (I-Baukode-03 kept one-shot):** the scanner closes as it does today. The full message ("This code contains account keys. Scan it from Key Transfer." / "This code contains a contact bundle. Continue to the bundle step first." / old-export / "Unsupported code: …") then appears as an error toast (on onboarding pages: the footnote) with an error haptic. The scanner does **not** keep scanning, so no validate-before-dismiss model change is needed.
 
-### 4.6 My QR Code — Share My Contact (M-SHARE-01/02, I-SHARE-01)
+### 4.6 My Baukode — Share My Contact (M-SHARE-01/02, I-SHARE-01)
 
 ```
 ┌──────────────────────────────────────┐
-│ Done          My QR Code             │
+│ Done          My Baukode             │
 │             ( avatar 64 )            │
 │                Anna                  │  profile name (iOS: no longer the device name)
 │           7Hq2Lm…Zk9PqR              │  .caption monospaced
 │   ┌──────────────────────────────┐   │  qrCard white, 16 pt padding, radius 20,
-│   │         [ QR 240 ]           │   │  shadow black @ 8 % r 12
+│   │       [ Baukode 240 ]        │   │  shadow black @ 8 % r 12
 │   └──────────────────────────────┘   │
 │   Ask a family member to scan this   │
 │   code in TaoS.               │
-│  [Share Link] [Share QR] [Copy Link] │  iOS: ShareLink(url) · ShareLink(Image) · Copy
-│   [Share Link] [Copy Link] [Save QR…]│  Mac: ShareLink · Copy Link · Save QR… (NSSavePanel)
+│  [Share Link] [Share]    [Copy Link] │  iOS: ShareLink(url) · Share Baukode, ShareLink(Image) · Copy
+│   [Share Link] [Copy Link] [Save…]   │  Mac: ShareLink · Copy Link · Save Baukode… (NSSavePanel)
 └──────────────────────────────────────┘
 ```
 - `.task { await model.prepareContactShare() }`. The **initial state is Loading** (`ProgressView("Creating contact link…")`), which fixes the one-frame error flash (M-SHARE-01 BUG). Error: `ContentUnavailableView("Contact Link Unavailable", systemImage: "wifi.exclamationmark", description: Text(model.contactShareError ?? "Connect to the server and try again."))` + **Try Again** (`prepareContactShare(force: true)`).
-- The QR is drawn with `.interpolation(.none)`, a11y "My TaoS contact QR code" (verbatim). ShareLink subject "My TaoS contact", message "Add me on TaoS" (kept). Name: `displayName` (Mac) / `profileDisplayName ?? bundle name` (iOS) with the fallback "TaoS Contact".
-- iOS adds **Share QR** (`ShareLink(item: Image(uiImage:), preview:)`), which also offers *Save Image* (requires the new `NSPhotoLibraryAddUsageDescription`, §7.0) and closes UX-64. **Copy Link** → `copyContactShareLink()`. The button itself confirms: its label changes to "Copied ✓" for 2 s. The model string "Contact link copied." goes to the Activity log, so copy actions add no toast traffic. Toasts inside this sheet are still visible because the toast host follows the topmost presenter (§3.7).
-- Mac: bound to `model.isSharingContact`; the header keeps the title "Share My Contact" and the icon-only **Close** (`xmark`, a11y and help "Close", M-A11Y-01), which gains `.keyboardShortcut(.cancelAction)` (Esc, new; the sheet has no other cancel button). The wireframe's "Done" is the iOS toolbar button (kept). Save QR… keeps `saveContactShareQRImage()` (NSSavePanel `taos-contact.png`, read-write entitlement §7.0).
+- The Baukode is drawn as shapes at the size asked for, 9 × 9 cells with its cream field, never recolored by a theme or dark mode; a11y "My TaoS contact Baukode". ShareLink subject "My TaoS contact", message "Add me on TaoS" (kept). Name: `displayName` (Mac) / `profileDisplayName ?? bundle name` (iOS) with the fallback "TaoS Contact".
+- iOS adds **Share Baukode** (`ShareLink(item: Image(uiImage:), preview:)`), which also offers *Save Image* (requires the new `NSPhotoLibraryAddUsageDescription`, §7.0) and closes UX-64. **Copy Link** → `copyContactShareLink()`. The button itself confirms: its label changes to "Copied ✓" for 2 s. The model string "Contact link copied." goes to the Activity log, so copy actions add no toast traffic. Toasts inside this sheet are still visible because the toast host follows the topmost presenter (§3.7).
+- Mac: bound to `model.isSharingContact`; the header keeps the title "Share My Contact" and the icon-only **Close** (`xmark`, a11y and help "Close", M-A11Y-01), which gains `.keyboardShortcut(.cancelAction)` (Esc, new; the sheet has no other cancel button). The wireframe's "Done" is the iOS toolbar button (kept). Save Baukode… keeps `saveContactShareQRImage()` (NSSavePanel `taos-contact.png`, read-write entitlement §7.0).
 
 ### 4.7 Chat screen
 
@@ -1301,7 +1305,7 @@ iPhone (pushed)                                   iPad / Mac (inspector column)
 - **Actions.** iOS: always **three** 72 × 56 rounded buttons (`.taoGlassButtonStyle()`), each with an icon and a label: **Talk** (walkie, iOS only), **Pin Chat / Unpin Chat** (`setChatPinned`), and a third that depends on where Contact Info was opened — **Mark Unread / Mark Read** when it was opened from the chat (header tap, iPad ⓘ, chat-row menu), **Message** (`bubble.left`, `navigate(to: .chat(contactID:messageID: nil))`) when it was opened from the Contacts directory (the view receives `origin: .chat | .directory`). Mac: bordered buttons Pin Chat and Mark Unread (no Talk); Contact Info on the Mac always sits next to its chat, because the directory sheet's ⓘ first dismisses the sheet, selects the chat and then opens the inspector in info mode.
 - **Account ID:** a copy row (the whole row is the button, middle truncation, `doc.on.doc`) that copies the contact's id. The row itself confirms by swapping its trailing glyph and label to "Copied ✓" for 2 s. The short id is shown in `.caption` monospaced.
 - **Security (every contact):** `key.horizontal` "Key fingerprint" = `keyFingerprint(for:)`, 8 groups of 4 uppercase hex characters in two lines, monospaced and selectable. Footer: "Compare this with the fingerprint shown on <name>'s device in Settings › Account. If they match, you're talking to the right account." **No "end-to-end encrypted" claim is made anywhere** (R-02: contact kind is unreliable and server-trusted bots exist).
-- **Safety code (every contact but Saved Messages; docs/client.md "Key pinning and the safety code"):** section "Safety code" above Security: the 60 digits of `safetyCode(for:)` as three monospaced lines of four groups of five, selectable; under them the QR of `safetyCodeLink(for:)` (`taos://safety-code/{own}/{contact}/{digits}`, 160 pt); the footer "Compare these digits with the ones <name> sees for you in their Contact Info — read them to each other or hold the devices side by side. If they match, nobody is between you."; then **Mark as Verified**, or, once marked, `checkmark.seal.fill` "Verified <date>" with **Unmark**. The mark is local to the device and goes with a new key. While a different key is held aside (`pendingKeys`), the section opens with `exclamationmark.shield.fill` "A different key for <name> arrived <date>. It is held aside and sending is paused; compare the code below, then accept it or keep the old key." and **Accept New Key**.
+- **Safety code (every contact but Saved Messages; docs/client.md "Key pinning and the safety code"):** section "Safety code" above Security: the 60 digits of `safetyCode(for:)` as three monospaced lines of four groups of five, selectable; under them the Baukode of `safetyCodeLink(for:)` (`taos://safety-code/{own}/{contact}/{digits}`, up to 280 pt); the footer "Compare these digits with the ones <name> sees for you in their Contact Info — read them to each other or hold the devices side by side. If they match, nobody is between you."; then **Mark as Verified**, or, once marked, `checkmark.seal.fill` "Verified <date>" with **Unmark**. The mark is local to the device and goes with a new key. While a different key is held aside (`pendingKeys`), the section opens with `exclamationmark.shield.fill` "A different key for <name> arrived <date>. It is held aside and sending is paused; compare the code below, then accept it or keep the old key." and **Accept New Key**.
 - **About Bots (contacts whose kind is `.bot`):** `cpu` + "This is an automated account. Whoever runs it can read and keep what you send it." This is a caution, not a trust claim. A server-trusted bot adds a second row, 🤖 + "This bot runs on the server, so the server's operator can read what you send it." Answering its secret request first asks **Send the secret?** — "This bot runs on the server, and the server's operator can read the secret. Send it anyway?" (Send / Cancel).
 - **Other Apps (bots only; docs/protocol.md "Delegated Self-Sync"):** a switch "Show my messages from other apps here" (Mac `.toggleStyle(.switch)`, small) and the footnote "<name> can post what you write to it in the browser into this chat as your own messages." On appear (`.task(id: contact.id)`) the model asks `GET /v1/delegations` (`refreshSelfSyncDelegations()`); a failure keeps the last known state and writes `status` only (class I, "Delegations sync failed: …"). Turning it on sends `PUT /v1/delegations/{bot_account_id}` with `{"scope":"self-sync"}`, off sends `DELETE` (`setSelfSyncDelegation(_:enabled:)`). The switch flips at once and is disabled until the server answers; a failure flips it back and toasts "Other apps setting failed: …" (class A, scoped to the chat) with the server's error. A hermetic launch (demo, tests) flips it in memory and never reaches a server.
 - **Pinned Messages:** a list of `pinPreview`s (newest `pinnedAt` first) → jump; iPhone pops back to the chat first.
@@ -1327,7 +1331,7 @@ iPhone (pushed)                                   iPad / Mac (inspector column)
 │ │ (A 60)  Anna                     › │ │  → Edit Profile (push)
 │ │         Edit name and photo        │ │
 │ └────────────────────────────────────┘ │
-│ (qrcode)        My QR Code          ›  │  → Share My Contact (push)
+│ (square.on.circle)        My Baukode          ›  │  → Share My Contact (push)
 │ (person.badge.plus) Add Contact        │  → Add Contact sheet
 │ APPEARANCE                             │
 │ [ Light | Dark | System ]              │  §2.10 mode, segmented
@@ -1386,22 +1390,22 @@ Audio:    Microphone [System Default ▾]  Speaker [System Default ▾]  Speech 
 Account:  IDENTITY     Account ID 7Hq2Lm…A1bCdE ⧉ (whole row copies)  Device ID  Signing key  Encryption key  Your key fingerprint
                        [New Device ID]      (kept, no confirmation; Create New Account is gone, §4.22.1)
           TRANSFER TO ANOTHER DEVICE  ⚠ Export this account as a QR code without a password. Anyone who scans it can copy this TaoS account.
-                       [Export Account QR] → the owner check (§4.22.11) → QR 220 on a white card (a11y "Account transfer QR code")
-          USE AN EXISTING ACCOUNT  [Import Account QR from Photos…]  [Import Account QR File…]
+                       [Export Account Code] → the owner check (§4.22.11) → QR 220 on a white card (a11y "Account transfer code")
+          USE AN EXISTING ACCOUNT  [Import Account Code from Photos…]  [Import Account Code File…]
 Advanced: SERVER       Server: chat.example.org ⧉  (read-only since 2026-11, §4.22.1)   Device label [ Anna's MacBook Pro ]
                        [Register Account]  [Register Device]
           SERVER INFO  (TaoServerInfoSettingsView rows, [Refresh])
           STORAGE      1,234 messages cached   [Clear Local History…]
           CONNECTION & ACTIVITY  Status: Ready.   Push: APNs token received.   Activity (last 100) [Copy All]
 ```
-- Every `fileImporter` (avatar, QR import) stays on **its own subview**, because stacked importers break (M-SET-01). Bindings stay live to the model (kept).
+- Every `fileImporter` (avatar, Baukode import) stays on **its own subview**, because stacked importers break (M-SET-01). Bindings stay live to the model (kept).
 - **Display name (M-SET-02 changed):** a local field that persists and broadcasts **once** via `commitProfile(name:)` on Return or focus loss, not on every keystroke with an 800 ms debounce (UX-63; the G-14 gap entry's `commitProfile`). Choose Photo / Remove Photo keep `attachProfileAvatar(from:)` / `clearProfileAvatar()` with the kept statuses, now shown as toasts. **Share Profile Now** → `broadcastProfileToRoster()`.
 - **Notifications:** the authorization state from `UNUserNotificationCenter.getNotificationSettings`; **Open Notification Settings…** → `NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(Bundle.main.bundleIdentifier!)")!)`, falling back to `x-apple.systempreferences:` when `open` returns false.
 - **Updates (Developer ID builds, readme "Updates (macOS)"):** Sparkle's own settings — both switches on by default, the second one disabled while the first is off; **Check for Updates…** (also in the app menu under About TaoS) checks at once and shows Sparkle's standard windows. A build without a feed and token shows neither switch nor menu item.
 - **Server and Device label:** the server is read-only (§4.22.1; it comes from an invitation or a transfer and follows the broker's `public_url`); `deviceLabel` keeps its live binding (saved on change).
 - **New Device ID** keeps today's behaviour and title, without confirmation; **Create New Account** is gone (§4.22.1) (UX-61 confirmations are deferred with N-05, §9). **Import** asks first when it would replace another account, bring other keys or move the account to another server (§4.18).
-- **Transfer QR:** **Export Account QR** creates and shows it on a white card with the a11y label "Account transfer QR code"; it is hidden ten minutes after it was made (§4.18).
-- A contact-bundle QR chosen under "Use an Existing Account" keeps today's behaviour exactly (fills `contactBundleDraft`, status "QR contact bundle loaded. Add the bundle from Contacts."), now also shown as an info toast in the Settings window (M-SET-10).
+- **Transfer code:** **Export Account Code** creates and shows it on a white card (a Baukode, §4.22.15; the QR code of §4.18 on an older broker) with the a11y label "Account transfer code"; it is hidden ten minutes after it was made (§4.18).
+- A contact-bundle Baukode chosen under "Use an Existing Account" keeps today's behaviour exactly (fills `contactBundleDraft`, status "Contact bundle loaded. Add the bundle from Contacts."), now also shown as an info toast in the Settings window (M-SET-10).
 - The Clear-history dialog copy stays "This removes cached messages on this Mac. Server history is not deleted." (kept).
 - **Connection & Activity** is the same room as on iOS (principle 9; today the status is plain text at the bottom of General, M-SET-05): current `status`, sync phase, `pushNotificationStatus`, and the Activity log with Copy All.
 
@@ -1428,9 +1432,9 @@ Advanced: SERVER       Server: chat.example.org ⧉  (read-only since 2026-11, �
 | Own key fingerprint (new, for G-16 comparison) | Settings › Account | Settings › Account › Your Key Fingerprint |
 | Create New Account | gone (§4.22.1): an invitation creates the account | gone (§4.22.1): ①a creates it from an invitation |
 | New Device ID | Settings › Account › Identity (no confirmation, kept) | — (as today) |
-| Export transfer QR + Save QR | Settings › Account › Transfer | Settings › Account › Transfer to Another Device (QR on a white card; no share/save, as today) |
-| Import transfer QR (Photos / File / camera) | Settings › Account › Use an Existing Account | Settings › Account › Use an Existing Account (camera/Photos/Files); onboarding ② |
-| Share My Contact | me-bar `qrcode`; directory row; File menu | Quick Actions; Settings; directory; empty states |
+| Export the transfer code | Settings › Account › Transfer | Settings › Account › Transfer to Another Device (the code on a white card; no share/save, as today) |
+| Import transfer code (Photos / File / camera) | Settings › Account › Use an Existing Account | Settings › Account › Use an Existing Account (camera/Photos/Files); onboarding ② |
+| Share My Contact | me-bar `square.on.circle`; directory row; File menu | Quick Actions; Settings; directory; empty states |
 | Add Contact | sidebar toolbar; directory; File menu; empty states | Quick Actions; directory; Settings; empty states |
 
 ### 4.17 Server Info (M-SET-06, I-SET-05)
@@ -1439,15 +1443,15 @@ Content and behaviour are unchanged, only re-homed. A `Form` with the sections *
 
 ### 4.18 Account transfer (M-SET-09/10, I-SET-04, R-07; N-05 (a), UX-62)
 
-[protocol.md "Account Transfer QR"](protocol.md#account-transfer-qr): a transfer payload moves the account for **ten minutes**, and a transfer that would change anything here **asks first**. Every transfer link and QR — Settings, onboarding, the `taos://transfer-account` deep link — goes through one check (`TaoAccountTransfer.confirmation`; Android `taoTransferConfirmation`): a broken or expired payload, or a reissued account's without a key chain that holds, fails at once ("This transfer QR has expired. Show a new one on the other device." / "This transfer code is from an older TaoS. Update TaoS on the other device and show a new code."); then an alert asks when the transfer would replace **another account** — **Replace this account?** "This transfer moves account <short id> on <host> to this device and replaces “<name>” here: its keys leave this device. Messages you sent from the old account stay on the server." —, bring **other keys for this account** — **Replace this account's keys?** "This transfer brings other keys for “<name>” on <host>. Replace the keys here only if you reissued them yourself on your other device." —, move it to **another server** — **Move this account to another server?** "This transfer moves “<name>” to <host>; it is on <current host> now. Continue only if you moved the account yourself." —, or when a **link** (opened, or pasted into onboarding) would set up an account on a device with **none** — **Use this account?** "This link sets up account <short id> on <host> on this device. Continue only if you made it yourself on your own device: whoever made it holds the account's keys." The first two have **Replace** (destructive), the last two **Continue**; all have **Cancel**. <name> is the account's name here, or its short id. Only a QR read in the app (scanner, or a QR image picked on the import page) on a device with no account, or the same account with the same keys on the same server, imports without a question. The Mac asks in the window it came from (the main window for a link, Settings for a QR); iOS asks from the topmost host once the scanner has gone; Android asks from the app's root, onboarding included.
+[protocol.md "Account Transfer QR"](protocol.md#account-transfer-qr): a transfer payload moves the account for **ten minutes**, and a transfer that would change anything here **asks first**. Every transfer link and code — Settings, onboarding, the `taos://transfer-account` deep link — goes through one check (`TaoAccountTransfer.confirmation`; Android `taoTransferConfirmation`): a broken or expired payload, or a reissued account's without a key chain that holds, fails at once ("This transfer code has expired. Show a new one on the other device." / "This transfer code is from an older TaoS. Update TaoS on the other device and show a new code."); then an alert asks when the transfer would replace **another account** — **Replace this account?** "This transfer moves account <short id> on <host> to this device and replaces “<name>” here: its keys leave this device. Messages you sent from the old account stay on the server." —, bring **other keys for this account** — **Replace this account's keys?** "This transfer brings other keys for “<name>” on <host>. Replace the keys here only if you reissued them yourself on your other device." —, move it to **another server** — **Move this account to another server?** "This transfer moves “<name>” to <host>; it is on <current host> now. Continue only if you moved the account yourself." —, or when a **link** (opened, or pasted into onboarding) would set up an account on a device with **none** — **Use this account?** "This link sets up account <short id> on <host> on this device. Continue only if you made it yourself on your own device: whoever made it holds the account's keys." The first two have **Replace** (destructive), the last two **Continue**; all have **Cancel**. <name> is the account's name here, or its short id. Only a code read in the app (scanner, or a picture of one picked on the import page) on a device with no account, or the same account with the same keys on the same server, imports without a question. The Mac asks in the window it came from (the main window for a link, Settings for a scanned code); iOS asks from the topmost host once the scanner has gone; Android asks from the app's root, onboarding included.
 
-- **Transfer to Another Device (export):** the explanation plus the warning "Export this account as a QR code without a password. Anyone who scans it can copy this TaoS account." (verbatim). **Export Account QR** (kept title; disabled without an account) → the owner check (§4.22.11) → `createTransferQR()` → the QR on a **white card** (220 pt, quiet zone, a11y "Account transfer QR code", new). No share or save on any client: the Mac's **Save QR…** was removed. Under the QR: "This QR works for ten minutes, then it is hidden. Export again for a new one." Ten minutes after it was made the QR is hidden (`clearTransferQR()`, by a timer on the continuous clock and again when the page appears, so a sleeping Mac or a suspended iPhone does not show a dead one).
-- **Use an Existing Account (import):** the explanation "The account is added to this device, next to the one you have here." (macOS, iOS; client.md "Several accounts") → Scan QR (iOS) / Photos / File (`scanAccountTransferQR()`, `chooseAccountTransferQRPhoto()`, `chooseAccountTransferQRFile()` on iOS; `readQRImportPhoto(_:)` / `readQRImportImage(from:)` on the Mac). On iOS the presentation host shows the scanner and pickers over the Settings sheet (iPad) or the Settings tab (iPhone) (§3.7). Replacing another account asks first (above).
+- **Transfer to Another Device (export):** the explanation plus the warning "Export this account as a QR code without a password. Anyone who scans it can copy this TaoS account." (verbatim). **Export Account Code** (disabled without an account) → the owner check (§4.22.11) → `createTransferQR()` → on a broker without `transfer-v2` the v1 link's QR code (it is too long for a Baukode; with `transfer-v2` see §4.22.15) on a **white card** (220 pt, quiet zone, a11y "Account transfer code", new). No share or save on any client: the Mac's **Save QR…** was removed. Under the code: "This code works for ten minutes, then it is hidden. Export again for a new one." Ten minutes after it was made the code is hidden (`clearTransferQR()`, by a timer on the continuous clock and again when the page appears, so a sleeping Mac or a suspended iPhone does not show a dead one).
+- **Use an Existing Account (import):** the explanation "The account is added to this device, next to the one you have here." (macOS, iOS; client.md "Several accounts") → Scan Baukode (iOS) / Photos / File (`scanAccountTransferQR()`, `chooseAccountTransferQRPhoto()`, `chooseAccountTransferQRFile()` on iOS; `readQRImportPhoto(_:)` / `readQRImportImage(from:)` on the Mac). On iOS the presentation host shows the scanner and pickers over the Settings sheet (iPad) or the Settings tab (iPhone) (§3.7). Replacing another account asks first (above).
 - **Results, per platform (strings verbatim):**
-  - **macOS:** "Account transferred." / "Account transferred. Roster ready." → success toast; "Account transferred. Roster sync failed: …" and "Transfer failed: …" → error toast; the retired-format message ("This is an old passphrase-protected key export. Use a transfer QR instead.") → error toast.
+  - **macOS:** "Account transferred." / "Account transferred. Roster ready." → success toast; "Account transferred. Roster sync failed: …" and "Transfer failed: …" → error toast; the retired-format message ("This is an old passphrase-protected key export. Use a transfer code instead.") → error toast.
   - **iOS:** "Key imported. Roster ready." → success toast (the roster stays on screen because contacts exist); "Transfer failed: …" → error toast; the retired-format message → error toast. **With zero local contacts** the model — unchanged — sets `didFinishOnboarding = false` and `onboardingStep = .keyImport` and writes "Key imported. Continue to choose a bundle." The root therefore swaps to onboarding: page ③ **Your Profile** (§4.1 rule: an account appeared), with the name pre-filled from `fetchOwnServerDisplayName()` and that status as its footnote, then ④ Add Your People. The Settings sheet or tab disappears with the root swap; this is the specified landing, not an error.
 - **Deep link `taos://transfer-account`** goes through the same check: it always asks on a device with no account (**Use this account?**), and with one it imports at once only for the same account, keys and server; the result shows as the toast above (iOS: or the onboarding landing).
-- **Export of a reissued account:** the QR carries the account's key chain; the client takes the one it holds, else fetches it from the broker first. Without one it shows no QR and says "This account's key chain has not come from the server yet. Connect to the server and try again."
+- **Export of a reissued account:** the payload carries the account's key chain; the client takes the one it holds, else fetches it from the broker first. Without one it shows no code and says "This account's key chain has not come from the server yet. Connect to the server and try again."
 
 ### 4.17.0 The Server feed (docs/client.md "System messages")
 
@@ -1561,8 +1565,8 @@ the pickers list groups after the other chats as "Groups · {title}".
   and Mark as Unread; "Managed by {admin}"; **Members** — the bot first, then the people by name:
   avatar, name, short id (for the bot its caption "Reads and answers only what is addressed to
   it…"), a shield for a held key — each row opening the **member card** in Group Info's own
-  navigation: name and account id, the safety code (60 digits, three lines) with its **QR**
-  (`taos://safety-code/{own}/{member}/{digits}`, 160 pt) and how to compare it, **Mark as Verified**,
+  navigation: name and account id, the safety code (60 digits, three lines) with its **Baukode**
+  (`taos://safety-code/{own}/{member}/{digits}`, up to 280 pt) and how to compare it, **Mark as Verified**,
   the held key with **Accept New Key**, **Message** for a contact; **Media / Files / Voice** of the
   chat as Contact Info shows them (§4.15: the segments, the first six, **See All** pushed in Group
   Info's navigation), when the group has a chat here; **Leave Group…** at the bottom (not for the admin). On the Mac
@@ -1829,7 +1833,7 @@ The YouTube player is not part of the media viewer: it has its own screen (§4.9
 
 ### 4.21 Toasts, connection status, Activity log & the status catalogue (G-17, I-APP-07, M-SET-05, R-11, R-12)
 
-**Toast (`Tao[IOS]Toast`, per target).** Capsule (26 glass / 18 `.regularMaterial` + shadow) with an icon (`exclamationmark.triangle.fill` orange for errors, `checkmark.circle.fill` green for success, `info.circle` accent for info), a message (≤ 2 lines) and an optional action from the fixed set `Tao[IOS]Feedback.Action`: **Open Settings** (iOS: `UIApplication.openSettingsURLString`), **Open Privacy Settings…** (Mac: the microphone privacy URL of §4.10) and **Open Notification Settings…** (iOS `openNotificationSettingsURLString`; Mac the URL of §4.16.2). There is no "Try Again" toast action; retries live in the screens that own them (My QR Code, onboarding Download). **Position:** at the top of the current surface, directly **below** the nav bar / search field (lists), **below the top stack** (chat), or below the sheet's nav bar (sheets). A toast never covers the pinned bar, the banner or the composer. **Host:** in each window, the topmost surface by the §3.7 `isTopmost` rule — the root when no sheet is up, else the sheet; on the Mac also the Thread window and the Settings window, each hosting the feedback that arrives while it is key. Auto-dismiss: success/info 2.5 s, errors 6 s; while VoiceOver runs, errors stay until dismissed. Tap or swipe dismisses. Identical messages within 60 s are coalesced, and a new toast replaces the current one. VoiceOver: `AccessibilityNotification.Announcement(message).post()` (`import Accessibility`); errors also play the `.error` haptic (iOS). **Scoping:** `feedback.contactID` → a chat surface shows feedback for its own contact or unscoped feedback; lists and Settings show unscoped feedback.
+**Toast (`Tao[IOS]Toast`, per target).** Capsule (26 glass / 18 `.regularMaterial` + shadow) with an icon (`exclamationmark.triangle.fill` orange for errors, `checkmark.circle.fill` green for success, `info.circle` accent for info), a message (≤ 2 lines) and an optional action from the fixed set `Tao[IOS]Feedback.Action`: **Open Settings** (iOS: `UIApplication.openSettingsURLString`), **Open Privacy Settings…** (Mac: the microphone privacy URL of §4.10) and **Open Notification Settings…** (iOS `openNotificationSettingsURLString`; Mac the URL of §4.16.2). There is no "Try Again" toast action; retries live in the screens that own them (My Baukode, onboarding Download). **Position:** at the top of the current surface, directly **below** the nav bar / search field (lists), **below the top stack** (chat), or below the sheet's nav bar (sheets). A toast never covers the pinned bar, the banner or the composer. **Host:** in each window, the topmost surface by the §3.7 `isTopmost` rule — the root when no sheet is up, else the sheet; on the Mac also the Thread window and the Settings window, each hosting the feedback that arrives while it is key. Auto-dismiss: success/info 2.5 s, errors 6 s; while VoiceOver runs, errors stay until dismissed. Tap or swipe dismisses. Identical messages within 60 s are coalesced, and a new toast replaces the current one. VoiceOver: `AccessibilityNotification.Announcement(message).post()` (`import Accessibility`); errors also play the `.error` haptic (iOS). **Scoping:** `feedback.contactID` → a chat surface shows feedback for its own contact or unscoped feedback; lists and Settings show unscoped feedback.
 
 **Connection state mapping (R-11) — the only connection words in the app**
 
@@ -1852,16 +1856,16 @@ The lamp and the footer are always visible. The iOS lamp is new and replaces the
 
 | Class | Strings (verbatim; "(M)" macOS only, "(i)" iOS only) | Surface |
 |---|---|---|
-| **A. Errors of a user action** | "Button failed: …", "Reaction failed: …", "Edit failed: …", "Pin failed: …", "Pinned message failed: …", "Pinned message is not loaded.", "Pinned message is not available.", "Microphone access denied.", "Recording failed: …", "Finish editing before sending attachments.", "Image paste failed: …" (incl. "… unsupported clipboard payload.", "… unsupported image." (i)), "File attach failed: …", "Attachment failed: …" (M), "Image attach failed: …" (M), "Audio attach failed: …" (M), "Photo attach failed: …" (i), "Camera photo attach failed: …" (incl. "… unsupported image.") (i), "Camera is not available on this device." (i), "File picker failed: …" (i), "Drop failed: …" (incl. "… unsupported file payload.") (M), "QR photo read failed: …", "QR file read failed: …", "QR file picker failed: …", "QR image picker failed: …" (M), "QR image read failed: …" (M), "Unsupported QR code: …" (i), "This QR contains account keys. Scan it from Key Transfer." (i), "This QR contains a contact bundle. Continue to the bundle step first." (i), "This QR contains account keys. Import it from Settings > Account." (M, **Changed** from "> QR", the renamed tab), "This is an old passphrase-protected key export. Use a transfer QR instead.", "Unsupported link: …", "Could not import TaoS link: …", "Set up your TaoS identity before adding contacts." (i), "Could not add contact: …" (M), "Could not add bundle: …", "Removing X failed: …", "Avatar failed: …" (M), "Avatar picker failed: …" (M), "Profile share failed: …" (M), "Registration failed: …" (M), "Device registration failed: …" (M), "Account export QR failed: …", "QR image save failed: …" (M), "QR image export failed." (M), "Transfer failed: …", "Account transferred. Roster sync failed: …" (M); new: "Profile update failed: …" (i), "Couldn't open the file.", "Other apps setting failed: …" | error toast in the surface where it happened (+ an inline red footer in the sheet or onboarding page that caused it; on onboarding pages the footnote **replaces** the toast) + Activity. Errors of the walkie ("Microphone access denied.", "Recording failed: …") show in the walkie status line. |
-| **B. Errors shown by their own screen** | "Could not create contact link: …" | the My QR Code error state (`contactShareError`, with Try Again) + Activity; no toast |
-| **C. Confirmations of a user action** | "Pinned.", "Unpinned.", "Edited.", "Removed X.", "Imported 1 contact." / "Imported N contacts." (M; iOS after onboarding, §7.3), "<name> added." (M), "Local history cleared. Server history remains.", "QR image saved." (M), "Profile shared.", "Profile saved.", "Account transferred." (M), "Account transferred. Roster ready." (M), "Key imported. Roster ready." (i), "Avatar selected." (M), "Avatar removed." (M), "Account registered." (M), "Account already registered." (M), "Device registered." (M), "Device already registered." (M), "Device ID rotated." (M), "Local account ready." (M), "Account export QR ready."; new: "Saved to Photos" (i) | success toast + Activity |
-| **D. Info** | "QR contact bundle loaded. Add the bundle from Contacts." (M); new: "Message from a new contact is still syncing.", "Recording discarded" (i) | info toast + Activity |
+| **A. Errors of a user action** | "Button failed: …", "Reaction failed: …", "Edit failed: …", "Pin failed: …", "Pinned message failed: …", "Pinned message is not loaded.", "Pinned message is not available.", "Microphone access denied.", "Recording failed: …", "Finish editing before sending attachments.", "Image paste failed: …" (incl. "… unsupported clipboard payload.", "… unsupported image." (i)), "File attach failed: …", "Attachment failed: …" (M), "Image attach failed: …" (M), "Audio attach failed: …" (M), "Photo attach failed: …" (i), "Camera photo attach failed: …" (incl. "… unsupported image.") (i), "Camera is not available on this device." (i), "File picker failed: …" (i), "Drop failed: …" (incl. "… unsupported file payload.") (M), "Code photo read failed: …", "Code file read failed: …", "Code file picker failed: …", "Code image picker failed: …" (M), "Code image read failed: …" (M), "Unsupported code: …" (i), "This code contains account keys. Scan it from Key Transfer." (i), "This code contains a contact bundle. Continue to the bundle step first." (i), "This code contains account keys. Import it from Settings > Account." (M, **Changed** from "> QR", the renamed tab), "This is an old passphrase-protected key export. Use a transfer code instead.", "Unsupported link: …", "Could not import TaoS link: …", "Set up your TaoS identity before adding contacts." (i), "Could not add contact: …" (M), "Could not add bundle: …", "Removing X failed: …", "Avatar failed: …" (M), "Avatar picker failed: …" (M), "Profile share failed: …" (M), "Registration failed: …" (M), "Device registration failed: …" (M), "Account export code failed: …", "Baukode image save failed: …" (M), "Baukode image export failed." (M), "Transfer failed: …", "Account transferred. Roster sync failed: …" (M); new: "Profile update failed: …" (i), "Couldn't open the file.", "Other apps setting failed: …" | error toast in the surface where it happened (+ an inline red footer in the sheet or onboarding page that caused it; on onboarding pages the footnote **replaces** the toast) + Activity. Errors of the walkie ("Microphone access denied.", "Recording failed: …") show in the walkie status line. |
+| **B. Errors shown by their own screen** | "Could not create contact link: …" | the My Baukode error state (`contactShareError`, with Try Again) + Activity; no toast |
+| **C. Confirmations of a user action** | "Pinned.", "Unpinned.", "Edited.", "Removed X.", "Imported 1 contact." / "Imported N contacts." (M; iOS after onboarding, §7.3), "<name> added." (M), "Local history cleared. Server history remains.", "Baukode image saved." (M), "Profile shared.", "Profile saved.", "Account transferred." (M), "Account transferred. Roster ready." (M), "Key imported. Roster ready." (i), "Avatar selected." (M), "Avatar removed." (M), "Account registered." (M), "Account already registered." (M), "Device registered." (M), "Device already registered." (M), "Device ID rotated." (M), "Local account ready." (M), "Account export code ready."; new: "Saved to Photos" (i) | success toast + Activity |
+| **D. Info** | "Contact bundle loaded. Add the bundle from Contacts." (M); new: "Message from a new contact is still syncing.", "Recording discarded" (i) | info toast + Activity |
 | **E. Copy confirmations** | "Contact link copied.", "Account ID copied." | confirmed **on the control** ("Copied ✓" for 2 s) + Activity; no toast |
 | **F. Pull-to-refresh results** | "No new messages." → shown as "Up to date"; "Received N messages." → shown as "N new messages" | info toast (only after a manual pull; `displayText`) + Activity (verbatim) |
 | **G. Staging confirmations** | "Photo attached." (i), "Camera photo attached." (i), "File attached.", "Image attached." (M), "Video attached." (M), "Audio attached." (M), "Voice attached." (M) | the staged tray itself shows the result; Activity; no toast |
 | **H. Send pipeline** | "Sending...", "Sent.", "Send failed, will retry: …", "Sent. Device sync failed: …", "Audio transcription failed: …" | the bubble's clock / ticks (the message still sends; a transcript is optional); Activity; no toast |
-| **I. Background loops** | "Starting...", "Syncing contacts...", "Syncing history...", "Preparing notifications...", "Ready.", "Startup sync failed: …", "Inbox failed: …", "Roster sync failed: …", "Loaded local cache.", "Local cache load failed: …", "Settings restored." (M), "Settings restore failed: …" (M), "Incoming audio playback failed: …" (M, auto-play), "Audio playback failed: …" (i, walkie auto-play — also in the walkie status line), "Contact link ready.", "Opening contact bundle...", "Recording...", "Delegations sync failed: …" | `syncPhase` + `isClientOnline` drive the lamp, title, footer and chat status (a failed startup sync or inbox poll shows as Offline / Reconnecting); the recording bar shows "Recording..."; the QR appearing shows "Contact link ready."; the import result toast follows "Opening contact bundle..."; everything verbatim in Activity and as the first row of Connection & Activity |
-| **J. Onboarding** | "Key imported. Continue to choose a bundle." (i), "New identity ready. Continue to choose a bundle." (i), "Scan a key QR or create a new identity first." (i), "Imported 1 contact. Open Messenger when ready." / "Imported N contacts. Open Messenger when ready." (i); view string "Key ready for <id>."; invitations (docs/client.md "Registration by invitation"): "This server creates accounts by invitation only. Enter the code from your invitation.", "This invitation doesn't work: it may have expired, been used up or been revoked. Ask for a new one.", "Enter the invitation code, or paste the invitation link.", "Too many invitation checks right now. Try again in a minute.", "Couldn't check the invitation with <host>: …", "This invitation is for <host>, but the account here already uses <host>." | onboarding page footnote (kept) + Activity; on the Mac the Join by Invitation sheet's red line (§4.2) |
+| **I. Background loops** | "Starting...", "Syncing contacts...", "Syncing history...", "Preparing notifications...", "Ready.", "Startup sync failed: …", "Inbox failed: …", "Roster sync failed: …", "Loaded local cache.", "Local cache load failed: …", "Settings restored." (M), "Settings restore failed: …" (M), "Incoming audio playback failed: …" (M, auto-play), "Audio playback failed: …" (i, walkie auto-play — also in the walkie status line), "Contact link ready.", "Opening contact bundle...", "Recording...", "Delegations sync failed: …" | `syncPhase` + `isClientOnline` drive the lamp, title, footer and chat status (a failed startup sync or inbox poll shows as Offline / Reconnecting); the recording bar shows "Recording..."; the Baukode appearing shows "Contact link ready."; the import result toast follows "Opening contact bundle..."; everything verbatim in Activity and as the first row of Connection & Activity |
+| **J. Onboarding** | "Key imported. Continue to choose a bundle." (i), "New identity ready. Continue to choose a bundle." (i), "Scan a transfer code or create a new identity first." (i), "Imported 1 contact. Open Messenger when ready." / "Imported N contacts. Open Messenger when ready." (i); view string "Key ready for <id>."; invitations (docs/client.md "Registration by invitation"): "This server creates accounts by invitation only. Enter the code from your invitation.", "This invitation doesn't work: it may have expired, been used up or been revoked. Ask for a new one.", "Enter the invitation code, or paste the invitation link.", "Too many invitation checks right now. Try again in a minute.", "Couldn't check the invitation with <host>: …", "This invitation is for <host>, but the account here already uses <host>." | onboarding page footnote (kept) + Activity; on the Mac the Join by Invitation sheet's red line (§4.2) |
 | **K. Push status** (`pushNotificationStatus`) | "Registering with APNs...", "APNs token received.", "APNs registration failed: …", "Push alerts disabled; APNs token registration requested.", "Push alerts not authorized; APNs token registration requested.", "Push alert request failed; APNs token registration requested.", "Push notifications ready.", "Push token upload failed: …" | the Push row in Connection & Activity (and Server Info on iOS) + Activity ("Push: …") |
 | **L. Local storage** | "Settings save failed: …" → shown as "TaoS can't save to this device. Check that it has free space; TaoS keeps trying." | error toast when a streak of failed saves begins, silence until a save has succeeded (docs/client.md "Local Snapshots") + Activity |
 
@@ -1898,24 +1902,24 @@ named.
   server to create it on until an invitation names one.
 - **iOS ①a Invitation**: glyph `envelope.open`, headline **Invitation** (`invite_title`), body `invite_body`, the field
   `invite_field` (URL keyboard, no autocap or autocorrect) with a trailing `PasteButton`, a bordered
-  **Scan QR Code** (`invite_scan`, the scanner of §4.5.2, which takes invitation QRs here), then
+  **Scan Baukode** (`invite_scan`, the scanner of §4.5.2, which takes invitation Baukodes here), then
   "Server: <host>" once a link is in, and **Continue** (disabled until there is a link, a spinner while
   checking). Errors in the footnote: `invite_need_link` for a bare code, `invite_https_only`, and the
   lookup errors of "Registration by invitation". For an account whose registration was refused the
   page is as before: the server is set and a bare code is taken.
 - **Mac first run.** With no account the main window shows this view in the detail column (the sidebar
   empty); the Mac no longer makes an identity silently (§4.2). **I Have an Invitation** opens **Join by
-  Invitation** (§4.2) with `invite_field`, Paste, **Choose QR Image…** (an image file, read as in §4.18)
+  Invitation** (§4.2) with `invite_field`, Paste, **Choose Baukode Image…** (an image file, read as in §4.18)
   and "Server: <host>"; Join checks the code, then makes the identity and registers with it, and the
   window becomes the ordinary one. **Transfer from Another Device** opens the import of §4.18 (Import
-  Account QR from Photos… / File…, or a pasted `taos://transfer-account` link).
+  Account Code from Photos… / File…, or a pasted `taos://transfer-account` link).
 - **Android**: the first onboarding page has the same two buttons (filled, then text); the invitation
-  page has the field, Paste, **Scan QR Code** (the app's camera scanner) and the server line; Your
+  page has the field, Paste, **Scan Baukode** (the app's camera scanner) and the server line; Your
   Profile no longer has a Server field.
 - **Windows**: the onboarding's first page offers the same two ways; the invitation takes a pasted link
-  or the camera's QR; no server field. **Invitation** is a `ContentDialog` (`invite_body`, `invite_field`,
-  Paste, **Scan QR Code**, "Server: <host>", the profile name, **Continue**); **Transfer from Another Device**
-  unfolds the transfer link, Import QR image… and Scan QR on the same page.
+  or the camera's Baukode; no server field. **Invitation** is a `ContentDialog` (`invite_body`, `invite_field`,
+  Paste, **Scan Baukode**, "Server: <host>", the profile name, **Continue**); **Transfer from Another Device**
+  unfolds the transfer link, Import Baukode image… and Scan Baukode on the same page.
 - **Everywhere the server is read-only now**: the Mac's Settings › Advanced › Server shows "Server:
   <host>" with a copy button instead of the editable field (Register Account and Register Device stay);
   Settings › Account › Identity loses **Create New Account** — a new account needs an invitation:
@@ -2143,14 +2147,14 @@ Strings: `values*/accounts.xml` (en, ru, uk).
 
 docs/client.md "Confirming the device's owner". No screen of TaoS's own: the system prompt
 (Face ID / Touch ID / passcode on iOS, Touch ID / password on the Mac, `BiometricPrompt` on
-Android) comes up **after** the action's own confirmation — Export Account QR (which has
+Android) comes up **after** the action's own confirmation — Export Account Code (which has
 none), **Erase** in `devices_erase_confirm_title`, **Reissue** in
 `keys_reissue_confirm_title`, **Delete Account** in "Delete your account?" — and the action
 runs only once it succeeds. Cancelled, nothing happens and nothing is said.
 
 On a device without a passcode (screen lock) an alert takes the prompt's place, attached by
 the view that started the action (`taoOwnerCheckWarning(_:for:)`: Devices for Erase and
-Reissue, the Transfer section/page for the QR, the Delete Account section):
+Reissue, the Transfer section/page for the Baukode, the Delete Account section):
 
 ```
 This device has no passcode                     (owner_check_no_passcode_title)
@@ -2159,7 +2163,7 @@ to protect your account.                         (owner_check_no_passcode_body)
                   [Cancel]   [Show Anyway | Continue Anyway]   (destructive)
 ```
 
-**Show Anyway** for the transfer QR, **Continue Anyway** for the others. Cancel (or Esc on
+**Show Anyway** for the transfer code, **Continue Anyway** for the others. Cancel (or Esc on
 the Mac) is the default.
 
 #### 4.22.12 Settings › Notifications › Hide message text (iOS, Android)
@@ -2235,12 +2239,12 @@ and keeps its data.                                 (order_sign_wipe_body)
 #### 4.22.15 Moving the account with a code (macOS, iOS, Android, Windows)
 
 docs/client.md "Moving the account with a code (transfer v2)"; docs/protocol.md "Account transfer
-v2". On a broker with `transfer-v2` this replaces the QR of §4.18 on both devices; without it §4.18
+v2". On a broker with `transfer-v2` this replaces the QR code of §4.18 on both devices; without it §4.18
 is unchanged.
 
-**The device with the account** (Settings › Account › Transfer to Another Device, where §4.18's QR
-was). **Export Account QR** → the owner check (§4.22.11) → the same white card (220 pt, a11y
-"Account transfer QR code") with the link as its QR, and under it:
+**The device with the account** (Settings › Account › Transfer to Another Device, where §4.18's QR code
+is). **Export Account Code** → the owner check (§4.22.11) → the same white card (220 pt, a11y
+"Account transfer code") with the link as its Baukode, and under it:
 
 ```
 Scan this code with TaoS on your new device.       (transfer_v2_scan_hint)
@@ -2265,9 +2269,9 @@ account.                                            (transfer_v2_add_body)
 - **Cancel**, leaving the page or the ten minutes cancel the rendezvous and hide the card.
 - A join whose proof does not hold: error toast "Somebody else answered this transfer code. Nothing
   was sent. Show a new code." (`transfer_v2_wrong_answer`), and the card hides.
-- No v1 QR is shown on such a broker, and there is no "old version" button (3.6-1).
+- No v1 QR code is shown on such a broker, and there is no "old version" button (3.6-1).
 
-**The new device.** Wherever a transfer QR or link is read (§4.18 import, the first run's **Transfer
+**The new device.** Wherever a transfer code or link is read (§4.18 import, the first run's **Transfer
 from Another Device** §4.22.1, the deep link), a v2 link opens a waiting sheet (iOS, macOS) or
 dialog (Android):
 
@@ -2508,7 +2512,7 @@ Every gesture has a visible or VoiceOver twin (principle 6); the recording toggl
 - Split view + me-bar + inspector as in §3.4; column-relative bubble widths; the composer grows to 8 lines.
 - **Pointer:** `.hoverEffect(.highlight)` (iOS-only API) on toolbar and composer buttons; the hover bar (§4.8.7) appears on bubbles under a pointer.
 - **Drag & drop in** (G-27): one `.onDrop(of: [.image, .movie, .fileURL, .item], isTargeted: $isDropTargeted, perform:)` on the chat detail delivers `[NSItemProvider]` to `stageDroppedItems(_:for:)`, which stages every item in the tray, up to 10 (it revives the dead `sendPastedImage(from:to:)` provider code as staging), as the Mac does. iOS threads take no attachments, so the thread sheet/inspector has no drop target.
-- **Multiple windows:** every window mirrors the model-owned navigation (§3.4, §3.6); composer state is keyed by contact (G-05), so a draft is the same in every window that shows that chat. Everything else global (thread selection, recording, QR flags, one polling loop per window) is unchanged and out of scope (G-30).
+- **Multiple windows:** every window mirrors the model-owned navigation (§3.4, §3.6); composer state is keyed by contact (G-05), so a draft is the same in every window that shows that chat. Everything else global (thread selection, recording, scanner flags, one polling loop per window) is unchanged and out of scope (G-30).
 - Walkie-Talkie stays a full-screen cover; sheets use `.presentationSizing(.form)`.
 
 ---
@@ -2526,7 +2530,7 @@ Every gesture has a visible or VoiceOver twin (principle 6); the recording toggl
 - "Attach"; "Send"; "Send Thread Reply"; "Remove attachment" / "Remove Attachment";
 - recording: "Record Voice" / "Stop Recording" with the hint "Hold to record and send a voice message" (iOS) and help "Hold to record voice message" / "Release to send voice message" (Mac) — still accurate, because holding remains the pointer/finger way to record (§4.10);
 - walkie: "Record Audio" / "Stop Recording", hint "Hold to send an audio message to <name>", default toggle action;
-- "Close" (the icon-only close buttons of the Mac Add Contact and Share My Contact sheets, the iOS scanner, walkie and thread); QR "My TaoS contact QR code"; "Copy Account ID";
+- "Close" (the icon-only close buttons of the Mac Add Contact and Share My Contact sheets, the iOS scanner, walkie and thread); Baukode "My TaoS contact Baukode"; "Copy Account ID";
 - roster row "Open chat with <name>, <preview>, <time>, N unread", now extended with ", pinned", ", bot", ", typing", ", draft" where they apply, hint "Opens chat";
 - "<name> avatar" (hidden when redundant next to the name);
 - tick tooltip and label "Sent" / "Read" (kept; pending "Sending...").
@@ -2553,7 +2557,7 @@ Every gesture has a visible or VoiceOver twin (principle 6); the recording toggl
 - **Contrast:** custom tokens ≥ 4.5:1 (§2.1); Increase Contrast switches to the IC columns and strengthens strokes.
 - **Reduce Motion:** as in §2.8. **Reduce Transparency:** glass becomes opaque automatically; custom materials become `secondarySystemBackground`.
 - **Differentiate Without Colour:** unread uses a number; presence also appears as text ("Bot · online"); delivery uses glyph shapes; bots use shape plus the "Bot" text; errors use an icon plus text; the recording state shows a timer plus text.
-- **Smart Invert:** photos, avatars and QR codes use `.accessibilityIgnoresInvertColors()`.
+- **Smart Invert:** photos, avatars and Baukodes use `.accessibilityIgnoresInvertColors()`.
 - **Voice Control:** `.accessibilityInputLabels` — Send ["Send", "Send message"], mic ["Record", "Voice message"], ✎ ["New chat", "Compose"], Talk ["Talk", "Walkie-Talkie"].
 - **Keyboard:** Full Keyboard Access (iOS) reaches every control. On the Mac every action is in a menu. The list, timeline and composer are separate focus groups (⌘J / ⌘L).
 
@@ -2576,7 +2580,7 @@ Every gesture has a visible or VoiceOver twin (principle 6); the recording toggl
 1. **`Client/TaoS/TaoS/TaoUI.swift`** (§10). The macOS target picks it up automatically (synchronized folder). It must be **added by hand to the iOS target** (PBXFileReference + PBXBuildFile + group `A10000312FD3000000000001` + Sources phase `A10000202FD3000000000001`), exactly like `TaoCore.swift`. Every *new* iOS view file created while splitting `TaoIOSContentView.swift` (including the per-target components of §10.8) needs the same treatment, or the iOS group is converted to a synchronized folder (inventory §6.1). The Notification Service Extension does **not** compile it.
 2. **Asset catalogs.** AccentColor = paper green: light `#365A46` in both; dark `#476F58` in the macOS catalog and `#A4C7AA` in the iOS catalog (§2.1); IC variants per §2.1. iOS build setting `ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor`. No image assets are added (the ensō is drawn in code, §2.9).
 3. **`TaoSiOS/Info.plist`.** Add `NSPhotoLibraryAddUsageDescription` = "TaoS saves photos you choose to your photo library." (fixes the likely Save Image crash, UX-46). Change `NSMicrophoneUsageDescription` to "TaoS uses the microphone to record voice messages and for Walkie-Talkie." (UX-78).
-4. **`TaoS.entitlements`.** `com.apple.security.files.user-selected.read-write` replaces `…read-only`, needed for Save QR, Save attachment and Save image (UX-77).
+4. **`TaoS.entitlements`.** `com.apple.security.files.user-selected.read-write` replaces `…read-only`, needed for Save Baukode, Save attachment and Save image (UX-77).
 5. **App files.**
    - `TaoSApp.swift`: `WindowGroup(id: "main")`, `.commands { TaoCommands(model:) }` (no `handlesExternalEvents`; §3.5). `TaoAppDelegate` adopts `UNUserNotificationCenterDelegate` (sets itself as the delegate in `applicationDidFinishLaunching`, buffers responses until `model` is attached), forwards `NSApplication` did-become-/did-resign-active to the model, and holds `var openMainWindow: (() -> Void)?` plus a weak set of registered main `NSWindow`s for §3.8.
    - `TaoSiOSApp.swift`: the root chooses the phone or pad layout by idiom; `TaoIOSAppDelegate` adopts `UNUserNotificationCenterDelegate` with the same buffering. No `.commands`.
@@ -3083,17 +3087,17 @@ Every PRESERVE clause in the inventory is honoured unless the row says **Changed
 | M-LIST-04 | row: 40-pt photo / initials-gradient avatar (squircle for bots), name (semibold), Bot badge, pin glyph, relative time (G-02), 2-line preview with ticks, "You:", "Draft:", "typing…", unified attachment labels and the "Message" fallback, accent unread capsule 99+ (a11y "<n> unread"); a contact without messages shows "Say hello 👋" / "Bot · tap to start" instead of `shortAccount(accountID)` (the id is in Contact Info and the directory subtitle) | Changed (G-02/05/10/32; preview labels and the account-id fallback Changed) |
 | M-LIST-05 | `TaoUIAvatar` presence dot for online bots (kept size `max(7, size × 0.34)`, ring, a11y "Online"); bots only | Kept |
 | M-LIST-06 | footer me-bar connection line: dot + "Online" / "Reconnecting in <n>s" (live) / "Offline" (+ "Updating…" during sync); dot a11y = text | Kept |
-| M-LIST-07 | sidebar toolbar ✎ New Chat + `person.badge.plus` Add Contact (help "Add bot or contact"); footer `qrcode` Share My Contact (help "Share my contact") and `SettingsLink` gear (help "Open settings"); avatar click → Settings › General | Moved |
+| M-LIST-07 | sidebar toolbar ✎ New Chat + `person.badge.plus` Add Contact (help "Add bot or contact"); footer `square.on.circle` Share My Contact (help "Share my contact") and `SettingsLink` gear (help "Open settings"); avatar click → Settings › General | Moved |
 | M-LIST-08 | unread semantics kept (live incoming in non-active chats incl. thread replies; not history replay); + stream-created messages count; unread band (G-07), mark unread (G-08), Dock badge (G-09); the selected chat now accrues unread while the app is inactive and is marked read on activation; arrow browsing still marks read | Changed (background accrual, G-09) + Improved |
 | M-CONT-01 | Add Contact sheet bound to `isAddingContact` (model closes it; `beginAddingContact()` resets drafts), 520 wide, icon-only Close kept (a11y "Close") + Cancel with Esc, inline errors (§4.5.1) | Improved |
 | M-CONT-02 | disclosure "Add a Bot by Account ID" (Account ID, Name, **Add Bot**); same `addContactFromDraft()` (creates `.bot`), `canAddContactDraft`, "Adding…", name fallback; Return submits this path; errors inline + toast | Improved (honest label; the sheet's `.defaultAction` **Changed** to the bundle field, §4.5.1) |
 | M-CONT-03 | "Link or code" field + `PasteButton` + Add (`.defaultAction`); all accepted formats and the import-all behaviour kept; Return never maps to Add Bot | Kept |
-| M-CONT-04 | Choose QR from Photos (item reset) / Choose QR File… (own importer on the sheet root); routing messages kept (tab name "Account" in the transfer message) | Kept |
+| M-CONT-04 | Choose Baukode from Photos (item reset) / Choose Baukode File… (own importer on the sheet root); routing messages kept (tab name "Account" in the transfer message) | Kept |
 | M-CONT-05 | Remove Contact… from row menu, directory row, Contact Info and Chat menu; same dialog copy and `@State` pattern; optimistic purge + restore; "Removed X." / "Removing X failed: …" as toasts; removing the open chat → No Chat Selected (purge sets `selectedContactID = nil` instead of the first contact, §7 G-29) | Improved (post-removal selection Changed, G-29) |
 | M-CONT-06 | discovery unchanged (never on history replay; discovered bots labelled person); new chats surface by activity | Unchanged |
 | M-CONT-07 | roster sync pull-then-push unchanged (BUG/decide items on overrides are out of scope) | Unchanged |
-| M-SHARE-01 | Share My Contact sheet bound to `isSharingContact`: **loading first** (no error flash), avatar 64, name, short id, QR 240 on a white card, text, error state + Try Again, icon-only Close kept (a11y "Close") and now Esc (§4.6) | Improved |
-| M-SHARE-02 | ShareLink (subject/message kept), Copy Link, Save QR… (NSSavePanel, read-write entitlement); statuses → toasts + Activity | Improved |
+| M-SHARE-01 | Share My Contact sheet bound to `isSharingContact`: **loading first** (no error flash), avatar 64, name, short id, Baukode 240 on a white card, text, error state + Try Again, icon-only Close kept (a11y "Close") and now Esc (§4.6) | Improved |
+| M-SHARE-02 | ShareLink (subject/message kept), Copy Link, Save Baukode… (NSSavePanel, read-write entitlement); statuses → toasts + Activity | Improved |
 | M-SHARE-03 | `QRCodeRenderer` (now internal) / `QRCodeImageReader` unchanged; `.interpolation(.none)` | Unchanged |
 | M-HDR-01 | `navigationTitle(name)` on the view wrapping chat + inspector (title stays while a thread is open) + `navigationSubtitle` status (G-33) + toolbar avatar → Contact Info + `info.circle` (Chat › Contact Info; no shortcut) | Improved |
 | M-HDR-02 | "No Chat Selected" `ContentUnavailableView` (ensō, New Chat, Add Contact, Share My Contact…, Edit Profile…) whenever the selection is nil or dangling (§4.7.7) | Improved (G-29) |
@@ -3162,8 +3166,8 @@ Every PRESERVE clause in the inventory is honoured unless the row says **Changed
 | M-SET-06 | Settings › Advanced › Server Info (same rows, Refresh, `.task(id: serverURL)`, direct `TaoServerClient`) | Moved |
 | M-SET-07 | Settings › Audio unchanged (Microphone, Speaker, Speech language, Reload, red Recording label; picker onChange rule kept) | Kept |
 | M-SET-08 | Settings › Account › Identity (Account ID copy row kept, Device ID, keys) + own fingerprint; Create New Account / New Device ID kept without confirmation | Improved |
-| M-SET-09 | Settings › Account › Transfer: warning kept; Export Account QR (kept) → QR 220 on a **white card** with a11y label; Save QR… (removed in Dec 2026); payload lifetime unchanged | Changed (white card + a11y label) |
-| M-SET-10 | Settings › Account › Use an Existing Account: Photos / File importers (own subviews), no confirmation (kept); transfer statuses kept → toasts; a bundle QR fills `contactBundleDraft` (kept) + info toast | Moved |
+| M-SET-09 | Settings › Account › Transfer: warning kept; Export Account Code → the code, 220, on a **white card** with a11y label; Save QR… (removed in Dec 2026); payload lifetime unchanged | Changed (white card + a11y label) |
+| M-SET-10 | Settings › Account › Use an Existing Account: Photos / File importers (own subviews), no confirmation (kept); transfer statuses kept → toasts; a bundle Baukode fills `contactBundleDraft` (kept) + info toast | Moved |
 | M-NOTIF-01 | APNs callbacks unchanged; push status in Connection & Activity | Unchanged |
 | M-NOTIF-02 | authorization at startup unchanged; + `UNUserNotificationCenterDelegate` routing, foreground rules, Dock badge | Improved (G-28/G-09) |
 | M-NOTIF-03 | `taos://` semantics unchanged (transfer immediate; bundle imports all + selects first; key-export retired; unsupported); window behaviour unchanged (no `handlesExternalEvents`, G-30); results → toasts | Improved |
@@ -3177,19 +3181,19 @@ Every PRESERVE clause in the inventory is honoured unless the row says **Changed
 | I-APP-02 | `switch model.screen` kept: `.keys` → Welcome/Move/Profile pages (view-local sub-steps), `.bundle` → Add Your People, `.roster` → tab bar (iPhone) / split view (iPad); bundle import after onboarding **no longer resets it** (§7.3) | Improved (BUG fix) |
 | I-APP-03 | `.task(id: model.sessionTaskID) { startClientSession() }` unchanged (cancelled by SwiftUI; statuses → `syncPhase` + Activity) | Unchanged |
 | I-APP-04 | polling and re-registration unchanged; equality gating kept and extended to every new `@Published`; lamp + title show the state | Kept |
-| I-APP-05 | **decided:** navigation is model-owned (G-29 scope) and every iPad window mirrors it, exactly like Mac windows mirror `selectedContactID`; sheets/popovers/covers stay per window; composer state keyed by contact; QR presenters attach to each window's topmost surface; the rest of the mirrored state (thread selection, recording, multiple polling loops) remains (G-30 out of scope) | Changed (two iPad windows now show the same chat; per-window navigation is G-30) |
+| I-APP-05 | **decided:** navigation is model-owned (G-29 scope) and every iPad window mirrors it, exactly like Mac windows mirror `selectedContactID`; sheets/popovers/covers stay per window; composer state keyed by contact; scan presenters attach to each window's topmost surface; the rest of the mirrored state (thread selection, recording, multiple polling loops) remains (G-30 out of scope) | Changed (two iPad windows now show the same chat; per-window navigation is G-30) |
 | I-APP-06 | persistence unchanged; Keychain identity ⇒ onboarding skipped; new fields Optional (`kind`, `profile_display_name`, `profile_avatar`, `pinned_chat_ids`, `drafts_by_contact`, `first_unread_by_contact`, audio `duration`) | Unchanged |
 | I-APP-07 | every status string routed (§4.21 classes A–K): user-action errors / confirmations → toasts, pull-to-refresh → info toast, background → connection state, onboarding → footnotes; **all** → Activity log | Improved (G-17) |
 | I-ONB-01 | Apple-style pages: 3 page dots, paper background, one 520 pt column, bottom buttons in a safe-area inset | Changed (UX-57 double titles) |
 | I-ONB-02 | page ② Move Your Account (Scan / Photos / Files, status footnote) + page ③ Your Profile (Continue = Next, disabled without a name); view-local page rules (§4.1); no confirmation (kept); transfer with contacts → roster, without → ③ | Improved (G-14) |
 | I-ONB-03 | page ④ Add Your People: Scan / Photos / Files / always-visible link field (URL keyboard, no autocap) + Paste / Download Contacts (`canAddBundle`) / kept result strings / **Start Messaging** or **Skip for Now** (never disabled); own account skipped; no Back to step 1 | Changed (headline, button titles, disclosure removed) |
-| I-QR-01 | full-screen scanner cover from the topmost presenter: viewfinder, Close, torch, rotation relayout, stop on disappear, denied state with Open Settings; one-shot `didScan` kept; no in-scanner Photos shortcut (it would re-create the UX-59 race) | Improved |
-| I-QR-02 | photo / file QR presenters driven by the same model flags, attached by the presentation host to the **topmost** presenter (root or sheet) — sheets no longer dismiss first; item reset and security-scoped reads kept | Changed (UX-59 fix) |
-| I-QR-03 | purpose routing and wrong-type strings kept; one-shot flow kept (scanner closes, full message as toast / footnote) | Kept |
-| I-QR-04 | renderer kept (`.interpolation(.none)`, CIContext per render as today); 240 / 220 pt on white cards with a11y labels; My QR Code gains Share QR (the transfer QR stays unshareable, as today) | Improved |
+| I-Baukode-01 | full-screen scanner cover from the topmost presenter: viewfinder, Close, torch, rotation relayout, stop on disappear, denied state with Open Settings; one-shot `didScan` kept; no in-scanner Photos shortcut (it would re-create the UX-59 race) | Improved |
+| I-Baukode-02 | photo / file scan presenters driven by the same model flags, attached by the presentation host to the **topmost** presenter (root or sheet) — sheets no longer dismiss first; item reset and security-scoped reads kept | Changed (UX-59 fix) |
+| I-Baukode-03 | purpose routing and wrong-type strings kept; one-shot flow kept (scanner closes, full message as toast / footnote) | Kept |
+| I-QR-04 | renderer kept (`.interpolation(.none)`, CIContext per render as today); 240 / 220 pt on white cards with a11y labels; My Baukode gains Share Baukode (the transfer code stays unshareable, as today) | Improved |
 | I-LIST-01 | Chats tab: `List` in the split-view sidebar (stack on iPhone), large title "Chats", programmatic navigation (§3.6); order = G-01 (every contact listed) | Changed (native List, G-29) |
 | I-LIST-02 | row: 52-pt avatar (squircle bots), name (bold when unread), Bot badge, pin glyph, relative time (G-02), 2-line preview ("You: " + ticks, "Draft:", "typing…", "Photo"/"Voice message"/"File"/"Video"/"Message" fallbacks), badge + system disclosure chevron; a contact without messages shows "Say hello 👋" / "Bot · tap to start" instead of the short account id; VoiceOver "Open chat with …, N unread" + "Opens chat" kept (+ pinned/bot/typing/draft) | Changed (account-id fallback) + Improved |
-| I-LIST-03 | `ContentUnavailableView` "No Chats Yet" + Add Contact / Show My QR Code (reachable with zero contacts or after removing the last) | Improved |
+| I-LIST-03 | `ContentUnavailableView` "No Chats Yet" + Add Contact / Show My Baukode (reachable with zero contacts or after removing the last) | Improved |
 | I-LIST-04 | pull-to-refresh kept; result as info toast "Up to date" / "N new messages" (raw strings in Activity) | Kept (feedback now visible) |
 | I-LIST-05 | Chats toolbar: lamp (leading), ✎ New Chat (trailing); Add Contact + Share My Contact in Quick Actions / directory / Settings; Server Info + Account in the Settings tab (iPad: me-bar → Settings sheet) | Moved |
 | I-LIST-06 | per-window `activeSheet` router extended (`.newChat`, `.addContact`, `.shareContact`, `.settings` (iPad), `.sendItems`); dismissed (or set to Settings on iPad) on `navigationEvent`; sheets no longer need to dismiss themselves before pickers (§3.7) | Improved |
@@ -3197,15 +3201,15 @@ Every PRESERVE clause in the inventory is honoured unless the row says **Changed
 | I-LIST-08 | `TaoUIAvatar` with the **same** hash, palettes and initials (shared with macOS); squircle for bots; a11y "<name> avatar"; sizes 52/40/32/96/88/64 | Kept |
 | I-LIST-09 | unread semantics kept (incoming non-self-sync incl. thread replies and stream anchors, not history) + band, manual unread, app badge; the active chat now accrues unread while the app is in the background (G-07/08/09) | Changed (background accrual, G-09) + Improved |
 | I-CONT-01 | Remove from trailing swipe, row menu, directory, Contact Info; same dialog, `@State` pattern, optimistic purge + restore; "Removed X." / "Removing X failed: …" toasts | Improved |
-| I-CONT-02 | Add Contact sheet: Scan QR, link + Paste + Add (`canAddBundle`), Photos, Files; pickers present **over** the sheet; success closes the sheet and opens the first chat; failure inline + toast | Changed (closes on success; UX-59) |
+| I-CONT-02 | Add Contact sheet: Scan Baukode, link + Paste + Add (`canAddBundle`), Photos, Files; pickers present **over** the sheet; success closes the sheet and opens the first chat; failure inline + toast | Changed (closes on success; UX-59) |
 | I-CONT-03 | bundle pipeline unchanged (import all, subscriptions, own skipped); kind nil on the wire + roster pull; **no onboarding reset** after onboarding | Improved (G-13, §7.3) |
 | I-CONT-04 | discovery unchanged (never on replay); kind nil on the wire | Unchanged |
 | I-CONT-05 | "Contact Missing" / "This contact is no longer in the roster." state (kept copy) + Back to Chats; contact re-resolved each render; no composer, **no Talk**, no info | Improved (BUG fix) |
-| I-SHARE-01 | My QR Code (push / sheet): loading → QR card 240 (a11y kept) with profile name, Share Link (subject/message kept), **Share QR**, Copy Link (toast visible in the sheet); error + Try Again; bundle validity rules kept | Improved |
+| I-SHARE-01 | My Baukode (push / sheet): loading → Baukode card 240 (a11y kept) with profile name, Share Link (subject/message kept), **Share Baukode**, Copy Link (toast visible in the sheet); error + Try Again; bundle validity rules kept | Improved |
 | I-SET-01 | Settings › Account: Account ID copy row (kept component), Device ID (read-only, kept), own fingerprint | Moved |
 | I-SET-02 | Settings › Audio › Speech language (same picker and kept label, footnote, no-write-in-onChange rule, equality gating) | Moved |
 | I-SET-03 | Settings › Advanced › Storage: Clear Local History… (disabled without history) + count; dialog names the real device model | Moved (copy fix UX-78) |
-| I-SET-04 | Settings › Account › Transfer to Another Device (Export Account QR → QR on a white card; no share/save, as today) / Use an Existing Account (Scan / Photos / Files over the Settings surface; no confirmation, as today); a zero-contact import lands on onboarding ③ (§4.18) | Improved (white card, UX-59 pickers) |
+| I-SET-04 | Settings › Account › Transfer to Another Device (Export Account Code → the code on a white card; no share/save, as today) / Use an Existing Account (Scan / Photos / Files over the Settings surface; no confirmation, as today); a zero-contact import lands on onboarding ③ (§4.18) | Improved (white card, UX-59 pickers) |
 | I-SET-05 | Settings › Advanced › Server Info (same sections, Refresh, local state, re-entrancy guard) + Push Notifications row | Moved |
 | I-HDR-01 | principal toolbar button: avatar 32 + name + status (G-33), max width 240, VoiceOver combined + hint; tap → Contact Info; hidden when the contact is missing; the short account id caption moves to Contact Info | Changed (caption) + Improved |
 | I-HDR-02 | trailing **Talk** capsule (`person.wave.2.fill` + "Talk", icon-only when tight; a11y "Walkie-Talkie") → walkie cover; hidden when the contact is missing | Improved (labelled; BUG fix) |
@@ -3269,7 +3273,7 @@ Every PRESERVE clause in the inventory is honoured unless the row says **Changed
 | N-02 | `willPresent` → `presentationOptions(forSender:)` suppresses the chat on screen | Implemented |
 | N-03 | `markChatRead` clears delivered notifications (thread-id `taos-<account>`); Dock / app badge from `totalUnreadCount` | Implemented (G-09) |
 | N-04 | no UI and no client change; recorded in §9 as out of scope (G-40) | Waived (out of scope, G-40) |
-| N-05 | (b) **decided**: iOS bundle links keep requiring an identity ("Set up your TaoS identity before adding contacts.", kept) and no longer reset onboarding (§7.3 #1). (a) confirmation before a `transfer-account` import — deep link and QR — is **built** (Nov 2026, with the ten-minute transfer QR, protocol.md "Account Transfer QR"): replacing another account asks **Replace this account?** (§4.18); extended Dec 2026: other keys for this account, another server, and a link on an empty device ask too | Implemented |
+| N-05 | (b) **decided**: iOS bundle links keep requiring an identity ("Set up your TaoS identity before adding contacts.", kept) and no longer reset onboarding (§7.3 #1). (a) confirmation before a `transfer-account` import — deep link and code — is **built** (Nov 2026, with the ten-minute transfer code, protocol.md "Account Transfer QR"): replacing another account asks **Replace this account?** (§4.18); extended Dec 2026: other keys for this account, another server, and a link on an empty device ask too | Implemented |
 | N-06 | the Notification Service Extension stays as it is (I-NOTIF-02); nothing in this redesign depends on it (N-01…N-03 work without it). The three fixes — communication-notification entitlement + `NSUserActivityTypes` (or dropping the `INSendMessageIntent` code), a single `contentHandler` call, a download size cap — are NSE/provisioning work outside the in-scope list and are listed in §9 | Deferred (not in the in-scope list; flagged) |
 | N-07 | not built (optional in the inventory; not in the in-scope list). When built it is one `TaoQRCodePayload.parse` case for `taos://chat/<accountID>` that calls the existing routing — macOS `openChat(accountID:messageTransportID: nil)`, iOS `navigate(to: .chat(contactID:messageID: nil))` — and nothing else (§9) | Deferred |
 | N-08 | `taos://` semantics and every status string kept (toasts + Activity log) | Kept |
@@ -3284,10 +3288,10 @@ Every PRESERVE clause in the inventory is honoured unless the row says **Changed
 - Mute (G-06), delete message (G-19), quote-reply (G-20; done 2026-11-12 as **Reply**, docs/client.md "Replies": the default reply between people, Reply in Thread with bots), contact rename (G-15), contact requests / block (G-38).
 - ~~forward (G-21)~~ — **built after the redesign** (§4.4.1, §4.8.11): it needed the payload's new optional `forwarded_from`, which is the protocol work this list meant. Nothing else about it is new transport: a forward is an ordinary message.
 - Failed-send state redesign and delivered-vs-read semantics (G-18). Pending keeps retrying silently with a clock glyph; the double tick keeps today's word **Read** and meaning (a receipt means the message reached a device).
-- `push_behavior: "suppress"` for control messages (G-40 / N-04), history limits / per-chat caches (G-31), one session loop per app and per-window state (G-30) — including per-window navigation on iPad, `handlesExternalEvents` for `taos://` links on the Mac, and the global thread/recording/QR state — and the poison-message stall and probe-CLI bug (M-APP-04/05 BUGs).
+- `push_behavior: "suppress"` for control messages (G-40 / N-04), history limits / per-chat caches (G-31), one session loop per app and per-window state (G-30) — including per-window navigation on iPad, `handlesExternalEvents` for `taos://` links on the Mac, and the global thread/recording/scanner state — and the poison-message stall and probe-CLI bug (M-APP-04/05 BUGs).
 
 **Not in the in-scope list, therefore deferred (each is a ready-to-build note, not UI):**
-- **UX-61:** confirmations before Create New Account and New Device ID. (~~N-05 (a) / UX-62~~ — **built in Nov 2026**: a transfer that would replace another account asks first, and the transfer QR is hidden after ten minutes, §4.18.)
+- **UX-61:** confirmations before Create New Account and New Device ID. (~~N-05 (a) / UX-62~~ — **built in Nov 2026**: a transfer that would replace another account asks first, and the transfer code is hidden after ten minutes, §4.18.)
 - **N-06:** communication-notification entitlement + `NSUserActivityTypes` (or dropping the `INSendMessageIntent` code), a single NSE `contentHandler` call, and an NSE download size cap.
 - **N-07:** a `taos://chat/<accountID>` link (the routing it would call already exists).
 - ~~**G-37 performance work**~~ — **built after the redesign**, because the deferral was measured on a real roster (348 messages, 11 chats) and cost seconds: the cache was 20.3 MB (9.8 MB of message attachments, 9.0 MB of avatars, one of them 4 MB), every one of the ~40 save paths re-encoded all of it on the main actor, opening a chat wrote 11.8 MB, launch parsed the markdown of all 348 messages, and a full-resolution photo was decoded on **every** body pass for a 40 pt circle. What shipped, on both clients: attachment bytes moved to one file each in `TaoAttachmentStore` (the snapshot keeps a `storage_id` reference, reads the old inline shape, and sweeps unreferenced files once per launch); received avatars stored at display scale (512 px); `saveSnapshot` coalesced into one write per burst, written off the main actor through `TaoSnapshotWriter` and flushed synchronously when the app leaves; markdown parsed lazily and memoised per text (`Tao[IOS]ParsedMessageMemo`), with the menu's fenced-code and inline-image scans memoised too; per-key `messagesByContact` invalidation; and a downsampling decode cache (`Tao[IOS]ImageThumbnail`) at every draw site, full resolution kept for the viewer, share and save. Measured after, same data: launch reads 618 KB instead of 19.8 MB, parses 6 messages instead of 348, decodes 584 KB of avatars instead of 5.8 MB; opening a chat writes nothing instead of 11.8 MB. **Follow-up (done):** both models moved from `ObservableObject`/`@Published` to `@Observable`, so a view re-runs only when a property it read changes (state that was never published is `@ObservationIgnored`, and the memoised list/timeline caches register access to `messagesByContact` on a hit); snapshot JSON encoding moved onto the `TaoSnapshotWriter` queue with the write; the Mac `onlineContactAccountIDs` is equality-gated; the iOS QR renderer keeps one `CIContext`.
@@ -3305,7 +3309,7 @@ Every PRESERVE clause in the inventory is honoured unless the row says **Changed
 - **Button-parser unification** (R-33). Parsers stay per platform (Mac `:::` anywhere, iOS line-start). Only rendering is unified: an equal-width grid, and read-only on my own messages.
 - **Bundle review list** before import (R-14). Imports stay all-at-once, as today.
 - **Onboarding model changes.** No new persisted onboarding steps, no change to the notification-authorization timing, and no new `screen` cases. Pages are view-local.
-- Slide-up-to-lock recording, real audio waveforms, waveform seeking, playback speed, recording level meters, drag-out of attachments on the Mac, link previews, stickers/GIFs, an emoji picker beyond the 8, archive, per-chat notification settings, an auto-play toggle, `⌘1…⌘9` chat shortcuts, sharing or saving the private-key transfer QR on iOS, and a second search field on the Mac.
+- Slide-up-to-lock recording, real audio waveforms, waveform seeking, playback speed, recording level meters, drag-out of attachments on the Mac, link previews, stickers/GIFs, an emoji picker beyond the 8, archive, per-chat notification settings, an auto-play toggle, `⌘1…⌘9` chat shortcuts, sharing or saving the private-key transfer code on iOS, and a second search field on the Mac.
 - Unifying the two models, and moving attachments out of the JSON/UserDefaults snapshots.
 
 ---
@@ -3567,7 +3571,7 @@ DEBUG only, behind `-TaoSDemoMode YES`, with **zero** network, Keychain, UserDef
 | 19 | `ios-19-select-text` | UI test long-press → Select Text | the selectable Select Text sheet with Copy |
 | 20 | `ios-20-contacts` | `contacts` | directory (actions, Bots, People) |
 | 21 | `ios-21-settings` | `settings` | Settings tab sections (Audio, Notifications, Account, Advanced) |
-| 22 | `ios-22-myqr` | `myqr` | QR card, Share Link / Share QR / Copy Link |
+| 22 | `ios-22-myqr` | `myqr` | Baukode card, Share Link / Share Baukode / Copy Link |
 | 23 | `ios-23-addcontact` | `addcontact` | Add Contact sheet |
 | 24 | `ios-24-walkie` | `walkie:Mom` | walkie screen, Talk entry proven by #6 |
 | 25 | `ios-25-viewer` | `viewer:Mom` | media viewer chrome |
@@ -3599,7 +3603,7 @@ DEBUG only, behind `-TaoSDemoMode YES`, with **zero** network, Keychain, UserDef
 | 5 | `mac-05-weather` | `chat:Weather` | pinned bar + banner + keyboard grid |
 | 6 | `mac-06-hover-react` | UI test hover + click React | hover actions on the bubble + quick-reaction popover |
 | 7 | `mac-07-context-menu` | UI test right-click on the image | merged menu incl. palette (all 8 emoji — the §4.13 acceptance check on macOS), Quick Look, Save…, Share… |
-| 8 | `mac-08-settings-general` / `-audio` / `-account` / `-advanced` | Settings tabs | regrouped Settings, Connection & Activity log, transfer section with Export Account QR |
+| 8 | `mac-08-settings-general` / `-audio` / `-account` / `-advanced` | Settings tabs | regrouped Settings, Connection & Activity log, transfer section with Export Account Code |
 | 9 | `mac-09-quicklook` | open the image in Quick Look | native viewer |
 | 10 | `mac-10-empty` | scenario empty | No Chat Selected with Add Contact / Share My Contact… / Edit Profile… |
 | 11 | `mac-11-offline` | scenario offline | footer "● Reconnecting in 8s", header "Reconnecting in 8s", toast |

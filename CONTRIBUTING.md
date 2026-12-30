@@ -16,6 +16,13 @@ cargo test --locked
 cargo clippy --locked --all-targets -- -D warnings
 ```
 
+The codes the apps scan (`Baukode/`) and the small copy of their encoder in the broker's pages need only Node.js;
+with ImageMagick 7 the pictures are read too:
+
+```bash
+node --test Baukode/test Server/web/test
+```
+
 The bot library needs Python 3.12 and [uv](https://docs.astral.sh/uv/):
 
 ```bash
@@ -51,7 +58,8 @@ TAO_ADMIN_TOKEN=$(openssl rand -hex 32) cargo run
 - Fixing a bug comes with a test that fails without the fix.
 - Text people see is in English, Russian and Ukrainian, in every app.
 - The same rule is often written three times, in Swift, Rust and Python. The test vectors
-  (`Bot/tests/*_vectors.json` and their copies in the apps) keep the three together: change them together.
+  (`Bot/tests/*_vectors.json` and their copies in the apps; `Baukode/shared` for the codes on the screen) keep the
+  three together: change them together.
 - Code, comments and commit messages are in English. The code is not formatted with `rustfmt`; follow the
   file you are in.
 

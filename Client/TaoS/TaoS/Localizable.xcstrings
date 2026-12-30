@@ -1245,19 +1245,19 @@
         }
       }
     },
-    "Choose QR Image…": {
+    "Choose Baukode Image…": {
       "comment": "docs/client.md \"Strings\"",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Выбрать изображение с QR…"
+            "value": "Выбрать изображение с баукодом…"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вибрати зображення з QR…"
+            "value": "Вибрати зображення з баукодом…"
           }
         }
       }
@@ -3879,19 +3879,19 @@
         }
       }
     },
-    "No QR code was found in that image.": {
+    "No code was found in that image.": {
       "comment": "docs/client.md \"Strings\"",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "На этом изображении нет QR-кода."
+            "value": "На этом изображении нет кода."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "На цьому зображенні немає QR-коду."
+            "value": "На цьому зображенні немає коду."
           }
         }
       }
@@ -4379,19 +4379,19 @@
         }
       }
     },
-    "Paste the whole invitation link or scan its QR code: the code alone doesn't say which server it is for.": {
+    "Paste the whole invitation link or scan its Baukode: the code alone doesn't say which server it is for.": {
       "comment": "docs/client.md \"Strings\"",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вставьте ссылку-приглашение целиком или отсканируйте её QR-код: по одному коду не понять, к какому серверу он относится."
+            "value": "Вставьте ссылку-приглашение целиком или отсканируйте её баукод: по одному коду не понять, к какому серверу он относится."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вставте посилання-запрошення повністю або відскануйте його QR-код: із самого коду не зрозуміло, до якого сервера він належить."
+            "value": "Вставте посилання-запрошення повністю або відскануйте його баукод: із самого коду не зрозуміло, до якого сервера він належить."
           }
         }
       }
@@ -4526,18 +4526,18 @@
         }
       }
     },
-    "Point at a TaoS QR code": {
+    "Point at a TaoS Baukode": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Наведите на QR-код TaoS"
+            "value": "Наведите на баукод TaoS"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Наведіть на QR-код TaoS"
+            "value": "Наведіть на баукод TaoS"
           }
         }
       }
@@ -5007,19 +5007,19 @@
         }
       }
     },
-    "Safety code QR": {
-      "comment": "Member card: accessibility label of the safety code's QR",
+    "Safety code Baukode": {
+      "comment": "Member card: accessibility label of the safety code's code",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "QR-код кода безопасности"
+            "value": "Баукод кода безопасности"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "QR-код коду безпеки"
+            "value": "Баукод коду безпеки"
           }
         }
       }
@@ -5141,69 +5141,69 @@
         }
       }
     },
-    "Scan QR Code": {
+    "Scan Baukode": {
       "comment": "docs/client.md \"Strings\"",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сканировать QR-код"
+            "value": "Сканировать баукод"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сканувати QR-код"
+            "value": "Сканувати баукод"
           }
         }
       }
     },
-    "Scan the QR code a family member shows in TaoS, or paste their link.": {
+    "Scan the Baukode a family member shows in TaoS, or paste their link.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отсканируйте QR-код, который показывает близкий в TaoS, или вставьте его ссылку."
+            "value": "Отсканируйте баукод, который показывает близкий в TaoS, или вставьте его ссылку."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Відскануйте QR-код, який показує близька людина в TaoS, або вставте її посилання."
+            "value": "Відскануйте баукод, який показує близька людина в TaoS, або вставте її посилання."
           }
         }
       }
     },
-    "Scan the invitation's QR code or paste the invitation code or link.": {
+    "Scan the invitation's Baukode or paste the invitation code or link.": {
       "comment": "invite_body",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отсканируйте QR-код приглашения или вставьте код или ссылку приглашения."
+            "value": "Отсканируйте баукод приглашения или вставьте код или ссылку приглашения."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Відскануйте QR-код запрошення або вставте код чи посилання запрошення."
+            "value": "Відскануйте баукод запрошення або вставте код чи посилання запрошення."
           }
         }
       }
     },
-    "Scan the invitation's QR code or paste its link.": {
+    "Scan the invitation's Baukode or paste its link.": {
       "comment": "docs/client.md \"Strings\"",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отсканируйте QR-код приглашения или вставьте ссылку на него."
+            "value": "Отсканируйте баукод приглашения или вставьте ссылку на него."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Відскануйте QR-код запрошення або вставте посилання на нього."
+            "value": "Відскануйте баукод запрошення або вставте посилання на нього."
           }
         }
       }
@@ -6459,18 +6459,18 @@
         }
       }
     },
-    "This QR works for ten minutes, then it is hidden. Export again for a new one.": {
+    "This code works for ten minutes, then it is hidden. Export again for a new one.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Этот QR-код действует десять минут, потом он скрывается. Экспортируйте снова, чтобы получить новый."
+            "value": "Этот код действует десять минут, потом он скрывается. Экспортируйте снова, чтобы получить новый."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Цей QR-код діє десять хвилин, потім його буде приховано. Експортуйте знову, щоб отримати новий."
+            "value": "Цей код діє десять хвилин, потім його буде приховано. Експортуйте знову, щоб отримати новий."
           }
         }
       }
@@ -6798,22 +6798,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перенесення не вдалося. Покажіть новий код на іншому пристрої."
-          }
-        }
-      }
-    },
-    "This transfer QR has expired. Show a new one on the other device.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Срок действия QR-кода переноса истёк. Покажите новый на другом устройстве."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Термін дії QR-коду перенесення минув. Покажіть новий на іншому пристрої."
           }
         }
       }
@@ -10380,36 +10364,36 @@
         }
       }
     },
-    "Account export QR failed: %@": {
+    "Account export code failed: %@": {
       "comment": "Error toast; the last argument is the reason",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось создать QR-код экспорта аккаунта: %@"
+            "value": "Не удалось создать код экспорта аккаунта: %@"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не вдалося створити QR-код експорту акаунта: %@"
+            "value": "Не вдалося створити код експорту акаунта: %@"
           }
         }
       }
     },
-    "Account export QR ready.": {
+    "Account export code ready.": {
       "comment": "Toast",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "QR-код экспорта аккаунта готов."
+            "value": "Код экспорта аккаунта готов."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "QR-код експорту акаунта готовий."
+            "value": "Код експорту акаунта готовий."
           }
         }
       }
@@ -10431,19 +10415,19 @@
         }
       }
     },
-    "Account transfer QR code": {
-      "comment": "Accessibility label of the account transfer QR",
+    "Account transfer code": {
+      "comment": "Accessibility label of the account transfer code",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "QR-код переноса аккаунта"
+            "value": "Код переноса аккаунта"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "QR-код перенесення акаунта"
+            "value": "Код перенесення акаунта"
           }
         }
       }
@@ -10745,18 +10729,18 @@
         }
       }
     },
-    "Add the people you want to talk to, or show them your QR code.": {
+    "Add the people you want to talk to, or show them your Baukode.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Добавьте тех, с кем хотите переписываться, или покажите им свой QR-код."
+            "value": "Добавьте тех, с кем хотите переписываться, или покажите им свой баукод."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Додайте тих, з ким хочете листуватися, або покажіть їм свій QR-код."
+            "value": "Додайте тих, з ким хочете листуватися, або покажіть їм свій баукод."
           }
         }
       }
@@ -10844,18 +10828,18 @@
         }
       }
     },
-    "Allow camera access in Settings to scan QR codes. You can also close this and choose the code from Photos.": {
+    "Allow camera access in Settings to scan codes. You can also close this and choose the code from Photos.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Чтобы сканировать QR-коды, разрешите доступ к камере в Настройках. Можно также закрыть это окно и выбрать код из Фото."
+            "value": "Чтобы сканировать коды, разрешите доступ к камере в Настройках. Можно также закрыть это окно и выбрать код из Фото."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Щоб сканувати QR-коди, дозвольте доступ до камери в Налаштуваннях. Можна також закрити це вікно й вибрати код із Фото."
+            "value": "Щоб сканувати коди, дозвольте доступ до камери в Налаштуваннях. Можна також закрити це вікно й вибрати код із Фото."
           }
         }
       }
@@ -10945,18 +10929,18 @@
         }
       }
     },
-    "Ask another TaoS user to scan this QR code. Your contact will be added to their roster.": {
+    "Ask another TaoS user to scan this Baukode. Your contact will be added to their roster.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Попросите другого пользователя TaoS отсканировать этот QR-код — вы появитесь у него в контактах."
+            "value": "Попросите другого пользователя TaoS отсканировать этот баукод — вы появитесь у него в контактах."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Попросіть іншого користувача TaoS відсканувати цей QR-код — ви з’явитеся в його контактах."
+            "value": "Попросіть іншого користувача TaoS відсканувати цей баукод — ви з’явитеся в його контактах."
           }
         }
       }
@@ -11803,34 +11787,34 @@
         }
       }
     },
-    "Choose QR File…": {
+    "Choose Baukode File…": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Выбрать файл с QR-кодом…"
+            "value": "Выбрать файл с баукодом…"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вибрати файл із QR-кодом…"
+            "value": "Вибрати файл із баукодом…"
           }
         }
       }
     },
-    "Choose QR from Photos": {
+    "Choose Baukode from Photos": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Выбрать QR-код из Фото"
+            "value": "Выбрать баукод из Фото"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вибрати QR-код із Фото"
+            "value": "Вибрати баукод із Фото"
           }
         }
       }
@@ -13330,18 +13314,18 @@
         }
       }
     },
-    "Export Account QR": {
+    "Export Account Code": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Экспортировать QR-код аккаунта"
+            "value": "Экспортировать код аккаунта"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Експортувати QR-код акаунта"
+            "value": "Експортувати код акаунта"
           }
         }
       }
@@ -14067,82 +14051,82 @@
         }
       }
     },
-    "Import Account QR": {
+    "Import Account Code": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Импорт QR-кода аккаунта"
+            "value": "Импорт кода аккаунта"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Імпорт QR-коду акаунта"
+            "value": "Імпорт коду акаунта"
           }
         }
       }
     },
-    "Import Account QR File": {
+    "Import Account Code File": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "QR-код аккаунта из файла"
+            "value": "Код аккаунта из файла"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "QR-код акаунта з файлу"
+            "value": "Код акаунта з файлу"
           }
         }
       }
     },
-    "Import Account QR File…": {
+    "Import Account Code File…": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "QR-код аккаунта из файла…"
+            "value": "Код аккаунта из файла…"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "QR-код акаунта з файлу…"
+            "value": "Код акаунта з файлу…"
           }
         }
       }
     },
-    "Import Account QR from Photos": {
+    "Import Account Code from Photos": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "QR-код аккаунта из Фото"
+            "value": "Код аккаунта из Фото"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "QR-код акаунта з Фото"
+            "value": "Код акаунта з Фото"
           }
         }
       }
     },
-    "Import Account QR from Photos…": {
+    "Import Account Code from Photos…": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "QR-код аккаунта из Фото…"
+            "value": "Код аккаунта из Фото…"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "QR-код акаунта з Фото…"
+            "value": "Код акаунта з Фото…"
           }
         }
       }
@@ -15408,19 +15392,19 @@
         }
       }
     },
-    "My QR Code": {
+    "My Baukode": {
       "comment": "Contacts directory action row",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Мой QR-код"
+            "value": "Мой баукод"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Мій QR-код"
+            "value": "Мій баукод"
           }
         }
       }
@@ -15441,18 +15425,18 @@
         }
       }
     },
-    "My TaoS contact QR code": {
+    "My TaoS contact Baukode": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "QR-код моего контакта TaoS"
+            "value": "Баукод моего контакта TaoS"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "QR-код мого контакту TaoS"
+            "value": "Баукод мого контакту TaoS"
           }
         }
       }
@@ -17365,155 +17349,155 @@
         }
       }
     },
-    "QR contact bundle loaded. Add the bundle from Contacts.": {
+    "Contact bundle loaded. Add the bundle from Contacts.": {
       "comment": "Toast",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "QR-код с контактами прочитан. Добавьте их в разделе «Контакты»."
+            "value": "Код с контактами прочитан. Добавьте их в разделе «Контакты»."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "QR-код із контактами прочитано. Додайте їх у розділі «Контакти»."
+            "value": "Код із контактами прочитано. Додайте їх у розділі «Контакти»."
           }
         }
       }
     },
-    "QR file picker failed: %@": {
+    "Code file picker failed: %@": {
       "comment": "Error toast; the last argument is the reason",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось выбрать файл с QR-кодом: %@"
+            "value": "Не удалось выбрать файл с кодом: %@"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не вдалося вибрати файл із QR-кодом: %@"
+            "value": "Не вдалося вибрати файл із кодом: %@"
           }
         }
       }
     },
-    "QR file read failed: %@": {
+    "Code file read failed: %@": {
       "comment": "Error toast; the last argument is the reason",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось прочитать файл с QR-кодом: %@"
+            "value": "Не удалось прочитать файл с кодом: %@"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не вдалося прочитати файл із QR-кодом: %@"
+            "value": "Не вдалося прочитати файл із кодом: %@"
           }
         }
       }
     },
-    "QR image export failed.": {
+    "Baukode image export failed.": {
       "comment": "Toast",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось экспортировать изображение QR-кода."
+            "value": "Не удалось экспортировать изображение баукода."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не вдалося експортувати зображення QR-коду."
+            "value": "Не вдалося експортувати зображення баукоду."
           }
         }
       }
     },
-    "QR image picker failed: %@": {
+    "Code image picker failed: %@": {
       "comment": "Error toast; the last argument is the reason",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось выбрать изображение с QR-кодом: %@"
+            "value": "Не удалось выбрать изображение с кодом: %@"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не вдалося вибрати зображення з QR-кодом: %@"
+            "value": "Не вдалося вибрати зображення з кодом: %@"
           }
         }
       }
     },
-    "QR image read failed: %@": {
+    "Code image read failed: %@": {
       "comment": "Error toast; the last argument is the reason",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось прочитать изображение с QR-кодом: %@"
+            "value": "Не удалось прочитать изображение с кодом: %@"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не вдалося прочитати зображення з QR-кодом: %@"
+            "value": "Не вдалося прочитати зображення з кодом: %@"
           }
         }
       }
     },
-    "QR image save failed: %@": {
+    "Baukode image save failed: %@": {
       "comment": "Error toast; the last argument is the reason",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось сохранить изображение QR-кода: %@"
+            "value": "Не удалось сохранить изображение баукода: %@"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не вдалося зберегти зображення QR-коду: %@"
+            "value": "Не вдалося зберегти зображення баукоду: %@"
           }
         }
       }
     },
-    "QR image saved.": {
+    "Baukode image saved.": {
       "comment": "Toast",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Изображение QR-кода сохранено."
+            "value": "Изображение баукода сохранено."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Зображення QR-коду збережено."
+            "value": "Зображення баукоду збережено."
           }
         }
       }
     },
-    "QR photo read failed: %@": {
+    "Code photo read failed: %@": {
       "comment": "Error toast; the last argument is the reason",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось прочитать QR-код на фото: %@"
+            "value": "Не удалось прочитать код на фото: %@"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не вдалося прочитати QR-код на фото: %@"
+            "value": "Не вдалося прочитати код на фото: %@"
           }
         }
       }
@@ -18487,18 +18471,18 @@
         }
       }
     },
-    "Save QR…": {
+    "Save Baukode…": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сохранить QR-код…"
+            "value": "Сохранить баукод…"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Зберегти QR-код…"
+            "value": "Зберегти баукод…"
           }
         }
       }
@@ -18637,52 +18621,36 @@
         }
       }
     },
-    "Scan QR": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сканировать QR"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сканувати QR"
-          }
-        }
-      }
-    },
-    "Scan Transfer QR Code": {
+    "Scan Transfer Code": {
       "comment": "Onboarding ② primary",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сканировать QR-код переноса"
+            "value": "Сканировать код переноса"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сканувати QR-код перенесення"
+            "value": "Сканувати код перенесення"
           }
         }
       }
     },
-    "Scan a key QR or create a new identity first.": {
+    "Scan a transfer code or create a new identity first.": {
       "comment": "Status line",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сначала отсканируйте QR-код ключа или создайте новый аккаунт."
+            "value": "Сначала отсканируйте код переноса или создайте новый аккаунт."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Спочатку відскануйте QR-код ключа або створіть новий акаунт."
+            "value": "Спочатку відскануйте код перенесення або створіть новий акаунт."
           }
         }
       }
@@ -19308,18 +19276,18 @@
         }
       }
     },
-    "Share QR": {
+    "Share Baukode": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Поделиться QR-кодом"
+            "value": "Поделиться баукодом"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Поділитися QR-кодом"
+            "value": "Поділитися баукодом"
           }
         }
       }
@@ -19425,18 +19393,18 @@
         }
       }
     },
-    "Show My QR Code": {
+    "Show My Baukode": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Показать мой QR-код"
+            "value": "Показать мой баукод"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Показати мій QR-код"
+            "value": "Показати мій баукод"
           }
         }
       }
@@ -20328,53 +20296,53 @@
         }
       }
     },
-    "This QR contains a contact bundle. Continue to the bundle step first.": {
+    "This code contains a contact bundle. Continue to the bundle step first.": {
       "comment": "Toast",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В этом QR-коде контакты. Сначала перейдите к шагу добавления контактов."
+            "value": "В этом коде контакты. Сначала перейдите к шагу добавления контактов."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "У цьому QR-коді контакти. Спочатку перейдіть до кроку додавання контактів."
+            "value": "У цьому коді контакти. Спочатку перейдіть до кроку додавання контактів."
           }
         }
       }
     },
-    "This QR contains account keys. Import it from Settings > Account.": {
+    "This code contains account keys. Import it from Settings > Account.": {
       "comment": "Toast",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В этом QR-коде ключи аккаунта. Импортируйте его в разделе «Настройки» > «Аккаунт»."
+            "value": "В этом коде ключи аккаунта. Импортируйте его в разделе «Настройки» > «Аккаунт»."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "У цьому QR-коді ключі акаунта. Імпортуйте його в розділі «Налаштування» > «Акаунт»."
+            "value": "У цьому коді ключі акаунта. Імпортуйте його в розділі «Налаштування» > «Акаунт»."
           }
         }
       }
     },
-    "This QR contains account keys. Scan it from Key Transfer.": {
+    "This code contains account keys. Scan it from Key Transfer.": {
       "comment": "Toast",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В этом QR-коде ключи аккаунта. Отсканируйте его на шаге переноса аккаунта."
+            "value": "В этом коде ключи аккаунта. Отсканируйте его на шаге переноса аккаунта."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "У цьому QR-коді ключі акаунта. Відскануйте його на кроці перенесення акаунта."
+            "value": "У цьому коді ключі акаунта. Відскануйте його на кроці перенесення акаунта."
           }
         }
       }
@@ -20495,19 +20463,19 @@
         }
       }
     },
-    "This is an old passphrase-protected key export. Use a transfer QR instead.": {
+    "This is an old passphrase-protected key export. Use a transfer code instead.": {
       "comment": "Toast",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Это старый экспорт ключей, защищённый паролем. Используйте QR-код переноса."
+            "value": "Это старый экспорт ключей, защищённый паролем. Используйте код переноса."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Це старий експорт ключів, захищений паролем. Скористайтеся QR-кодом перенесення."
+            "value": "Це старий експорт ключів, захищений паролем. Скористайтеся кодом перенесення."
           }
         }
       }
@@ -21097,19 +21065,19 @@
         }
       }
     },
-    "Unsupported QR code: %@": {
+    "Unsupported code: %@": {
       "comment": "Error toast; the last argument is the reason",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "QR-код не поддерживается: %@"
+            "value": "Код не поддерживается: %@"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "QR-код не підтримується: %@"
+            "value": "Код не підтримується: %@"
           }
         }
       }
@@ -22919,6 +22887,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перенесений акаунт додасться поруч зі створеним на цьому iPhone."
+          }
+        }
+      }
+    },
+    "This Baukode is from another server, and you have no account there.": {
+      "comment": "baukode_other_server: a contact's Baukode whose server has none of this device's accounts",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот баукод с другого сервера, а у вас там нет аккаунта."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей баукод з іншого сервера, а у вас там немає акаунта."
+          }
+        }
+      }
+    },
+    "It is not a TaoS code.": {
+      "comment": "Why a scanned code is unsupported; follows \"Unsupported code:\"",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это не код TaoS."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це не код TaoS."
           }
         }
       }

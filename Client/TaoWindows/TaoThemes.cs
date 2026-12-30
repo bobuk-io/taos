@@ -119,7 +119,10 @@ internal sealed record TaoThemePalette(
     TaoRgb Blue,
     TaoRgb Purple,
     TaoRgb Pink,
-    TaoRgb Cyan);
+    TaoRgb Cyan,
+    // The incoming bubble when it is not a card, and the unread badge when it is not the accent.
+    TaoRgb? Incoming = null,
+    TaoRgb? Badge = null);
 
 internal sealed record TaoThemeVariant(string Id, string Name, TaoThemePalette Palette);
 
@@ -248,6 +251,8 @@ internal sealed class TaoThemeCatalog
             var p = item.GetProperty("palette");
             static TaoRgb ReadColor(JsonElement palette, string key) =>
                 TaoRgb.Parse(palette.GetProperty(key).GetString() ?? throw new InvalidDataException($"Missing colour {key}."));
+            static TaoRgb? OptionalColor(JsonElement palette, string key) =>
+                palette.TryGetProperty(key, out _) ? ReadColor(palette, key) : null;
             result.Add(new TaoThemeVariant(id, name, new TaoThemePalette(
                 Bg: ReadColor(p, "bg"),
                 Card: ReadColor(p, "card"),
@@ -262,7 +267,9 @@ internal sealed class TaoThemeCatalog
                 Blue: ReadColor(p, "blue"),
                 Purple: ReadColor(p, "purple"),
                 Pink: ReadColor(p, "pink"),
-                Cyan: ReadColor(p, "cyan"))));
+                Cyan: ReadColor(p, "cyan"),
+                Incoming: OptionalColor(p, "incoming"),
+                Badge: OptionalColor(p, "badge"))));
         }
         return result;
     }
@@ -288,7 +295,10 @@ internal sealed record TaoThemeTokens(
     uint Border,
     uint Danger,
     uint Success,
-    uint Warning)
+    uint Warning,
+    uint MessageFill,
+    uint BadgeFill,
+    uint OnBadge)
 {
     /// <summary>Windows' existing house look (unchanged when the default "taos" theme is active).</summary>
     internal static readonly TaoThemeTokens HouseLight = new(
@@ -310,7 +320,10 @@ internal sealed record TaoThemeTokens(
         Border: 0x14000000u,
         Danger: 0xFFC23B26u,
         Success: 0xFF248A4Du,
-        Warning: 0xFFC77714u);
+        Warning: 0xFFC77714u,
+        MessageFill: 0xFFFFFFFFu,
+        BadgeFill: 0xFF2F5D8Cu,
+        OnBadge: 0xFFFFFFFFu);
 
     internal static readonly TaoThemeTokens HouseDark = new(
         ChatBackground: 0xFF121211u,
@@ -331,7 +344,10 @@ internal sealed record TaoThemeTokens(
         Border: 0x14FFFFFFu,
         Danger: 0xFFF06A57u,
         Success: 0xFF39C96Eu,
-        Warning: 0xFFF2A73Bu);
+        Warning: 0xFFF2A73Bu,
+        MessageFill: 0xFF262523u,
+        BadgeFill: 0xFF3B6CA6u,
+        OnBadge: 0xFFFFFFFFu);
 
     internal static TaoThemeTokens ForHouse(bool dark) => dark ? HouseDark : HouseLight;
 
@@ -350,6 +366,7 @@ internal sealed record TaoThemeTokens(
         var secondary = TaoRgb.Readable(p.Subtext, p.Bg, text, 4.5);
         var danger = TaoRgb.Readable(p.Red, p.Bg, text, 3.5);
         var success = TaoRgb.Readable(p.Green, p.Bg, text, 3.5);
+        var badge = p.Badge ?? p.Primary;
         var warning = TaoRgb.Readable(p.Yellow, p.Bg, text, 3.5);
         return new TaoThemeTokens(
             ChatBackground: p.Bg.Argb(),
@@ -370,7 +387,10 @@ internal sealed record TaoThemeTokens(
             Border: p.Border.Argb(),
             Danger: danger.Argb(),
             Success: success.Argb(),
-            Warning: warning.Argb());
+            Warning: warning.Argb(),
+            MessageFill: (p.Incoming ?? p.Card).Argb(),
+            BadgeFill: badge.Argb(),
+            OnBadge: TaoRgb.ForegroundOn(badge, p).Argb());
     }
 
     internal static TaoThemeTokens Resolve(TaoThemeCatalog catalog, string? themeId, bool dark, string? chosenDarkVariant = null)

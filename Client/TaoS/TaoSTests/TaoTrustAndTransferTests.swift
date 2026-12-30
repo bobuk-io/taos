@@ -182,7 +182,7 @@ struct TaoAccountTransferExpiryTests {
         // A second later it has expired, with words that say what to do.
         let stale = try payload(madeAt: now.addingTimeInterval(-721))
         #expect { try TaoAccount.importTransferPayload(stale, now: now) } throws: { isExpired($0) }
-        #expect(TaoClientError.transferExpired.errorDescription == "This transfer QR has expired. Show a new one on the other device.")
+        #expect(TaoClientError.transferExpired.errorDescription == "This transfer code has expired. Show a new one on the other device.")
         // From the other device's future: two minutes are the clocks' leeway, more is refused.
         let ahead = try payload(madeAt: now.addingTimeInterval(120))
         #expect(try TaoAccount.importTransferPayload(ahead, now: now).account.accountID == account.accountID)

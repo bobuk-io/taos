@@ -1049,7 +1049,7 @@
 
         <div class="screens-intro">
           <h2 data-i18n="scrH2">Built like a calm everyday messenger.</h2>
-          <p data-i18n="scrP">Real screenshots from the native TaoS client: pinned chats, voice notes with on-device transcription, inline bot keyboards with transparent server-read labels, and QR identity without phone numbers. Click any screen to enlarge.</p>
+          <p data-i18n="scrP">Real screenshots from the native TaoS client: pinned chats, voice notes with on-device transcription, inline bot keyboards with transparent server-read labels, and contacts without phone numbers: by Baukode, TaoS’s own code of colored shapes, scanned in the app. Click any screen to enlarge.</p>
         </div>
 
         <section class="phone-gallery" aria-label="iPhone Client Screenshots">
@@ -1093,15 +1093,15 @@
           </article>
 
           <article class="phone-card">
-            <div class="phone-head h-black"><span>[S4] IDENTITY</span><span>QR CODE</span></div>
+            <div class="phone-head h-black"><span>[S4] IDENTITY</span><span>CONTACT CODE</span></div>
             <button type="button" class="shot-trigger" data-zoom="/assets/screenshots/qr-identity.webp" data-caption="s4Title">
               <span class="device-bezel">
-                <img src="/assets/screenshots/qr-identity.webp" width="390" height="848" decoding="async" alt="TaoS contact QR code sheet for adding contacts without a phone number">
+                <img src="/assets/screenshots/qr-identity.webp" width="390" height="848" decoding="async" alt="TaoS contact Baukode sheet for adding contacts without a phone number">
               </span>
             </button>
             <div class="phone-caption">
-              <h3 data-i18n="s4Title">QR Contacts, Zero SIM</h3>
-              <p data-i18n="s4Body">Share your contact QR or link in person, verify 60-digit safety codes, and block or report abuse in two taps.</p>
+              <h3 data-i18n="s4Title">Baukode Contacts, Zero SIM</h3>
+              <p data-i18n="s4Body">Share your contact Baukode or link in person, verify 60-digit safety codes, and block or report abuse in two taps.</p>
             </div>
           </article>
         </section>
@@ -1222,7 +1222,7 @@
           <article class="quad q-blue">
             <div class="q-idx">03 // INVITE-ONLY CIRCLES</div>
             <h2 data-i18n="q3h">Closed servers, zero cold spam</h2>
-            <p data-i18n="q3p">Every TaoS server is strictly invite-only via sealed taos1: tokens or QR codes. Add secondary devices anytime via Settings → Account → Transfer to Another Device.</p>
+            <p data-i18n="q3p">Every TaoS server is strictly invite-only via sealed taos1: tokens or Baukodes. Add secondary devices anytime via Settings → Account → Transfer to Another Device.</p>
           </article>
           <article class="quad q-black">
             <div class="q-idx">04 // HONEST BOT BOUNDARY</div>
@@ -1281,8 +1281,8 @@ POST /v1/bot-api/mini-apps       {recipient_account_id, title, html}</code></pre
         <section class="steps-grid" aria-label="How to join">
           <div class="step-cell">
             <span class="step-num">STEP 01</span>
-            <h3 data-i18n="st1h">Get an Invite QR or Token</h3>
-            <p data-i18n="st1p">Ask your server administrator for a sealed invitation token (taos1:…) or invitation QR code.</p>
+            <h3 data-i18n="st1h">Get an Invite Baukode or Token</h3>
+            <p data-i18n="st1p">Ask your server administrator for a sealed invitation token (taos1:…) or an invitation Baukode to scan in the app.</p>
           </div>
           <div class="step-cell">
             <span class="step-num">STEP 02</span>
@@ -1292,7 +1292,7 @@ POST /v1/bot-api/mini-apps       {recipient_account_id, title, html}</code></pre
           <div class="step-cell">
             <span class="step-num">STEP 03</span>
             <h3 data-i18n="st3h">Link Devices or Delete Anytime</h3>
-            <p data-i18n="st3p">Transfer to another device via QR in Settings → Account, or permanently delete your account and keys in one tap.</p>
+            <p data-i18n="st3p">Transfer to another device by Baukode in Settings → Account, or permanently delete your account and keys in one tap.</p>
           </div>
         </section>
 
@@ -1361,15 +1361,15 @@ POST /v1/bot-api/mini-apps       {recipient_account_id, title, html}</code></pre
         regenBtn: '↻ Generate fresh key pair',
         secScreens: '02 // NATIVE CLIENT EXHIBITION · REAL SCREENSHOTS',
         scrH2: 'Built like a calm everyday messenger.',
-        scrP: 'Real screenshots from the native TaoS client: pinned chats, voice notes with on-device transcription, inline bot keyboards with transparent server-read labels, and QR identity without phone numbers. Click any screen to enlarge.',
+        scrP: 'Real screenshots from the native TaoS client: pinned chats, voice notes with on-device transcription, inline bot keyboards with transparent server-read labels, and contacts without phone numbers: by Baukode, TaoS’s own code of colored shapes, scanned in the app. Click any screen to enlarge.',
         s1Title: 'People, Groups & Bots',
         s1Body: 'Pinned conversations, Saved Messages vault, shared server room, circle avatars for people, and squircles for bots.',
         s2Title: 'Voice Notes & Media',
         s2Body: 'Encrypted photos, files, threads, walkie-talkie voice, and speech transcription directly on your device.',
         s3Title: 'Bots & Inline Actions',
         s3Body: 'Interactive keyboards and sandboxed Mini Apps, with an unmistakable banner whenever a bot is server-trusted.',
-        s4Title: 'QR Contacts, Zero SIM',
-        s4Body: 'Share your contact QR or link in person, verify 60-digit safety codes, and block or report abuse in two taps.',
+        s4Title: 'Baukode Contacts, Zero SIM',
+        s4Body: 'Share your contact Baukode or link in person, verify 60-digit safety codes, and block or report abuse in two taps.',
         wsTag: 'MACOS DESKTOP · THREE COLUMNS',
         wsTitle: 'Three-Column Desktop Client Workspace',
         wsBody: 'On macOS, TaoS runs as a native desktop client with three simultaneous columns: chat list, active group conversation, and Group/Contact Info or Threads.',
@@ -1407,7 +1407,7 @@ POST /v1/bot-api/mini-apps       {recipient_account_id, title, html}</code></pre
         q2h: 'Encrypted calls & offline search',
         q2p: 'End-to-end encrypted voice calls on macOS and iOS, Saved Messages with configurable cache limits, and full history search indexed locally on your device.',
         q3h: 'Closed servers, zero cold spam',
-        q3p: 'Every TaoS server is strictly invite-only via sealed taos1: tokens or QR codes. Add secondary devices anytime via Settings → Account → Transfer to Another Device.',
+        q3p: 'Every TaoS server is strictly invite-only via sealed taos1: tokens or Baukodes. Add secondary devices anytime via Settings → Account → Transfer to Another Device.',
         q4h: 'Humans E2EE, Bots transparent',
         q4p: 'Human-to-human chats are always end-to-end encrypted. Server-trusted Bot API bots hold keys under a server master key to power automations and sandboxed Mini Apps.',
         secBots: '05 // DEVELOPERS · PYTHON SDK & RAW HTTP BOT API',
@@ -1416,12 +1416,12 @@ POST /v1/bot-api/mini-apps       {recipient_account_id, title, html}</code></pre
         botP: 'Use the official tao_bot Python library (in server-trusted Token Mode or full E2EE Key-File Mode), or call the JSON /v1/bot-api/* endpoints directly from Go, Rust, Node.js, or curl without any SDK.',
         botCta: 'Open Bot SDK & URL Reference →',
         secJoin: '06 // ONBOARDING & CLIENTS',
-        st1h: 'Get an Invite QR or Token',
-        st1p: 'Ask your server administrator for a sealed invitation token (taos1:…) or invitation QR code.',
+        st1h: 'Get an Invite Baukode or Token',
+        st1p: 'Ask your server administrator for a sealed invitation token (taos1:…) or an invitation Baukode to scan in the app.',
         st2h: 'Install & Scan on Welcome',
         st2p: 'Open TaoS on iOS, macOS, or Android, tap “I Have an Invitation”, and scan or paste the code. Your keys are generated on device.',
         st3h: 'Link Devices or Delete Anytime',
-        st3p: 'Transfer to another device via QR in Settings → Account, or permanently delete your account and keys in one tap.',
+        st3p: 'Transfer to another device by Baukode in Settings → Account, or permanently delete your account and keys in one tap.',
         dlH2: 'Ready for your circle.',
         dlP: 'Native apps for Apple and Android platforms with shared protocol, safety tools, and zero telemetry.',
         footBots: 'Bot API & SDK', footSupport: 'Support', footDelete: 'Account Deletion', footPrivacy: 'Privacy Policy', footTerms: 'Terms of Service'
@@ -1439,15 +1439,15 @@ POST /v1/bot-api/mini-apps       {recipient_account_id, title, html}</code></pre
         regenBtn: '↻ Сгенерировать новую пару ключей',
         secScreens: '02 // ЭКСПОЗИЦИЯ НАТИВНЫХ КЛИЕНТОВ · РЕАЛЬНЫЕ СКРИНШОТЫ',
         scrH2: 'Спокойный мессенджер на каждый день.',
-        scrP: 'Реальные экраны нативного клиента TaoS: закреплённые чаты, голосовые с расшифровкой на устройстве, интерактивные кнопки ботов с честной пометкой чтения сервером и QR-контакты без номера телефона. Нажмите на экран для увеличения.',
+        scrP: 'Реальные экраны нативного клиента TaoS: закреплённые чаты, голосовые с расшифровкой на устройстве, интерактивные кнопки ботов с честной пометкой чтения сервером и контакты без номера телефона — по баукоду, собственному коду TaoS из цветных фигур, который сканируют в приложении. Нажмите на экран для увеличения.',
         s1Title: 'Люди, группы и боты',
         s1Body: 'Закреплённые диалоги, Избранное, общий чат сервера, круглые аватары людей и скруглённые квадраты ботов.',
         s2Title: 'Голосовые и медиа',
         s2Body: 'Зашифрованные фото, файлы, треды, режим рации и локальное распознавание речи прямо на устройстве.',
         s3Title: 'Боты и кнопки',
         s3Body: 'Интерактивные кнопки и изолированные Mini Apps с явной плашкой, когда бот работает через сервер.',
-        s4Title: 'QR вместо телефона',
-        s4Body: 'Добавляйте близких по QR-коду, сверяйте 60-значный код безопасности, блокируйте и отправляйте жалобы в два касания.',
+        s4Title: 'Баукод вместо телефона',
+        s4Body: 'Добавляйте близких по баукоду, сверяйте 60-значный код безопасности, блокируйте и отправляйте жалобы в два касания.',
         wsTag: 'ДЕСКТОПНЫЙ MACOS · ТРИ КОЛОНКИ',
         wsTitle: 'Трёхколоночный десктопный клиент на macOS',
         wsBody: 'На macOS TaoS работает как полноценный нативный десктопный клиент с тремя одновременными колонками: список чатов, активная переписка группы и инспектор участников или тредов.',
@@ -1485,7 +1485,7 @@ POST /v1/bot-api/mini-apps       {recipient_account_id, title, html}</code></pre
         q2h: 'Звонки и оффлайн-поиск',
         q2p: 'Зашифрованные голосовые звонки на macOS и iOS, Избранное с контролем кэша и мгновенный локальный поиск по истории на устройстве.',
         q3h: 'Закрытые серверы без спама',
-        q3p: 'Все серверы TaoS работают строго по зашифрованным токенам taos1: или QR-приглашениям. Второе устройство подключается через Настройки → Аккаунт → Перенести.',
+        q3p: 'Все серверы TaoS работают строго по зашифрованным токенам taos1: или баукодам-приглашениям. Второе устройство подключается через Настройки → Аккаунт → Перенести.',
         q4h: 'Люди — E2EE, боты — прозрачно',
         q4p: 'Чаты между людьми всегда защищены сквозным шифрованием. Серверные боты на Bot API хранят ключи под мастер-ключом ради автоматизации и изолированных Mini Apps.',
         secBots: '05 // РАЗРАБОТЧИКАМ · БИБЛИОТЕКА TAO_BOT И ПРЯМЫЕ HTTP URL',
@@ -1494,12 +1494,12 @@ POST /v1/bot-api/mini-apps       {recipient_account_id, title, html}</code></pre
         botP: 'Используйте библиотеку tao_bot (в токен-режиме или в полном E2EE-режиме со своими ключами) либо вызывайте JSON-маршруты /v1/bot-api/* напрямую из Go, Rust, Node.js или curl без библиотек.',
         botCta: 'Открыть документацию ботов и URL →',
         secJoin: '06 // ПОДКЛЮЧЕНИЕ И КЛИЕНТЫ',
-        st1h: 'Получите QR или токен',
-        st1p: 'Попросите у администратора сервера зашифрованный токен приглашения (taos1:…) или QR-код.',
+        st1h: 'Получите баукод или токен',
+        st1p: 'Попросите у администратора сервера зашифрованный токен приглашения (taos1:…) или баукод, который сканируют в приложении.',
         st2h: 'Отсканируйте на старте',
         st2p: 'Откройте TaoS на iOS, macOS или Android, нажмите «У меня есть приглашение» и отсканируйте код — ключи создадутся локально.',
         st3h: 'Переносите или удаляйте в 1 шаг',
-        st3p: 'Подключайте новые устройства по QR в Настройках → Аккаунт или удаляйте аккаунт навсегда одной кнопкой.',
+        st3p: 'Подключайте новые устройства по баукоду в Настройках → Аккаунт или удаляйте аккаунт навсегда одной кнопкой.',
         dlH2: 'Готов для вашего круга.',
         dlP: 'Нативные клиенты для Apple и Android с единым протоколом, инструментами безопасности и нулевой телеметрией.',
         footBots: 'Боты и HTTP API', footSupport: 'Поддержка', footDelete: 'Удаление аккаунта', footPrivacy: 'Политика конфиденциальности', footTerms: 'Условия использования'
@@ -1517,15 +1517,15 @@ POST /v1/bot-api/mini-apps       {recipient_account_id, title, html}</code></pre
         regenBtn: '↻ Згенерувати нову пару ключів',
         secScreens: '02 // ЕКСПОЗИЦІЯ НАТИВНИХ КЛІЄНТІВ · РЕАЛЬНІ СКРІНШОТИ',
         scrH2: 'Спокійний месенджер на щодень.',
-        scrP: 'Реальні екрани нативного клієнта TaoS: закріплені чати, голосові з розпізнаванням на пристрої, інтерактивні кнопки ботів із чесною позначкою читання сервером і QR-контакти без номера телефону. Натисніть для збільшення.',
+        scrP: 'Реальні екрани нативного клієнта TaoS: закріплені чати, голосові з розпізнаванням на пристрої, інтерактивні кнопки ботів із чесною позначкою читання сервером і контакти без номера телефону — за баукодом, власним кодом TaoS із кольорових фігур, який сканують у застосунку. Натисніть для збільшення.',
         s1Title: 'Люди, групи та боти',
         s1Body: 'Закріплені розмови, Збережене, спільний чат сервера, круглі аватари людей і скруглені квадрати ботів.',
         s2Title: 'Голосові та медіа',
         s2Body: 'Зашифровані фото, файли, треди, режим рації та локальне розпізнавання мовлення прямо на пристрої.',
         s3Title: 'Боти та кнопки',
         s3Body: 'Інтерактивні кнопки й ізольовані Mini Apps із помітною плашкою, коли бот працює через сервер.',
-        s4Title: 'QR замість телефону',
-        s4Body: 'Додавайте близьких за QR-кодом, звіряйте 60-значний код безпеки, блокуйте та надсилайте скарги у два дотики.',
+        s4Title: 'Баукод замість телефону',
+        s4Body: 'Додавайте близьких за баукодом, звіряйте 60-значний код безпеки, блокуйте та надсилайте скарги у два дотики.',
         wsTag: 'ДЕСКТОПНИЙ MACOS · ТРИ КОЛОНКИ',
         wsTitle: 'Триколонковий десктопний клієнт на macOS',
         wsBody: 'На macOS TaoS працює як повноцінний нативний десктопний клієнт із трьома одночасними колонками: список чатів, активне листування групи та інспектор учасників або тредів.',
@@ -1563,7 +1563,7 @@ POST /v1/bot-api/mini-apps       {recipient_account_id, title, html}</code></pre
         q2h: 'Дзвінки та офлайн-пошук',
         q2p: 'Зашифровані голосові дзвінки на macOS та iOS, Збережене з лімітом кешу та миттєвий локальний пошук по історії на пристрої.',
         q3h: 'Закриті сервери без спаму',
-        q3p: 'Усі сервери TaoS працюють суворо за зашифрованими токенами taos1: або QR-запрошеннями. Другий пристрій підключається через Налаштування → Акаунт → Перенести.',
+        q3p: 'Усі сервери TaoS працюють суворо за зашифрованими токенами taos1: або баукодами-запрошеннями. Другий пристрій підключається через Налаштування → Акаунт → Перенести.',
         q4h: 'Люди — E2EE, боти — прозоро',
         q4p: 'Чати між людьми завжди захищені наскрізним шифруванням. Серверні боти на Bot API зберігають ключі під майстер-ключем заради автоматизації та Mini Apps.',
         secBots: '05 // РОЗРОБНИКАМ · БІБЛІОТЕКА TAO_BOT І ПРЯМІ HTTP URL',
@@ -1572,12 +1572,12 @@ POST /v1/bot-api/mini-apps       {recipient_account_id, title, html}</code></pre
         botP: 'Використовуйте бібліотеку tao_bot (у токен-режимі або повному E2EE-режимі) чи викликайте JSON-маршрути /v1/bot-api/* напряму з Go, Rust, Node.js або curl без бібліотек.',
         botCta: 'Відкрити документацію ботів та URL →',
         secJoin: '06 // ПІДКЛЮЧЕННЯ ТА КЛІЄНТИ',
-        st1h: 'Отримайте QR або токен',
-        st1p: 'Попросіть в адміністратора сервера зашифрований токен запрошення (taos1:…) або QR-код.',
+        st1h: 'Отримайте баукод або токен',
+        st1p: 'Попросіть в адміністратора сервера зашифрований токен запрошення (taos1:…) або баукод, який сканують у застосунку.',
         st2h: 'Відскануйте на старті',
         st2p: 'Відкрийте TaoS на iOS, macOS або Android, натисніть «У мене є запрошення» та відскануйте код — ключі створяться локально.',
         st3h: 'Переносьте або видаляйте в 1 крок',
-        st3p: 'Підключайте нові пристрої за QR у Налаштуваннях → Акаунт або видаляйте акаунт назавжди однією кнопкою.',
+        st3p: 'Підключайте нові пристрої за баукодом у Налаштуваннях → Акаунт або видаляйте акаунт назавжди однією кнопкою.',
         dlH2: 'Готовий для вашого кола.',
         dlP: 'Нативні клієнти для Apple та Android зі спільним протоколом, інструментами безпеки та нульовою телеметрією.',
         footBots: 'Боти та HTTP API', footSupport: 'Підтримка', footDelete: 'Видалення акаунта', footPrivacy: 'Політика конфіденційності', footTerms: 'Умови використання'

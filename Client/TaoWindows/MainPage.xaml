@@ -366,8 +366,8 @@
                                         <Border Grid.Column="3" Padding="6,1" CornerRadius="8" Background="{ThemeResource ControlStrongFillColorDefaultBrush}" Visibility="{Binding MutedUnreadVisibility}">
                                             <TextBlock Text="{Binding UnreadLabel}" FontSize="11" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" AutomationProperties.Name="{local:TaoString Id=unread_messages}" />
                                         </Border>
-                                        <Border Grid.Column="3" Padding="6,1" CornerRadius="8" Background="{ThemeResource AccentFillColorDefaultBrush}" Visibility="{Binding UnreadVisibility}">
-                                            <TextBlock Text="{Binding UnreadLabel}" FontSize="11" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" AutomationProperties.Name="{local:TaoString Id=unread_messages}" />
+                                        <Border Grid.Column="3" Padding="6,1" CornerRadius="8" Background="{ThemeResource TaoBadgeBrush}" Visibility="{Binding UnreadVisibility}">
+                                            <TextBlock Text="{Binding UnreadLabel}" FontSize="11" Foreground="{ThemeResource TaoOnBadgeBrush}" AutomationProperties.Name="{local:TaoString Id=unread_messages}" />
                                         </Border>
                                     </Grid>
                                     <TextBlock
@@ -988,14 +988,14 @@
                             VerticalAlignment="Top"
                             Margin="0,-2,-2,0"
                             Padding="4,0"
-                            Background="{ThemeResource TaoAccentBrush}"
+                            Background="{ThemeResource TaoBadgeBrush}"
                             CornerRadius="9"
                             Visibility="Collapsed">
                             <TextBlock
                                 x:Name="NewMessageCountText"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
-                                Foreground="{ThemeResource TaoOnAccentBrush}"
+                                Foreground="{ThemeResource TaoOnBadgeBrush}"
                                 FontSize="10"
                                 FontWeight="SemiBold" />
                         </Border>

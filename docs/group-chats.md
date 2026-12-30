@@ -240,7 +240,7 @@ hand over: the groups and We stay as they are.
   same `client_message_id`. The whole group is not blocked because of one phone: that would stop
   everybody's conversation.
 - **The safety code** with any member is on the member card (tap the row in Group Info): the same 60
-  digits and QR as in Contact Info, and the same "verified" mark. It matters most for the admin,
+  digits and Baukode as in Contact Info, and the same "verified" mark. It matters most for the admin,
   whose key signs the members.
 
 ### 4.3 Envelope signatures (policy `drop`)
@@ -813,7 +813,7 @@ They are visible only when `GET /v1/groups` says `manager: true` and the broker 
 `groups`.
 
 - **New Group.** The action row "New Group" (`person.2.badge.plus`) in the contacts directory (New
-  Chat), after Add Contact / My QR Code; on Windows a button beside Add contact. A sheet in the
+  Chat), after Add Contact / My Baukode; on Windows a button beside Add contact. A sheet in the
   chrome of Add Contact (Mac 440 × 560, iOS `NavigationStack` + `Form`, Android a full-screen dialog,
   Windows a `ContentDialog`): the field "Group Name"; the sections "People" (everyone on the server
   from `GET /v1/server-admin`, "You" first and checked), "Guests" (accounts of the `outer` circle,
@@ -1027,7 +1027,7 @@ tests of the model; Windows: the interop tests):
   On the Mac, Group Info in a sheet (from the list, from Settings) does not have the detail column's
   Quick Look, so the section brings its own; on iOS it brings its own viewer host. The section is
   there when the group has a chat on this device (an admin outside the group does not see it).
-- **The member card** shows a QR `taos://safety-code/{own}/{member}/{digits}` under the 60 digits and
+- **The member card** shows a Baukode of `taos://safety-code/{own}/{member}/{digits}` under the 60 digits and
   a caption on how to compare it (`memberSafetyCodeLink`; en/ru/uk).
 - **On the Mac the pages of Group Info are drawn in place.** A `NavigationStack` inside the inspector
   (which is in the detail column of a `NavigationSplitView`) hands its pushes to the column on macOS
@@ -1041,7 +1041,7 @@ tests of the model; Windows: the interop tests):
   Masha and the bot Assistant, then the guest Aunt Olga (not a contact; her keys are in the shared
   store); a photo, voice, a file, `@Assistant` and the bot's answer, the system lines "Group created"
   and "Now in the group: Aunt Olga". The route `newgroup` is the "New Group" sheet with the people of
-  the cast, the stage `memberCard` the card of Aunt Olga with the QR, and `-TaoSDemoComposer typing`
+  the cast, the stage `memberCard` the card of Aunt Olga with the Baukode, and `-TaoSDemoComposer typing`
   in the group a draft to the bot with the line "Assistant will read this…".
 - **Screenshots of §6.7** come from the demo mode on the Mac and iPhone and from
   `TaoGroupScreensUiTest` on Android; Windows has no demo mode.

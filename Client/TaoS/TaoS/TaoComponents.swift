@@ -50,10 +50,10 @@ struct TaoUnreadBadge: View {
             Text(count > 99 ? "99+" : "\(count)")
                 .font(.caption2.weight(.bold))
                 .monospacedDigit()
-                .foregroundStyle(isMuted ? Color.white : TaoUIColor.onAccent)
+                .foregroundStyle(isMuted ? Color.white : TaoUIColor.onBadge)
                 .padding(.horizontal, TaoUIMetrics.space[2])
                 .padding(.vertical, TaoUIMetrics.space[0])
-                .background(Capsule().fill(isMuted ? AnyShapeStyle(Color.gray) : AnyShapeStyle(TaoUIColor.accentFill)))
+                .background(Capsule().fill(isMuted ? AnyShapeStyle(Color.gray) : AnyShapeStyle(TaoUIColor.badgeFill)))
                 .accessibilityLabel(
                     Text(String(localized: "\(count) unread", comment: "Accessibility label of the unread badge"))
                 )

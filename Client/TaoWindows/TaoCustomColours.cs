@@ -47,7 +47,7 @@ internal sealed record TaoCustomPalette(TaoRgb Bg, TaoRgb Card, TaoRgb Surface, 
 
     /// <summary><paramref name="basis"/> with these seven colours: its hues stay.</summary>
     internal TaoThemePalette AppliedTo(TaoThemePalette basis) =>
-        basis with { Bg = Bg, Card = Card, Surface = Surface, Border = Border, Text = Text, Subtext = Subtext, Primary = Primary };
+        basis with { Bg = Bg, Card = Card, Surface = Surface, Border = Border, Text = Text, Subtext = Subtext, Primary = Primary, Incoming = null, Badge = null };
 }
 
 /// <summary>

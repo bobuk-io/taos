@@ -12,7 +12,7 @@ internal static class TaoThemeTests
         Assert(catalog.DefaultId == "taos", $"Expected default 'taos', got '{catalog.DefaultId}'.");
         var expectedIds = new[]
         {
-            "taos", "wuxing", "xuanmo", "qingci", "qinglu",
+            "taos", "wuxing", "xuanmo", "qingci", "qinglu", "bauhaus",
             "catppuccin", "dracula", "nord", "gruvbox", "solarized", "tokyo-night", "rose-pine",
             "one", "github", "everforest", "kanagawa", "ayu", "monokai", "night-owl"
         };
@@ -22,6 +22,14 @@ internal static class TaoThemeTests
             "House theme must be first with empty variant lists.");
         Assert(catalog.Find("no-such-theme").Id == "taos" && catalog.Find(null).Id == "taos",
             "Unknown or null theme id must fall back to 'taos'.");
+
+        // A theme may give the incoming bubble and the unread badge colours of their own.
+        var bauhausLight = TaoThemeTokens.Resolve(catalog, "bauhaus", dark: false);
+        Assert(bauhausLight is { MessageFill: 0xFFFFD500u, IncomingBubble: 0xFFFFFFFFu, BadgeFill: 0xFFE2001Au, OnBadge: 0xFFFFFFFFu },
+            "Bauhaus colours the incoming bubble yellow and the badge red.");
+        Assert(TaoThemeTokens.Resolve(catalog, "bauhaus", dark: true).MessageFill == 0xFF0048BAu, "Bauhaus's dark incoming bubble is blue.");
+        var plain = TaoThemeTokens.Resolve(catalog, "nord", dark: false);
+        Assert(plain.MessageFill == plain.IncomingBubble && plain.BadgeFill == plain.AccentFill, "Other themes keep the card and the accent.");
 
         var catppuccin = catalog.Find("catppuccin");
         Assert(catppuccin.Variant(dark: false, "frappe")?.Id == "latte", "Light mode must pick Latte.");

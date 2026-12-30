@@ -474,7 +474,7 @@ Test vectors for the bundle and the code: `Bot/tests/envelope_vectors.json`
 
 Until schema 32 an account's two keys never changed — its id is the hash of its signing
 key — and every device of the account held the same pair. A stolen phone or a
-photographed transfer QR was the account for good: erasing or removing the device only
+photographed transfer code was the account for good: erasing or removing the device only
 asked the broker to stop serving it, and a modified app holding the keys could register
 itself again under another device id. Brokers that list the capability `key-rotation`
 let an account **reissue its keys**: a new signing key and a new encryption key, signed
@@ -505,7 +505,7 @@ key rotation. Revisit only if the threat model changes (servers run by others, a
 
 **Device keys.** Every device makes its own X25519 key pair when it first starts with a
 broker that lists `key-rotation`, and keeps the private half with the account's keys —
-but never in a transfer QR or link, never in a backup, never sent anywhere. It registers
+but never in a transfer code or link, never in a backup, never sent anywhere. It registers
 the public half, certified by the account's current signing key:
 
 ```text
@@ -723,7 +723,7 @@ device is told `key_rotated`, finds no package and leaves the account.
 roster sync or account lookup — still seals to the old encryption key; the account reads
 it (it keeps the key), and the broker does not give it to a device that was left out.
 A device that someone registered with the account's keys *before* the rotation (a thief
-with the phone or the QR) is one of the account's active devices and gets a package
+with the phone or the transfer code) is one of the account's active devices and gets a package
 unless it is erased first: Settings › Devices lists every device. And there is no
 forward secrecy (above).
 
@@ -757,7 +757,7 @@ took, could name a sibling's id, read and acknowledge its inbox, replace its dev
 **Two keys per device.** Besides the X25519 device key of [key rotation](#key-rotation) — called the
 **package key** from here on, since packages are sealed to it — every device makes an Ed25519
 **request key** when it first starts with a broker that lists `device-keys-v2`. Both private halves
-stay on the device, with the account's keys: never in a transfer QR or link, never in a backup,
+stay on the device, with the account's keys: never in a transfer code or link, never in a backup,
 erased with the account. Both public halves are published together in a **device certificate v2**,
 signed by the account and by the request key itself:
 
@@ -867,7 +867,7 @@ package key. Joining under a new id: `409 key_rotation_due` until the keys are r
 the account key it holds is retired. What remains: whoever holds the account's keys and has not been
 cut off by a rotation can join as a new device — visible (`device.added` in the server's messages, the
 device list) and undone by erasing it and reissuing the keys — and, until a device binds, can claim its
-id first (accepted for the transition); the transfer QR's keys are a separate task.
+id first (accepted for the transition); the keys in a v1 transfer QR are a separate task.
 
 Schema 44, migration `0044_device_request_keys.sql`: `devices.request_public_key TEXT`,
 `devices.device_key_version INTEGER`, `devices.device_key_generation INTEGER`,
@@ -1170,7 +1170,7 @@ neither (`null`), and the admin hands out the code until the address is set:
 - `link`: `taos://invite?server=<url>&code=<code>`, the URL percent-encoded as a query
   value, e.g. `taos://invite?server=https%3A%2F%2Fchat.example.org&code=7Gx2kQ9mPz4LwT1vRb8N`.
   A client that opens it sets its server to `server` and registers with `code`
-  (docs/client.md).
+  (docs/client.md). It is what a [Baukode](#baukode) of an invitation carries.
 - `https_link`: `<public_url>/invite/<code>`. `GET /invite/{code}` serves the
   broker's landing page (`Server/web/invite.html`, embedded in the broker like the
   other pages) for any code, valid or not: it looks the code up with
@@ -1179,7 +1179,10 @@ neither (`null`), and the admin hands out the code until the address is set:
   lookup has none; there is no built-in address), the whole `https_link` to type by
   hand on another device (clients no longer take a server and a code separately,
   docs/client.md "The server's address"), install buttons ([Downloads](#downloads)), and
-  the browser client (`/app?invite=<code>`). The install buttons come from the lookup
+  the browser client (`/app?invite=<code>`). On a computer it also carries the invitation to
+  a phone: with TaoS there, by a Baukode of the same `taos://invite` link, scanned in the app;
+  for a phone without TaoS a button turns it into a QR code of the page's own address, which
+  the phone's ordinary camera opens. One of the two is shown at a time. The install buttons come from the lookup
   only: the build of the visitor's platform first (`downloads`; iPhone and iPad:
   `install_url_ios`), the other platforms below with their version and SHA-256, and a
   **Download TaoS** button to `install_url` for anything the broker does not serve itself;
@@ -1191,7 +1194,7 @@ neither (`null`), and the admin hands out the code until the address is set:
   only from its own origin. Universal links and app links (`/.well-known/*`) are
   not part of this version.
 
-Account transfer (the QR of [Account Transfer QR](#account-transfer-qr)) needs no
+Account transfer ([Account Transfer QR](#account-transfer-qr), [v2](#account-transfer-v2-schema-46)) needs no
 invitation: it moves an existing account, which `POST /v1/accounts` answers `409`.
 Automated accounts the operator runs register with the operator's
 `x-tao-admin-token`, or with an invitation like anyone: the
@@ -1348,8 +1351,8 @@ The address in effect is the broker's `public_url`:
   when there is none), and the app shows it as the server's address, or says that
   none is set and what needs it.
 
-Clients take the server's address from an invitation link or a transfer QR
-([Account Transfer QR](#account-transfer-qr)), never from a built-in default, and
+Clients take the server's address from an invitation or a transfer, a link or a [Baukode](#baukode)
+of one ([Account Transfer QR](#account-transfer-qr)), never from a built-in default, and
 **follow `public_url` when it changes** (docs/client.md "The server's address"). So a
 broker moves to a new name like this: set the new `TAO_PUBLIC_BASE_URL`, keep the old
 name as an alias in the proxy and in `TAO_REQUEST_HOST_ALIASES` until every client has
@@ -1411,7 +1414,7 @@ Face ID at every return is more trouble than protection. Brokers with it list th
   [wipe](#remote-wipe) clears the flag. A device registered again starts without it.
 - **What it does on the phone** is docs/client.md "App lock": no lock view and no prompt;
   the shield and `FLAG_SECURE` stay, the person may still lock the device for themselves,
-  and the device-owner check before the dangerous actions (the transfer QR, erasing
+  and the device-owner check before the dangerous actions (the transfer code, erasing
   another device, reissuing the keys, deleting the account, signing out) still asks.
 
 Schema/user_version **40**, migration `0040_app_lock_exempt.sql`, adds the column
@@ -1619,7 +1622,7 @@ window and when it is measured from (the arrival of the head) do not change.
 A client keeps `offset = server_time − its own clock` (in memory and in its
 settings), signs the request again with `now + offset` and a new nonce, and sends it
 **once** more; from then on every signature, every new envelope's `sent_at` and the
-transfer QR's ten minutes use the corrected clock. If the second try answers
+transfer code's ten minutes use the corrected clock. If the second try answers
 `clock_skew` too, it is an ordinary error, never a loop. Each `GET /v1/server-info`
 that succeeds sets `offset` again, and an offset under 30 seconds either way is 0.
 While `|offset|` is at least 300 seconds the person is told so in the
@@ -2483,8 +2486,8 @@ first would re-create a contact another device deliberately removed.
 
 ## Contact Bundle Invites
 
-Contact bundles are server-hosted short links intended for QR onboarding. They
-do not accept subscriptions by themselves. A client scans or opens a bundle,
+Contact bundles are server-hosted short links meant to be shown as a [Baukode](#baukode) and
+scanned. They do not accept subscriptions by themselves. A client scans or opens a bundle,
 shows the contact list, and then sends normal subscription requests for the
 selected accounts, each naming the bundle's code (`bundle_code`): for the
 account that **issued** the bundle the broker accepts the request at once, so one
@@ -2538,6 +2541,9 @@ the bundle, and returns:
   "qr_payload": "taos://contact-bundle/short-code"
 }
 ```
+
+`qr_payload` is the link to show, as a Baukode of kind *contact*; the field keeps the name it had when
+the link was drawn as a QR code.
 
 Resolve a bundle without a signature:
 
@@ -5454,7 +5460,9 @@ is the invitation's [creator](#the-invitations-creator-schema-47), `null` for on
   contact). Server Admin shows, for an active invitation, a ready message to send by
   email or SMS — the `https_link` and the `token` (the link alone without a token; only
   the code without a public address) with the clients' "I Have an Invitation" button
-  named — in English, Russian or Ukrainian; Share sends that message.
+  named — in English, Russian or Ukrainian; Share sends that message. Under it is the
+  invitation's [Baukode](#baukode), made from `link`; only an invitation whose `link` has no short
+  form there shows a QR code of `https_link`.
 - **Listing** (`GET`): every invitation, newest first, whatever its status. `status`
   is `revoked` (revoked, whatever else), `used` (`use_count` reached `max_uses`),
   `expired` (`expires_at` passed) or `active` (it registers an account now), in that
@@ -6717,7 +6725,8 @@ devices, not back to the sending device.
 
 Moving an account to another device uses a passwordless transfer payload. The raw private keys
 travel in the clear inside the payload — there is no passphrase, so whoever scans it can copy the
-account. The QR encodes a `taos://transfer-account?payload=<base64url>` URL whose payload is:
+account. The QR code encodes a `taos://transfer-account?payload=<base64url>` URL (too long for a
+[Baukode](#baukode), so this one stays a QR code) whose payload is:
 
 ```json
 {
@@ -6736,7 +6745,7 @@ account. The QR encodes a `taos://transfer-account?payload=<base64url>` URL whos
 }
 ```
 
-On a broker that lists `transfer-v2` this QR is no longer shown: the same payload travels sealed
+On a broker that lists `transfer-v2` this QR code is no longer shown: the same payload travels sealed
 through the broker instead ([Account transfer v2](#account-transfer-v2-schema-46)), and everything
 below about the payload holds for it there too.
 
@@ -6774,7 +6783,7 @@ older TaoS. Update TaoS on the other device and show a new code." — since only
 a chain that does not hold, a generation it does not match, or a `key_chain` on an account that never
 reissued its keys is an invalid payload. The exporting device sends the chain it holds for its own
 account, fetching it (`GET /v1/accounts/{id}`) when it has none yet; without one that ends at its own
-keys it makes no QR and says the chain has not come from the server yet. A payload of an account that
+keys it makes no code and says the chain has not come from the server yet. A payload of an account that
 never reissued its keys carries no `key_chain`, as before. The importer keeps the earlier encryption
 keys so the history sealed to them opens. The device key never travels: the new device makes its own,
 and its own [request key](#device-request-keys), and joins under an id it picks itself — the payload's
@@ -6799,7 +6808,7 @@ built in each client's tests from the `key_rotation` vectors.
 **Ten minutes.** A transfer payload moves the account for ten minutes after `created_at` (Unix
 seconds, the showing device's clock). Every importer — tao-core (Android, Windows), the Apple clients,
 the bot library — refuses one made more than 600 s ago or later than now, with 120 s of leeway either
-way for the two devices' clocks, and says it has expired. A client hides a transfer QR it shows once
+way for the two devices' clocks, and says it has expired. A client hides a transfer code it shows once
 its ten minutes are up; showing it again makes a new one.
 
 **Confirmation.** Every client reads the payload before anything else — an expired, serverless or
@@ -6814,31 +6823,31 @@ transfer would:
   compared);
 - set up an account on a device **with no account** when the payload came through a **link** (an
   opened `taos://transfer-account` URL, or one pasted into onboarding) rather than the client's own
-  scanner (or a QR image picked on its import page).
+  scanner (or a picture of the code picked on its import page).
 
 The question names the account — the name here, or the incoming account's short id — and the host of
 the server the payload brings, with **Replace** (for another account or other keys) or **Continue**
-(another server, a link on an empty device) and **Cancel**. Only a QR scanned in the app on a device
+(another server, a link on an empty device) and **Cancel**. Only a code scanned in the app on a device
 with no account, or a payload with the same account, the same signing key and the same server as the
 device already has, imports at once.
 
 > The earlier passphrase-protected `tao-silence-key-export` (PBKDF2 + AES-GCM) is retired; use the
-> transfer QR instead.
+> transfer code instead.
 
 ### Account transfer v2 (schema 46)
 
-The QR above carries the account's private keys in the clear: a screenshot, a photo over a shoulder
+The QR code above carries the account's private keys in the clear: a screenshot, a photo over a shoulder
 or a saved picture is the account until its keys are reissued. Brokers that list the capability **`transfer-v2`** carry a transfer through a **rendezvous**
-instead: the QR is an **invitation** with no keys in it, the new device answers it with a one-time key
+instead: the code on the screen is a [Baukode](#baukode) of an **invitation** with no keys in it, the new device answers it with a one-time key
 of its own, both devices show the same **six-digit code**, and the account's payload goes through the
 broker sealed to the new device's one-time key. Who scans whom is as before: the new device (**N**)
 reads the screen of the device that has the account (**A**).
 
-**On a broker with `transfer-v2` a client offers only v2**: it shows no v1 QR
-there. On a broker without it, it shows the v1 QR as before. Every client still **reads**
-v1 QRs and links (an older client, an older broker).
+**On a broker with `transfer-v2` a client offers only v2**: it shows no v1 QR code
+there. On a broker without it, it shows the v1 QR code as before. Every client still **reads**
+v1 QR codes and links (an older client, an older broker), and v2 links drawn as a QR code.
 
-**The link.** The QR (and a link one can copy and paste, for a device with no camera) is
+**The link.** The Baukode (and a link one can copy and paste, for a device with no camera) is
 
 ```text
 taos://link-device?v=2&server=<origin>&t=<transfer_id>&s=<secret>&k=<offer_public_key>
@@ -6854,7 +6863,8 @@ taos://link-device?v=2&server=<origin>&t=<transfer_id>&s=<secret>&k=<offer_publi
 - `k` is A's **offer key**: the public half of an X25519 pair A makes for this transfer only and
   forgets when it ends, 32 bytes, base64url.
 
-The parameters come in any order; one that is not named here is ignored. A reader refuses the link —
+A client writes them in this order, `server` percent-encoded with capital hex digits, so that the
+Baukode has its short form. A reader takes any order; a parameter that is not named here is ignored. A reader refuses the link —
 "This is not a TaoS transfer code." — when any of the five is missing, `v` is not `2`, `s` or `k` is
 not 32 bytes, `t` is not 1–64 base64url characters, or `server` is not such an origin.
 
@@ -6864,7 +6874,7 @@ not 32 bytes, `t` is not 1–64 base64url characters, or `server` is not such an
    `POST /v1/transfers`, signed as any request of the device (body `{}`), and gets
    `{"transfer_id": "…", "expires_at": <Unix ms>}`: ten minutes from now. A device has one rendezvous
    open at a time: a new one cancels the device's earlier one that has not been delivered. A makes the
-   secret and the offer pair and shows the link as a QR.
+   secret and the offer pair and shows the link as a Baukode.
 2. **N joins.** N reads the link, makes an X25519 **join pair** (`N_pub`) and a **fetch token** — 32
    random bytes, base64url — and sends, **unsigned** (N has no account yet),
    `POST /v1/transfers/{t}/join`:
@@ -6915,7 +6925,7 @@ not 32 bytes, `t` is not 1–64 base64url characters, or `server` is not such an
    waits; A asks **Add “MacBook”?** with the code it computed and **Add** / **Cancel**
    ([docs/client-ui.md §4.22.15](client-ui.md)).
 4. **A seals.** On **Add**, A makes the [transfer payload](#account-transfer-qr) exactly as for a v1
-   QR — `created_at` now, `server_url`, `key_chain` for a reissued account; `device_id` and `label`
+   QR code — `created_at` now, `server_url`, `key_chain` for a reissued account; `device_id` and `label`
    stay in it, since older readers require them, and the importer ignores them — and seals its JSON
    bytes:
 
@@ -6941,7 +6951,7 @@ not 32 bytes, `t` is not 1–64 base64url characters, or `server` is not such an
    (a payload that does not open is "This transfer did not come through. Show a new code on the other
    device.") and reads it as any [transfer payload](#account-transfer-qr): its ten minutes, its
    `server_url`, which must also be the link's `server` (normalized origins compared; else the
-   payload is invalid), its `key_chain`, and the [confirmation](#account-transfer-qr) (a scanned QR
+   payload is invalid), its `key_chain`, and the [confirmation](#account-transfer-qr) (a scanned code
    is the scanner; an opened or pasted link is a link). Then N joins the account under its own device
    id with its own [request key](#device-request-keys) — `POST /v1/devices`, as after a v1 transfer.
 
@@ -6952,7 +6962,7 @@ waits and stops the same way, saying "The other device cancelled the transfer." 
 `transfer_expired` and `transfer_not_found` (a rendezvous an hour past its end is gone). A client that leaves the transfer screen cancels its rendezvous (A) or stops
 waiting (N).
 
-What this gives: a photo of the QR without the code is no account — the most a thief can do is join
+What this gives: a photo of the Baukode without the code is no account — the most a thief can do is join
 first, and then A shows a device name and a code the person's new device does not show, and the
 person cancels (N meanwhile gets `409 transfer_taken`: "This transfer code was already used. Show a
 new one on the other device."). The broker sees only ciphertext and cannot sit in the middle (no
@@ -6978,6 +6988,54 @@ the Apple clients and the bot library check them.
 **Bots.** The bot library is N as a person's device is: `tao_bot.link_device(link, label=…)` joins,
 prints the code for its operator, waits and returns the payload (`python -m tao_bot.link`).
 
+
+## Baukode
+
+A **Baukode** is TaoS's own code for a screen and a camera: squares, circles and triangles in four
+colors, in a square or a rectangle of 7 to 24 cells a side. Everything a client or a page of the broker
+shows to be scanned **by TaoS** is one. The figure, the bytes, the reference encoder and reader and the
+shared test data are in [`Baukode/README.md`](../Baukode/README.md); this section says what the figures mean
+here.
+
+| Kind | Stands for | Where it is shown | Usual size |
+| --- | --- | --- | --- |
+| contact | `taos://contact-bundle/<code>`, a code of 16 characters ([Contact Bundle Invites](#contact-bundle-invites)) | a person's own code | 9 × 9 |
+| invite | `taos://invite?server=<url>&code=<code>` ([Invites](#invites)) | the landing page, Server Admin | 12 × 12, 16 × 10 |
+| transfer | `taos://link-device?v=2&server=…&t=…&s=…&k=…` ([v2](#account-transfer-v2-schema-46)) | the device that has the account | 20 × 20 |
+| safety | `taos://safety-code/<own id>/<contact id>/<60 digits>` | Contact Info, a group's member card | 19 × 19 |
+| text | any other text, up to about 180 bytes | nothing in TaoS today | |
+
+- **It is the link.** Reading a Baukode gives exactly the text that was encoded, and a client handles it
+  as the same link scanned in any other way: the same parser, the same questions, the same refusals. A kind
+  only makes the link shorter. A link that is not written the way the short form writes it (a contact link with
+  `?server=`, another order of parameters) is carried as text and means the same.
+- **Untrusted input.** Anybody can draw a Baukode with any text in it. The kind proves nothing, the check
+  inside only finds reading errors, and a reader validates the text as it would a pasted link.
+  Text that is no TaoS link gets the client's "unsupported code" answer; it is never opened as a web address.
+- **The server mark.** A contact code does not name its server. Its Baukode carries one more byte, the first
+  byte of SHA-256 of the server's origin (`Baukode/README.md` "Content"). The client that shows the code
+  writes the mark of the account's server; the client that reads it compares it with the servers of the
+  accounts on the device: the account whose server has this mark looks the code up, several are asked about,
+  and with none the client says that the contact is on another server (docs/client.md,
+  `baukode_other_server`) and asks no server.
+  It is a hint, not a check: one other server in 256 has the same mark, and then the lookup
+  answers `404` as for any unknown code. While a server
+  [moves to another address](#the-brokers-public-address), two clients agree on the mark once both have followed it;
+  the link itself, copied, works in between.
+- **Old QR codes are read for good.** Every reader, camera or picture, takes a Baukode and a QR code of any of
+  these links: an older client still shows QR codes, and printed or saved ones stay valid as long as
+  their code does.
+- **What stays a QR code.** The v1 `taos://transfer-account` link, which holds private keys and a key chain
+  and does not fit into a Baukode; a client shows it only on a broker without `transfer-v2`. And the
+  landing page's own `https://` address, meant for the ordinary camera of a phone that has no TaoS yet: no
+  other app reads a Baukode.
+- **Camera or picture.** The rule for [safety codes](client.md#key-pinning-and-the-safety-code) is the one
+  for QR codes: only a code read by the app's live camera may mark a contact verified; one from a picture, a file or a
+  link outside the app opens the contact's card for the person to compare. A transfer counts a picture chosen on
+  its import page as the scanner ([Confirmation](#account-transfer-qr)).
+
+The broker neither makes nor reads Baukodes. Its pages (`Server/web/invite.html`, `Server/web/server-admin.html`)
+carry a small encoder for the kind *invite*, which `node --test Server/web/test/` holds to the shared vectors.
 
 ## Saved Messages and encrypted lazy files (schema 16)
 

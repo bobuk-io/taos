@@ -7,7 +7,7 @@
     <string name="clear_search">Очистити пошук</string>
     <string name="quick_actions">Швидкі дії</string>
     <string name="chats_empty_title">Чатів поки немає</string>
-    <string name="show_my_qr_code">Показати мій QR-код</string>
+    <string name="show_my_baukode">Показати мій баукод</string>
     <string name="pinned">Закріплено</string>
     <string name="draft_prefix">"Чернетка: "</string>
     <string name="pin_chat">Закріпити чат</string>

@@ -253,7 +253,7 @@ struct TaoThemeSwatch: Equatable {
             let p = variant.palette
             let values = TaoThemeDerivation.values(for: p, dark: dark, increaseContrast: false)
             page = p.bg
-            incoming = p.card
+            incoming = p.incoming ?? p.card
             border = p.border
             text = p.text
             subtext = TaoRGB(rgba: values[.incomingSecondary] ?? 0)
@@ -267,7 +267,7 @@ struct TaoThemeSwatch: Equatable {
                 return TaoRGB(rgba: dark ? value.dark : value.light)
             }
             page = pick(.chatBackground)
-            incoming = pick(.incomingBubble)
+            incoming = pick(.messageFill)
             border = dark ? TaoRGB(red: 0x3A, green: 0x40, blue: 0x39) : TaoRGB(red: 0xE2, green: 0xDF, blue: 0xD5)
             text = pick(.incomingText)
             subtext = pick(.incomingSecondary)

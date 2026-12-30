@@ -55,12 +55,12 @@ struct TaoIOSSettingsRoot: View {
                     accountsRow
                     NavigationLink(value: TaoIOSSettingsDestination.myQRCode) {
                         Label(
-                            String(localized: "My QR Code", comment: "Settings row"),
-                            systemImage: "qrcode"
+                            String(localized: "My Baukode", comment: "Settings row"),
+                            systemImage: TaoCodeSymbol.baukode
                         )
                     }
                     // A row of the same section reads as the same kind of control: primary label and
-                    // icon, like the "My QR Code" link above it (spec §4.16.1's wireframe draws both
+                    // icon, like the "My Baukode" link above it (spec §4.16.1's wireframe draws both
                     // as plain rows). Only the chevron tells them apart — this one presents the Add
                     // Contact sheet, the other pushes a page.
                     Button {
@@ -493,7 +493,7 @@ struct TaoIOSSettingsRoot: View {
             TaoIOSEditProfilePage(model: model)
         case .myQRCode:
             TaoIOSShareContactContent(model: model)
-                .navigationTitle(Text("My QR Code"))
+                .navigationTitle(Text("My Baukode"))
                 .navigationBarTitleDisplayMode(.inline)
                 .taoIOSDemoStage("settings:myqr")
         case .account:
@@ -767,6 +767,10 @@ struct TaoIOSKeyFingerprintPage: View {
 struct TaoIOSTransferPage: View {
     @Bindable var model: TaoIOSModel
 
+    private static var codeLabel: Text {
+        Text(String(localized: "Account transfer code", comment: "Accessibility label of the account transfer code"))
+    }
+
     var body: some View {
         Form {
             Section {
@@ -780,27 +784,16 @@ struct TaoIOSTransferPage: View {
                 Button {
                     Task { await model.createTransferQR() }
                 } label: {
-                    Label("Export Account QR", systemImage: "qrcode")
+                    Label("Export Account Code", systemImage: TaoCodeSymbol.baukode)
                 }
                 .disabled(model.account == nil || model.transferV2.isStartingOffer)
             }
 
-            if let image = TaoIOSQRCodeRenderer.image(from: model.transferV2.offerLink) {
+            if let picture = TaoCodePicture(model.transferV2.offerLink) {
                 Section {
-                    Image(uiImage: image)
-                        .interpolation(.none)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxWidth: 220, maxHeight: 220)
-                        .padding(12)
-                        .background(TaoUIColor.qrCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    TaoCodeCard(picture: picture, side: 280, label: Self.codeLabel)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, TaoUIMetrics.space[4])
-                        .accessibilityLabel(Text(String(
-                            localized: "Account transfer QR code",
-                            comment: "Accessibility label of the account transfer QR"
-                        )))
-                        .accessibilityIgnoresInvertColors()
                         .listRowBackground(Color.clear)
                     if let line = model.transferV2.offerStatusLine {
                         HStack(spacing: 8) {
@@ -816,37 +809,31 @@ struct TaoIOSTransferPage: View {
                 } footer: {
                     Text(String(localized: "Scan this code with TaoS on your new device.", comment: "transfer_v2_scan_hint: under the v2 transfer QR"))
                 }
-            } else if let image = TaoIOSQRCodeRenderer.image(from: model.transferQRPayload) {
+            } else if let picture = TaoCodePicture(model.transferQRPayload) {
                 Section {
                     // §4.18 (new): the QR sits on a white card with its own quiet zone, so a camera
                     // can read it in dark mode too — it used to be drawn straight on the grouped
                     // background, where the dark appearance inverted the code.
-                    Image(uiImage: image)
-                        .interpolation(.none)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxWidth: 220, maxHeight: 220)
-                        .padding(12)
-                        .background(TaoUIColor.qrCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    TaoCodeCard(picture: picture, side: 220, label: Self.codeLabel)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, TaoUIMetrics.space[4])
-                        .accessibilityLabel(Text(String(
-                            localized: "Account transfer QR code",
-                            comment: "Accessibility label of the account transfer QR"
-                        )))
-                        .accessibilityIgnoresInvertColors()
                         .listRowBackground(Color.clear)
                 } footer: {
                     // docs/protocol.md "Account Transfer QR": it is hidden when its ten minutes are up.
                     Text(String(
-                        localized: "This QR works for ten minutes, then it is hidden. Export again for a new one.",
+                        localized: "This code works for ten minutes, then it is hidden. Export again for a new one.",
                         comment: "Under the account transfer QR"
                     ))
                 }
             }
         }
         // A QR whose ten minutes passed while the app was away is hidden before it is seen again.
-        .onAppear { model.hideExpiredTransferQR() }
+        .onAppear {
+            model.hideExpiredTransferQR()
+            #if DEBUG
+            if TaoIOSDemoLaunchOptions.current?.stage == .transferOffer { model.transferV2.debugShowOffer() }
+            #endif
+        }
         // docs/protocol.md "Account transfer v2": leaving the transfer page cancels the rendezvous.
         .onDisappear { model.transferV2.cancelOffer() }
         .taoTransferV2Question(model.transferV2)
@@ -874,19 +861,19 @@ struct TaoIOSUseExistingAccountPage: View {
                 Button {
                     model.scanAccountTransferQR()
                 } label: {
-                    Label("Import Account QR", systemImage: "qrcode.viewfinder")
+                    Label("Import Account Code", systemImage: TaoCodeSymbol.scan)
                 }
 
                 Button {
                     model.chooseAccountTransferQRPhoto()
                 } label: {
-                    Label("Import Account QR from Photos", systemImage: "photo.on.rectangle")
+                    Label("Import Account Code from Photos", systemImage: "photo.on.rectangle")
                 }
 
                 Button {
                     model.chooseAccountTransferQRFile()
                 } label: {
-                    Label("Import Account QR File", systemImage: "folder")
+                    Label("Import Account Code File", systemImage: "folder")
                 }
 
                 // docs/protocol.md "Account transfer v2": the other device's link, pasted.

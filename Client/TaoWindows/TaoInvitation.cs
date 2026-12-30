@@ -2,7 +2,7 @@ namespace TaoWindows;
 
 /**
  * docs/client.md "Registration by invitation", "The server's address": an invitation arrives as the app link
- * taos://invite?server=&lt;url&gt;&amp;code=&lt;code&gt; (a QR or the landing page's button) or the landing page's own
+ * taos://invite?server=&lt;url&gt;&amp;code=&lt;code&gt; (a Baukode or the landing page's button) or the landing page's own
  * link https://&lt;server&gt;/invite/&lt;code&gt;, and sets the server as well as the code. A bare code names no server, and
  * Windows never has one waiting for it (its first run registers only from a link), so it says invite_need_link; a
  * server that is not an https origin says invite_https_only.

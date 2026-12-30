@@ -19,10 +19,22 @@ class TaoThemesTest {
 
     private val allVariants get() = catalogue.themes.flatMap { it.light + it.dark }
 
-    @Test fun themesJsonHasTheHouseThemeAndEighteenOthers() {
+    /** A theme may give the incoming bubble and the unread badge colours of their own; the others keep the card and the accent. */
+    @Test fun aThemeMayColourTheIncomingBubbleAndTheBadge() {
+        fun colour(rgb: Long) = androidx.compose.ui.graphics.Color(0xFF000000 or rgb)
+        val bauhaus = catalogue.find("bauhaus")
+        val light = taoThemeColors(bauhaus.light[0].palette, dark = false)
+        assertEquals(listOf(colour(0xFFD500), colour(0xFFFFFF), colour(0xE2001A), colour(0xFFFFFF)),
+            listOf(light.messageFill, light.incomingBubble, light.badgeFill, light.onBadge))
+        assertEquals(colour(0x0048BA), taoThemeColors(bauhaus.dark[0].palette, dark = true).messageFill)
+        val plain = taoThemeColors(catalogue.find("nord").light[0].palette, dark = false)
+        assertEquals(listOf(plain.incomingBubble, plain.accentFill, plain.onAccent), listOf(plain.messageFill, plain.badgeFill, plain.onBadge))
+    }
+
+    @Test fun themesJsonHasTheHouseThemeAndNineteenOthers() {
         assertEquals("taos", catalogue.defaultId)
         assertEquals(
-            listOf("taos", "wuxing", "xuanmo", "qingci", "qinglu",
+            listOf("taos", "wuxing", "xuanmo", "qingci", "qinglu", "bauhaus",
                 "catppuccin", "dracula", "nord", "gruvbox", "solarized", "tokyo-night", "rose-pine", "one", "github",
                 "everforest", "kanagawa", "ayu", "monokai", "night-owl"),
             catalogue.themes.map { it.id }

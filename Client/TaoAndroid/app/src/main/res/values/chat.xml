@@ -22,7 +22,7 @@
     <!-- Onboarding -->
     <string name="onboarding_title">TaoS</string>
     <string name="onboarding_subtitle">A private messenger for people and bots. Messages are end-to-end encrypted; the server only relays them.</string>
-    <string name="onboarding_import_hint">On a device that already has your account, open Settings › Account › Transfer to Another Device (Export Account QR on a Mac) and scan its QR code here — or copy the transfer link and paste it below.</string>
+    <string name="onboarding_import_hint">On a device that already has your account, open Settings › Account › Transfer to Another Device and scan its code here — or copy the transfer link and paste it below.</string>
     <string name="onboarding_transfer_field">Transfer link</string>
     <string name="onboarding_transfer_warning">The transfer link contains your private keys. Only paste a link you created yourself on a trusted device.</string>
     <string name="onboarding_import_action">Import account</string>
@@ -56,7 +56,7 @@
     <string name="preview_video">Video</string>
     <string name="preview_file">File</string>
     <string name="preview_message">Message</string>
-    <string name="chats_empty">Add the people you want to talk to, or show them your QR code.</string>
+    <string name="chats_empty">Add the people you want to talk to, or show them your Baukode.</string>
     <string name="chats_loading">Loading your chats…</string>
     <string name="add_contact">Add Contact</string>
     <string name="add_contact_explanation">Paste a contact link (taos://contact-bundle/…) or an account ID.</string>
@@ -135,8 +135,8 @@
     <string name="settings_account">Account</string>
     <string name="account_id">Account ID</string>
     <string name="settings_transfer">Transfer to Another Device</string>
-    <string name="transfer_show">Show transfer QR code</string>
-    <string name="transfer_title">Account transfer QR code</string>
+    <string name="transfer_show">Show transfer code</string>
+    <string name="transfer_title">Account transfer code</string>
     <string name="transfer_warning">This code carries your private keys: whoever scans it can read and write as you. Show it only to your own device and never send it in a chat.</string>
     <string name="transfer_scan_hint">Scan it with the camera of your other device. Close this when you are done.</string>
     <string name="transfer_lifetime">The code works for ten minutes.</string>
@@ -163,7 +163,7 @@
     <string name="notification_new_messages">New messages</string>
     <string name="notification_sender_syncing">Message from a new contact is still syncing.</string>
 
-    <!-- Camera, voice and QR codes -->
+    <!-- Camera, voice and Baukodes -->
     <string name="attach_camera">Camera</string>
     <string name="attach_photos">Photos and videos</string>
     <string name="attach_file">File</string>
@@ -172,7 +172,7 @@
     <string name="attachments_limit">A message can carry up to 10 attachments.</string>
     <string name="camera_failed">Could not use the photo: %1$s</string>
     <string name="camera_unavailable">There is no camera app on this device.</string>
-    <string name="camera_denied">TaoS needs the camera to take photos and scan QR codes. Allow it in Settings.</string>
+    <string name="camera_denied">TaoS needs the camera to take photos and scan Baukodes. Allow it in Settings.</string>
     <string name="open_settings">Open Settings</string>
     <string name="voice_record">Record a voice message</string>
     <string name="voice_send">Send the voice message</string>
@@ -185,21 +185,23 @@
     <string name="voice_mic_denied">TaoS needs the microphone to record voice messages. Allow it in Settings.</string>
     <string name="voice_play">Play voice message</string>
     <string name="voice_pause">Pause voice message</string>
-    <string name="qr_scan">Scan QR Code</string>
-    <string name="qr_scan_transfer">Scan the transfer QR code</string>
-    <string name="qr_point_camera">Point the camera at a TaoS QR code</string>
-    <string name="qr_from_photo">Choose from photos</string>
-    <string name="qr_not_in_picture">No QR code found in this picture.</string>
-    <string name="qr_camera_needed">Camera access needed</string>
-    <string name="qr_camera_needed_explanation">Allow camera access in Settings to scan QR codes, or choose the code from your photos.</string>
-    <string name="qr_camera_unavailable">Camera unavailable</string>
-    <string name="qr_camera_unavailable_explanation">This device has no camera. Choose the code from your photos instead.</string>
-    <string name="qr_torch_on">Turn on the torch</string>
-    <string name="qr_torch_off">Turn off the torch</string>
-    <string name="qr_transfer_not_contact">This code moves an account to a new device. Use it when you set TaoS up, not to add a contact.</string>
-    <string name="qr_contact_not_transfer">This is a contact code. Set up your account first, then add the contact.</string>
-    <string name="qr_key_export">This is an old key export. Show a transfer QR code on your other device instead.</string>
-    <string name="qr_unsupported">This is not a TaoS QR code.</string>
+    <string name="baukode_scan">Scan Baukode</string>
+    <string name="baukode_scan_transfer">Scan Transfer Code</string>
+    <string name="baukode_point_camera">Point at a TaoS Baukode</string>
+    <string name="baukode_from_photo">Choose from photos</string>
+    <string name="baukode_not_in_picture">No code was found in that image.</string>
+    <string name="baukode_camera_needed">Camera access needed</string>
+    <string name="baukode_camera_needed_explanation">Allow camera access in Settings to scan codes, or choose the code from your photos.</string>
+    <string name="baukode_camera_unavailable">Camera unavailable</string>
+    <string name="baukode_camera_unavailable_explanation">This device has no camera. Choose the code from your photos instead.</string>
+    <string name="baukode_torch_on">Turn on the torch</string>
+    <string name="baukode_torch_off">Turn off the torch</string>
+    <string name="baukode_transfer_not_contact">This code moves an account to a new device. Use it when you set TaoS up, not to add a contact.</string>
+    <string name="baukode_contact_not_transfer">This is a contact code. Set up your account first, then add the contact.</string>
+    <string name="baukode_key_export">This is an old key export. Show a transfer code on your other device instead.</string>
+    <string name="baukode_unsupported">This is not a TaoS code.</string>
+    <string name="baukode_contact_label">My TaoS contact Baukode</string>
+    <string name="baukode_safety_label">Safety code Baukode</string>
     <!-- We, the server's shared chat (docs/client-ui.md §4.17.1). "We" is its name in every language. -->
     <string name="we_not_member">You are not in We.</string>
     <!-- docs/client.md "Key pinning and the safety code": the composer's place while a contact's offered key is held aside -->

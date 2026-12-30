@@ -1046,7 +1046,7 @@ struct TaoMessageRow: View, Equatable {
     private var hoverActionsGround: TaoBubbleHoverActions.Ground {
         if isJumbo { return .material }
         if isMediaOnly { return .media }
-        return .fill(isOutgoing ? TaoUIColor.outgoingBubble : TaoUIColor.incomingBubble)
+        return .fill(isOutgoing ? TaoUIColor.outgoingBubble : TaoUIColor.messageFill)
     }
 
     /// The text or picture the hover bar's Copy takes: the same thing the menu's first Copy item

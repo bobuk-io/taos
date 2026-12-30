@@ -1,6 +1,7 @@
 #ifndef TAO_CORE_H
 #define TAO_CORE_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -92,6 +93,26 @@ int32_t tao_group_bot_history_json(const char *input_json, char **output_json, c
 int32_t tao_identity_sign_group_document_json(const TaoIdentityHandle *identity, const char *document_json, char **output_json, char **error_out);
 int32_t tao_identity_sign_group_leave_json(const TaoIdentityHandle *identity, const char *input_json, char **output_json, char **error_out);
 int32_t tao_identity_sign_group_hand_over_json(const TaoIdentityHandle *identity, const char *input_json, char **output_json, char **error_out);
+
+/* Baukode/README.md, the code of shapes and colors shown instead of a QR code (Rust: src/baukode). What is read is untrusted input.
+   pixel formats: 0 RGBA, 1 BGRA, four bytes a pixel, the fourth ignored when reading and 255 when drawing.
+   A failure of raster and read says "<code>: <message>": bad-picture (sizes, stride and length do not go together, or over 64 million pixels), bad-pixels (not 16 to 4096), or a code of write. */
+/* Frees pixels of tao_baukode_raster; length as it was given. */
+void tao_core_bytes_free(uint8_t *bytes, size_t length);
+/* {"palette":[[r,g,b] of black, blue, yellow, red, cream],"frame","field","line","circle_radius","dot_radius"}, in cells. */
+int32_t tao_baukode_style_json(char **output_json, char **error_out);
+/* {"text","width"?,"height"?,"aspect"?,"mark"?}: both sides (7 to 24 cells), or width / height, or the smallest square; mark 0 to 255, kept by a contact link only ->
+   {"ok":true,"width","height","kind":"contact"|"invite"|"transfer"|"safety"|"text","cells":[{"color":0-4,"shape":"square"|"circle"|"triangle"|"reference","corner":0-3}]} in reading order;
+   corner: a triangle's right angle, 0 top left, 1 top right, 2 bottom right, 3 bottom left; or, also with status 0,
+   {"ok":false,"code":"empty"|"bad-text"|"bad-size"|"too-small"|"too-long","message","needs":{"width","height"} that would do | null}. */
+int32_t tao_baukode_write_json(const char *input_json, char **output_json, char **error_out);
+/* The same input as opaque pixels, rows without gaps; pixels: the longer side with the cream field. */
+int32_t tao_baukode_raster(const char *input_json, int32_t pixels, int32_t format, uint8_t **bytes_out, size_t *length_out, int32_t *width_out, int32_t *height_out, char **error_out);
+/* Finds and reads a figure at any turn. budget_ms: when to give up, 0 for never (a camera frame: 150). output_json: null with status 0 when there is none, else
+   {"kind","text","mark":0-255|null,"width","height","corners":[[x,y] of the frame, the figure's top left first, clockwise]}. */
+int32_t tao_baukode_read_json(const uint8_t *pixels, size_t length, int32_t width, int32_t height, int32_t row_stride, int32_t format, uint32_t budget_ms, char **output_json, char **error_out);
+/* The mark of a contact's server, 0 to 255 (result_out). */
+int32_t tao_baukode_server_mark(const char *origin, int32_t *result_out, char **error_out);
 
 #ifdef __cplusplus
 }

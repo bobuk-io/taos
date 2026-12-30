@@ -139,6 +139,12 @@
 		CAFE00000000000000000371 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CAFE00000000000000000372 /* PrivacyInfo.xcprivacy */; };
 		CAFE00000000000000000381 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CAFE00000000000000000382 /* PrivacyInfo.xcprivacy */; };
 		5EC2A7000300000000000010 /* TaoTransferV2Flow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC2A7000300000000000002 /* TaoTransferV2Flow.swift */; };
+		BA0C0DE10000000000000010 /* TaoBaukodeCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA0C0DE10000000000000002 /* TaoBaukodeCodec.swift */; };
+		BA0C0DE20000000000000010 /* TaoBaukodeContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA0C0DE20000000000000002 /* TaoBaukodeContent.swift */; };
+		BA0C0DE30000000000000010 /* TaoBaukodeGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA0C0DE30000000000000002 /* TaoBaukodeGeometry.swift */; };
+		BA0C0DE40000000000000010 /* TaoBaukodeRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA0C0DE40000000000000002 /* TaoBaukodeRecognizer.swift */; };
+		BA0C0DE50000000000000010 /* TaoCodeReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA0C0DE50000000000000002 /* TaoCodeReader.swift */; };
+		BA0C0DE60000000000000010 /* TaoCodeCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA0C0DE60000000000000002 /* TaoCodeCard.swift */; };
 		5EC2A7000100000000000010 /* TaoOwnerCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC2A7000100000000000002 /* TaoOwnerCheck.swift */; };
 		5EC2A7000200000000000010 /* TaoLocalPrivacy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC2A7000200000000000002 /* TaoLocalPrivacy.swift */; };
 		5EC2A7000200000000000011 /* TaoLocalPrivacy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC2A7000200000000000002 /* TaoLocalPrivacy.swift */; };
@@ -288,6 +294,12 @@
 		CAFE00000000000000000372 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		CAFE00000000000000000382 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		5EC2A7000300000000000002 /* TaoTransferV2Flow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../TaoS/TaoTransferV2Flow.swift"; sourceTree = "<group>"; };
+		BA0C0DE10000000000000002 /* TaoBaukodeCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../TaoS/TaoBaukodeCodec.swift"; sourceTree = "<group>"; };
+		BA0C0DE20000000000000002 /* TaoBaukodeContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../TaoS/TaoBaukodeContent.swift"; sourceTree = "<group>"; };
+		BA0C0DE30000000000000002 /* TaoBaukodeGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../TaoS/TaoBaukodeGeometry.swift"; sourceTree = "<group>"; };
+		BA0C0DE40000000000000002 /* TaoBaukodeRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../TaoS/TaoBaukodeRecognizer.swift"; sourceTree = "<group>"; };
+		BA0C0DE50000000000000002 /* TaoCodeReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../TaoS/TaoCodeReader.swift"; sourceTree = "<group>"; };
+		BA0C0DE60000000000000002 /* TaoCodeCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../TaoS/TaoCodeCard.swift"; sourceTree = "<group>"; };
 		5EC2A7000100000000000002 /* TaoOwnerCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../TaoS/TaoOwnerCheck.swift"; sourceTree = "<group>"; };
 		5EC2A7000200000000000002 /* TaoLocalPrivacy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../TaoS/TaoLocalPrivacy.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -401,6 +413,12 @@
 			children = (
 				5EC2A7000200000000000002 /* TaoLocalPrivacy.swift */,
 				5EC2A7000300000000000002 /* TaoTransferV2Flow.swift */,
+				BA0C0DE10000000000000002 /* TaoBaukodeCodec.swift */,
+				BA0C0DE20000000000000002 /* TaoBaukodeContent.swift */,
+				BA0C0DE30000000000000002 /* TaoBaukodeGeometry.swift */,
+				BA0C0DE40000000000000002 /* TaoBaukodeRecognizer.swift */,
+				BA0C0DE50000000000000002 /* TaoCodeReader.swift */,
+				BA0C0DE60000000000000002 /* TaoCodeCard.swift */,
 				5EC2A7000100000000000002 /* TaoOwnerCheck.swift */,
 				DA00AA66423E8BBC16BCF97C /* TaoIOSMediaViewer.swift */,
 				0FA1B7AEF20ABBAFE1D373C6 /* TaoIOSContactInfo.swift */,
@@ -824,6 +842,12 @@
 				CAFE000000000000000004D1 /* TaoVideoTranscoder.swift in Sources */,
 				5EC2A7000200000000000010 /* TaoLocalPrivacy.swift in Sources */,
 				5EC2A7000300000000000010 /* TaoTransferV2Flow.swift in Sources */,
+				BA0C0DE10000000000000010 /* TaoBaukodeCodec.swift in Sources */,
+				BA0C0DE20000000000000010 /* TaoBaukodeContent.swift in Sources */,
+				BA0C0DE30000000000000010 /* TaoBaukodeGeometry.swift in Sources */,
+				BA0C0DE40000000000000010 /* TaoBaukodeRecognizer.swift in Sources */,
+				BA0C0DE50000000000000010 /* TaoCodeReader.swift in Sources */,
+				BA0C0DE60000000000000010 /* TaoCodeCard.swift in Sources */,
 				5EC2A7000100000000000010 /* TaoOwnerCheck.swift in Sources */,
 				E2D9945037C491CB6FD51825 /* TaoIOSMediaViewer.swift in Sources */,
 				D0AFCBC152BB82BB29F02E9D /* TaoIOSContactInfo.swift in Sources */,

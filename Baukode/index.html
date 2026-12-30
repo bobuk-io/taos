@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baukode</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>Baukode</h1>
+  <p>Код из фигур и цветов: ссылка или любой текст в квадрате или прямоугольнике, с исправлением ошибок.</p>
+</header>
+<main>
+  <section class="panel" aria-labelledby="make-title">
+    <h2 id="make-title">Создать</h2>
+    <div class="stage" id="stage"></div>
+    <div class="body">
+      <p class="facts-line" id="made" role="status"></p>
+      <label for="kind">Что внутри</label>
+      <div class="line">
+        <select id="kind">
+          <option value="contact">Контакт</option>
+          <option value="invite">Приглашение</option>
+          <option value="transfer">Перенос на другое устройство</option>
+          <option value="safety">Код безопасности</option>
+          <option value="text">Любой текст</option>
+        </select>
+        <button id="random" type="button">Другой пример</button>
+      </div>
+      <label for="text">Ссылка или текст</label>
+      <textarea id="text" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <p id="text-error" class="error" role="alert" hidden></p>
+      <label for="server">Сервер (для примеров и метки контакта)</label>
+      <input id="server" type="text" value="https://chat.example.org" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label for="shape">Форма</label>
+      <div class="line">
+        <select id="shape">
+          <option value="1">Квадрат</option>
+          <option value="1.6">Широкая, 16 × 10</option>
+          <option value="0.625">Высокая, 10 × 16</option>
+          <option value="2.5">Полоса, 20 × 8</option>
+          <option value="own">Свой размер в клетках</option>
+        </select>
+        <span id="own" class="own" hidden>
+          <input id="cols" type="number" min="7" max="24" value="16" aria-label="Клеток в ширину"> ×
+          <input id="rows" type="number" min="7" max="24" value="10" aria-label="Клеток в высоту">
+        </span>
+      </div>
+      <label for="size">Размер на экране: <output id="size-value"></output></label>
+      <input id="size" type="range" min="80" max="640" step="10" value="320">
+      <div class="line">
+        <button id="save-svg" type="button">Сохранить SVG</button>
+        <button id="save-png" type="button">Сохранить PNG</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="read-title">
+    <h2 id="read-title">Прочитать</h2>
+    <div class="body">
+      <div class="line">
+        <button id="camera" type="button" class="primary">Включить камеру</button>
+        <button id="pick" type="button">Выбрать картинку</button>
+        <button id="distort" type="button">Испортить эту фигуру и прочитать</button>
+        <input id="file" type="file" accept="image/*" hidden>
+      </div>
+      <p class="hint">Картинку можно также вставить или перетащить на страницу.</p>
+    </div>
+    <div class="view">
+      <video id="video" playsinline muted hidden></video>
+      <canvas id="picture" width="800" height="600" aria-label="Картинка с обведённой фигурой"></canvas>
+    </div>
+    <div id="verdict" class="verdict" data-state="idle" role="status">Пока ничего не прочитано.</div>
+    <div class="body">
+      <dl id="facts"></dl>
+      <div class="pair">
+        <figure><canvas id="straight" width="330" height="330"></canvas><figcaption>Выпрямлено</figcaption></figure>
+        <figure><div id="seen" class="seen"></div><figcaption>Распознано</figcaption></figure>
+      </div>
+      <p class="hint" id="cell-info">Наведите на клетку, чтобы увидеть её форму, цвет и уверенность.</p>
+      <p class="legend"><span class="mark fixed"></span> исправлено <span class="mark erased"></span> отложено как ненадёжное</p>
+    </div>
+  </section>
+</main>
+<script src="src/codec.js"></script>
+<script src="src/content.js"></script>
+<script src="src/draw.js"></script>
+<script src="src/recognize.js"></script>
+<script src="bench/scene.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

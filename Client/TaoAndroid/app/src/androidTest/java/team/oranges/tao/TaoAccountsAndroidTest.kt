@@ -562,4 +562,27 @@ class TaoAccountsAndroidTest {
         host.handleLink("taos://contact-bundle/ABCD?server=https%3A%2F%2Felsewhere.example")
         assertEquals(context.getString(R.string.link_other_server, "elsewhere.example"), withTimeout(5_000) { notice.await() })
     }
+
+    /** docs/protocol.md "Baukode", "The server mark": one account takes the code, several are asked about, none is told. */
+    @Test fun aContactsBaukodeIsForTheAccountOfItsServer() = runBlocking<Unit> {
+        val host = two()
+        val link = "taos://contact-bundle/AbCdEfGhIjKlMnOp"
+        val first = host.repository("primary")
+        assumeTrue("one pair of ports in 256 has one mark", taoServerMark(a.url) != taoServerMark(b.url))
+        assertEquals(true, host.takesContactCode(first, link, taoServerMark(a.url)))
+        assertNull(host.state.value.choice)
+        val notice = async(Dispatchers.IO) { host.notices.first() }
+        Thread.sleep(200)
+        assertEquals(false, host.takesContactCode(first, link, taoServerMark("https://elsewhere.example")))
+        assertEquals(context.getString(R.string.baukode_other_server), withTimeout(5_000) { notice.await() })
+        assertEquals("primary", host.state.value.shown)
+        assertEquals(false, host.takesContactCode(first, link, taoServerMark(b.url)))
+        withTimeout(5_000) { host.state.first { it.shown == second.slot } }
+    }
+
+    @Test fun aContactsBaukodeAsksWhichOfTwoAccountsOfItsServer() = runBlocking<Unit> {
+        val host = two(sameServer = true)
+        assertEquals(false, host.takesContactCode(host.repository("primary"), "taos://contact-bundle/AbCdEfGhIjKlMnOp", taoServerMark(a.url)))
+        assertEquals(listOf("primary", second.slot), host.state.value.choice!!.slots)
+    }
 }

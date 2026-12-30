@@ -23,6 +23,8 @@
                     <SolidColorBrush x:Key="TaoAccentBrush" Color="#FF2F5D8C" />
                     <SolidColorBrush x:Key="TaoOnAccentBrush" Color="#FFFFFFFF" />
                     <SolidColorBrush x:Key="TaoSoftAccentBrush" Color="#FFDDE6EE" />
+                    <SolidColorBrush x:Key="TaoBadgeBrush" Color="#FF2F5D8C" />
+                    <SolidColorBrush x:Key="TaoOnBadgeBrush" Color="#FFFFFFFF" />
                     <SolidColorBrush x:Key="TaoSurfaceBrush" Color="#FFEAE5DC" />
                     <SolidColorBrush x:Key="TaoBorderBrush" Color="#14000000" />
                 </ResourceDictionary>
@@ -39,6 +41,8 @@
                     <SolidColorBrush x:Key="TaoAccentBrush" Color="#FF7EA6DB" />
                     <SolidColorBrush x:Key="TaoOnAccentBrush" Color="#FFFFFFFF" />
                     <SolidColorBrush x:Key="TaoSoftAccentBrush" Color="#FF1F2A36" />
+                    <SolidColorBrush x:Key="TaoBadgeBrush" Color="#FF3B6CA6" />
+                    <SolidColorBrush x:Key="TaoOnBadgeBrush" Color="#FFFFFFFF" />
                     <SolidColorBrush x:Key="TaoSurfaceBrush" Color="#FF22211F" />
                     <SolidColorBrush x:Key="TaoBorderBrush" Color="#14FFFFFF" />
                 </ResourceDictionary>
@@ -55,6 +59,8 @@
                     <SolidColorBrush x:Key="TaoAccentBrush" Color="#FF2F5D8C" />
                     <SolidColorBrush x:Key="TaoOnAccentBrush" Color="#FFFFFFFF" />
                     <SolidColorBrush x:Key="TaoSoftAccentBrush" Color="#FFDDE6EE" />
+                    <SolidColorBrush x:Key="TaoBadgeBrush" Color="#FF2F5D8C" />
+                    <SolidColorBrush x:Key="TaoOnBadgeBrush" Color="#FFFFFFFF" />
                     <SolidColorBrush x:Key="TaoSurfaceBrush" Color="#FFEAE5DC" />
                     <SolidColorBrush x:Key="TaoBorderBrush" Color="#14000000" />
                 </ResourceDictionary>

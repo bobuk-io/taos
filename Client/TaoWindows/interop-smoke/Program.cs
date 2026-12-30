@@ -70,8 +70,7 @@ using (var generated = TaoCore.Generate())
 using (var imported = TaoCore.ImportTransfer(TaoCore.TransferLink(generated, "test-device", "Windows", "https://chat.example.org")))
     if (TaoCore.ReadPublicIdentity(imported) != TaoCore.ReadPublicIdentity(generated)) throw new InvalidOperationException("Generated identity transfer round-trip failed.");
 var transferQr = TaoCore.TransferLink(identity, "test-device", "Windows", "https://chat.example.org");
-var qrPixels = TaoQrCode.Encode(transferQr);
-if (TaoQrCode.Decode(qrPixels.Pixels, qrPixels.Width, qrPixels.Height) != transferQr) throw new InvalidOperationException("Account QR encode/decode changed the transfer payload.");
+await TaoBaukodeTests.RunAsync(transferQr);
 var invitation = TaoInvitation.Parse("taos://invite?server=https%3A%2F%2Fexample.org&code=0123456789abcdefghij");
 if (invitation != new TaoInvitation("https://example.org", "0123456789abcdefghij")) throw new InvalidOperationException("Invitation link did not set its server.");
 try { TaoInvitation.Parse("http://untrusted.example/invite/0123456789abcdefghij"); throw new InvalidOperationException("Cleartext invitation accepted."); }

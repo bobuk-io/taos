@@ -1,7 +1,10 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 
+pub mod baukode;
+mod baukode_mobile;
 mod crypto;
 mod ffi;
+mod ffi_baukode;
 mod ffi_security;
 mod group;
 mod identity;
@@ -14,6 +17,10 @@ pub mod rotation;
 
 uniffi::setup_scaffolding!();
 
+pub use baukode_mobile::{
+    BaukodeCell, BaukodeFailure, BaukodeFigure, BaukodeKind, BaukodePixels, BaukodePlane, BaukodePoint, BaukodeRaster,
+    BaukodeReading, BaukodeShape, BaukodeSize, BaukodeSizing, BaukodeStyle,
+};
 pub use crypto::{CryptoError, decode_b64, encode_b64, padded_length, sha256_base62, sha256_hex};
 pub use group::{
     ChatRoute, GroupDocument, GroupDocumentDecision, GroupError, GroupHistoryEntry, GroupLeave,

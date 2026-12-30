@@ -20,7 +20,7 @@
 
     <string name="onboarding_title">TaoS</string>
     <string name="onboarding_subtitle">Приватний месенджер для людей і ботів. Повідомлення шифруються на пристроях, сервер лише передає їх.</string>
-    <string name="onboarding_import_hint">На пристрої, де вже є ваш акаунт, відкрийте Налаштування › Акаунт › Transfer to Another Device (на Mac — Export Account QR) і відскануйте QR-код тут — або скопіюйте посилання перенесення й вставте його нижче.</string>
+    <string name="onboarding_import_hint">На пристрої, де вже є ваш акаунт, відкрийте «Налаштування» › «Акаунт» › «Перенесення на інший пристрій» і відскануйте показаний код тут — або скопіюйте посилання перенесення й вставте його нижче.</string>
     <string name="onboarding_transfer_field">Посилання перенесення</string>
     <string name="onboarding_transfer_warning">У посиланні перенесення — ваші закриті ключі. Вставляйте лише посилання, яке ви самі створили на своєму пристрої.</string>
     <string name="onboarding_import_action">Імпортувати акаунт</string>
@@ -51,7 +51,7 @@
     <string name="preview_video">Відео</string>
     <string name="preview_file">Файл</string>
     <string name="preview_message">Повідомлення</string>
-    <string name="chats_empty">Додайте тих, з ким хочете листуватися, або покажіть їм свій QR-код.</string>
+    <string name="chats_empty">Додайте тих, з ким хочете листуватися, або покажіть їм свій баукод.</string>
     <string name="chats_loading">Завантажуємо ваші чати…</string>
     <string name="add_contact">Додати контакт</string>
     <string name="add_contact_explanation">Вставте посилання контакту (taos://contact-bundle/…) або ID акаунта.</string>
@@ -132,8 +132,8 @@
     <string name="settings_account">Акаунт</string>
     <string name="account_id">ID акаунта</string>
     <string name="settings_transfer">Перенесення на інший пристрій</string>
-    <string name="transfer_show">Показати QR-код перенесення</string>
-    <string name="transfer_title">QR-код перенесення акаунта</string>
+    <string name="transfer_show">Показати код перенесення</string>
+    <string name="transfer_title">Код перенесення акаунта</string>
     <string name="transfer_warning">У цьому коді — ваші закриті ключі: той, хто його відсканує, зможе читати й писати від вашого імені. Показуйте його лише своєму пристрою й ніколи не надсилайте в чат.</string>
     <string name="transfer_scan_hint">Відскануйте його камерою іншого пристрою. Потім закрийте це вікно.</string>
     <string name="transfer_lifetime">Код діє десять хвилин.</string>
@@ -161,7 +161,7 @@
     <string name="notification_new_messages">Нові повідомлення</string>
     <string name="notification_sender_syncing">Повідомлення від нового контакту ще синхронізується.</string>
 
-    <!-- Camera, voice and QR codes -->
+    <!-- Camera, voice and Baukodes -->
     <string name="attach_camera">Камера</string>
     <string name="attach_photos">Фото та відео</string>
     <string name="attach_file">Файл</string>
@@ -170,7 +170,7 @@
     <string name="attachments_limit">В одному повідомленні може бути не більше 10 вкладень.</string>
     <string name="camera_failed">Не вдалося взяти знімок: %1$s</string>
     <string name="camera_unavailable">На пристрої немає застосунку камери.</string>
-    <string name="camera_denied">TaoS потрібна камера, щоб знімати фото й сканувати QR-коди. Дозвольте доступ у налаштуваннях.</string>
+    <string name="camera_denied">TaoS потрібна камера, щоб знімати фото й сканувати баукоди. Дозвольте доступ у налаштуваннях.</string>
     <string name="open_settings">Відкрити налаштування</string>
     <string name="voice_record">Записати голосове повідомлення</string>
     <string name="voice_send">Надіслати голосове повідомлення</string>
@@ -183,21 +183,23 @@
     <string name="voice_mic_denied">TaoS потрібен мікрофон, щоб записувати голосові повідомлення. Дозвольте доступ у налаштуваннях.</string>
     <string name="voice_play">Відтворити голосове повідомлення</string>
     <string name="voice_pause">Пауза</string>
-    <string name="qr_scan">Сканувати QR-код</string>
-    <string name="qr_scan_transfer">Сканувати QR-код перенесення</string>
-    <string name="qr_point_camera">Наведіть камеру на QR-код TaoS</string>
-    <string name="qr_from_photo">Вибрати з фото</string>
-    <string name="qr_not_in_picture">На цьому зображенні немає QR-коду.</string>
-    <string name="qr_camera_needed">Потрібен доступ до камери</string>
-    <string name="qr_camera_needed_explanation">Дозвольте доступ до камери в налаштуваннях, щоб сканувати QR-коди, або виберіть код із фото.</string>
-    <string name="qr_camera_unavailable">Камера недоступна</string>
-    <string name="qr_camera_unavailable_explanation">На цьому пристрої немає камери. Виберіть код із фото.</string>
-    <string name="qr_torch_on">Увімкнути ліхтарик</string>
-    <string name="qr_torch_off">Вимкнути ліхтарик</string>
-    <string name="qr_transfer_not_contact">Цей код переносить акаунт на новий пристрій. Він потрібен під час налаштування TaoS, а не для додавання контакту.</string>
-    <string name="qr_contact_not_transfer">Це код контакту. Спершу налаштуйте акаунт, потім додайте контакт.</string>
-    <string name="qr_key_export">Це старий експорт ключів. Покажіть на іншому пристрої QR-код перенесення.</string>
-    <string name="qr_unsupported">Це не QR-код TaoS.</string>
+    <string name="baukode_scan">Сканувати баукод</string>
+    <string name="baukode_scan_transfer">Сканувати код перенесення</string>
+    <string name="baukode_point_camera">Наведіть на баукод TaoS</string>
+    <string name="baukode_from_photo">Вибрати з фото</string>
+    <string name="baukode_not_in_picture">На цьому зображенні немає коду.</string>
+    <string name="baukode_camera_needed">Потрібен доступ до камери</string>
+    <string name="baukode_camera_needed_explanation">Дозвольте доступ до камери в налаштуваннях, щоб сканувати коди, або виберіть код із фото.</string>
+    <string name="baukode_camera_unavailable">Камера недоступна</string>
+    <string name="baukode_camera_unavailable_explanation">На цьому пристрої немає камери. Виберіть код із фото.</string>
+    <string name="baukode_torch_on">Увімкнути ліхтарик</string>
+    <string name="baukode_torch_off">Вимкнути ліхтарик</string>
+    <string name="baukode_transfer_not_contact">Цей код переносить акаунт на новий пристрій. Він потрібен під час налаштування TaoS, а не для додавання контакту.</string>
+    <string name="baukode_contact_not_transfer">Це код контакту. Спершу налаштуйте акаунт, потім додайте контакт.</string>
+    <string name="baukode_key_export">Це старий експорт ключів. Покажіть на іншому пристрої код перенесення.</string>
+    <string name="baukode_unsupported">Це не код TaoS.</string>
+    <string name="baukode_contact_label">Баукод мого контакту TaoS</string>
+    <string name="baukode_safety_label">Баукод коду безпеки</string>
     <!-- We, the server's shared chat (docs/client-ui.md §4.17.1). "We" is its name in every language. -->
     <string name="we_not_member">Ви не в We.</string>
     <string name="key_changed_bar">Ключ безпеки %1$s змінився. Надсилання призупинено, доки ви не порівняєте код безпеки або не приймете новий ключ.</string>

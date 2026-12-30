@@ -521,6 +521,10 @@ private struct TaoDeleteAccountSection: View {
 private struct TaoAccountTransferSection: View {
     @Bindable var model: TaoClientModel
 
+    private static var codeLabel: Text {
+        Text(String(localized: "Account transfer code", comment: "Accessibility label of the account transfer code"))
+    }
+
     var body: some View {
         Section("Transfer to Another Device") {
             // docs/protocol.md "Account transfer v2": on a broker with `transfer-v2` the code is an
@@ -534,20 +538,16 @@ private struct TaoAccountTransferSection: View {
                 .labelStyle(TaoWarningLabelStyle())
             }
 
-            // No "Save QR…": the code carries the account's private keys and is never written to a
+            // No "Save Baukode…": the code carries the account's private keys and is never written to a
             // file. Export asks the Mac's owner first.
-            Button("Export Account QR") {
+            Button("Export Account Code") {
                 Task { await model.createTransferQR() }
             }
             .disabled(model.account == nil || model.transferV2.isStartingOffer)
 
-            if let image = QRCodeRenderer.image(from: model.transferV2.offerLink) {
+            if let picture = TaoCodePicture(model.transferV2.offerLink) {
                 // docs/protocol.md "Account transfer v2": the invitation, on the same white card.
-                TaoQRCard(image: image, size: 220)
-                    .accessibilityLabel(Text(String(
-                        localized: "Account transfer QR code",
-                        comment: "Accessibility label of the account transfer QR"
-                    )))
+                TaoCodeCard(picture: picture, side: 280, label: Self.codeLabel)
                     .frame(maxWidth: .infinity, alignment: .center)
                 if let line = model.transferV2.offerStatusLine {
                     HStack(spacing: 6) {
@@ -566,18 +566,14 @@ private struct TaoAccountTransferSection: View {
                     model.copyTransferLink()
                 }
                 .frame(maxWidth: .infinity, alignment: .center)
-            } else if let image = QRCodeRenderer.image(from: model.transferQRPayload) {
+            } else if let picture = TaoCodePicture(model.transferQRPayload) {
                 // §4.18 (new): the QR sits on a white card, and it has a label to read out.
-                TaoQRCard(image: image, size: 220)
-                    .accessibilityLabel(Text(String(
-                        localized: "Account transfer QR code",
-                        comment: "Accessibility label of the account transfer QR"
-                    )))
+                TaoCodeCard(picture: picture, side: 220, label: Self.codeLabel)
                     .frame(maxWidth: .infinity, alignment: .center)
 
                 // docs/protocol.md "Account Transfer QR": it is hidden when its ten minutes are up.
                 Text(String(
-                    localized: "This QR works for ten minutes, then it is hidden. Export again for a new one.",
+                    localized: "This code works for ten minutes, then it is hidden. Export again for a new one.",
                     comment: "Under the account transfer QR"
                 ))
                 .font(.caption)
@@ -645,13 +641,13 @@ private struct TaoAccountImportSection: View {
 
             HStack {
                 PhotosPicker(selection: $selectedQRImportPhotoItem, matching: .images) {
-                    Label("Import Account QR from Photos…", systemImage: "photo.on.rectangle")
+                    Label("Import Account Code from Photos…", systemImage: "photo.on.rectangle")
                 }
 
                 Button {
                     model.isChoosingQRImportImage = true
                 } label: {
-                    Label("Import Account QR File…", systemImage: "folder")
+                    Label("Import Account Code File…", systemImage: "folder")
                 }
             }
 
@@ -676,10 +672,10 @@ private struct TaoAccountImportSection: View {
             switch result {
             case .success(let urls):
                 if let url = urls.first {
-                    model.readQRImportImage(from: url)
+                    Task { await model.readQRImportImage(from: url) }
                 }
             case .failure(let error):
-                model.report(String(localized: "QR image picker failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
+                model.report(String(localized: "Code image picker failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
             }
         }
         .onChange(of: selectedQRImportPhotoItem) {
@@ -870,26 +866,6 @@ private struct TaoConnectionActivitySection: View {
 }
 
 // MARK: - Shared leaves
-
-/// The white QR card of §4.6 / §4.18: a quiet zone, radius 20, a soft shadow — and always white, in
-/// both appearances, because a QR is only scannable dark-on-light.
-struct TaoQRCard: View {
-    let image: NSImage
-    let size: CGFloat
-
-    var body: some View {
-        Image(nsImage: image)
-            .interpolation(.none)
-            .resizable()
-            .scaledToFit()
-            .frame(width: size, height: size)
-            .padding(16)
-            .background(.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .shadow(color: .black.opacity(0.08), radius: 12)
-            // §6.1 Smart Invert: a QR is only scannable dark-on-light, so it opts out of inversion.
-            .accessibilityIgnoresInvertColors()
-    }
-}
 
 /// The ⚠ warning of §4.18: the triangle keeps its own colour, the text stays readable.
 private struct TaoWarningLabelStyle: LabelStyle {

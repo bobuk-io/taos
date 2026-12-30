@@ -12,6 +12,7 @@
     <string name="composer_as">Сообщение от «%1$s»</string>
     <string name="choose_account">Для какого аккаунта?</string>
     <string name="link_other_server">Эта ссылка для сервера %1$s, а у вас там нет аккаунта.</string>
+    <string name="baukode_other_server">Этот баукод с другого сервера, а у вас там нет аккаунта.</string>
     <string name="sign_out">Выйти…</string>
     <string name="sign_out_title">Выйти из аккаунта «%1$s»?</string>
     <string name="sign_out_text">Ключи и сообщения этого аккаунта будут стёрты с устройства. Чтобы вернуться, понадобится другое устройство с этим аккаунтом. Без него аккаунт потерян.</string>

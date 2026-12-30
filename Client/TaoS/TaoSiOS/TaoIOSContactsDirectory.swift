@@ -119,14 +119,14 @@ struct TaoIOSContactsDirectory: View {
                     present(.addContact)
                 }
                 actionRow(
-                    title: String(localized: "My QR Code", comment: "Directory action row"),
-                    systemImage: "qrcode"
+                    title: String(localized: "My Baukode", comment: "Directory action row"),
+                    systemImage: TaoCodeSymbol.baukode
                 ) {
                     present(.shareContact)
                 }
                 actionRow(
-                    title: String(localized: "Scan QR Code", comment: "Directory action row"),
-                    systemImage: "qrcode.viewfinder"
+                    title: String(localized: "Scan Baukode", comment: "Directory action row"),
+                    systemImage: TaoCodeSymbol.scan
                 ) {
                     startScan()
                 }
@@ -199,7 +199,7 @@ struct TaoIOSContactsDirectory: View {
                     Text("No contacts yet")
                         .font(.headline)
                 } description: {
-                    Text("Add the people you want to talk to, or show them your QR code.")
+                    Text("Add the people you want to talk to, or show them your Baukode.")
                 }
                 .allowsHitTesting(false)
                 .padding(.top, 140)

@@ -106,9 +106,9 @@ internal fun TaoSystemFeedRow(feed: TaoSystemFeed, onMarkRead: () -> Unit, chatN
                         color = if (unread) colors.incomingText else colors.incomingSecondary, modifier = Modifier.weight(1f))
                     if (unread) {
                         Spacer(Modifier.width(8.dp))
-                        Box(Modifier.defaultMinSize(minWidth = 22.dp, minHeight = 22.dp).clip(CircleShape).background(colors.accentFill)
+                        Box(Modifier.defaultMinSize(minWidth = 22.dp, minHeight = 22.dp).clip(CircleShape).background(colors.badgeFill)
                             .padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
-                            Text(if (feed.unread > 99) "99+" else feed.unread.toString(), color = colors.onAccent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(if (feed.unread > 99) "99+" else feed.unread.toString(), color = colors.onBadge, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }

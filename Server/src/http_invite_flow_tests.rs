@@ -404,11 +404,29 @@ fn the_server_admin_page_has_the_ready_message_in_three_languages() {
     for key in ["messageTitle:", "copyMessage:", "messageNote:", "messageContact:", "messageNoLinkNote:", "messageLanguage:"] {
         assert_eq!(html.matches(key).count(), 3, "{key}");
     }
-    // The templates name the clients' own button, in each language.
+    // The templates and the Baukode's note name the clients' own button, in each language.
     for button in ["“I Have an Invitation”", "«У меня есть приглашение»", "«У мене є запрошення»"] {
-        assert_eq!(html.matches(button).count(), 2, "{button}");
+        assert_eq!(html.matches(button).count(), 3, "{button}");
     }
     assert!(!html.contains("testflight"));
     let page = include_str!("../web/invite.html");
     assert!(!page.contains("testflight"));
+}
+
+/// What the figures hold is checked by `node --test Server/web/test/`.
+#[test]
+fn the_pages_draw_a_baukode_of_an_invitation_in_three_languages() {
+    let encoder = |html: &'static str| {
+        let (_, rest) = html.split_once("// <baukode>").expect("the encoder starts");
+        rest.split_once("// </baukode>").expect("the encoder ends").0
+    };
+    let admin = include_str!("../web/server-admin.html");
+    let invite = include_str!("../web/invite.html");
+    assert_eq!(encoder(admin), encoder(invite));
+    for key in ["baukodeLabel:", "baukodeNote:", "qrLabel:", "qrNote:"] {
+        assert_eq!(admin.matches(key).count(), 3, "{key}");
+    }
+    for key in ["carryApp:", "carryAppLabel:", "carryNoApp:", "carryPage:", "carryPageLabel:", "carryHasApp:"] {
+        assert_eq!(invite.matches(key).count(), 3, "{key}");
+    }
 }

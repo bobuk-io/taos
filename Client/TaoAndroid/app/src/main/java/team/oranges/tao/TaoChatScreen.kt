@@ -1174,7 +1174,7 @@ private fun TaoMessageRow(
                 }
             } else {
                 val shape = taoBubbleShape(outgoing, item.first, item.last)
-                val fill = if (outgoing) colors.outgoingBubble else colors.incomingBubble
+                val fill = if (outgoing) colors.outgoingBubble else colors.messageFill
                 Column(
                     interaction
                         .then(if (foldAction == null) Modifier else Modifier.semantics {
@@ -1832,9 +1832,12 @@ private fun TaoComposerField(field: TextFieldState, placeholder: String, onPaste
             return rest
         }
     })
+    val shape = RoundedCornerShape(22.dp)
+    // A theme whose cards are the page's own colour (Bauhaus) would lose the field's edge.
+    val edge = if (colors.incomingBubble == colors.paper) Modifier.border(1.dp, colors.incomingStroke, shape) else Modifier
     BasicTextField(
         state = field,
-        modifier = modifier.defaultMinSize(minHeight = TextFieldDefaults.MinHeight).then(receiver),
+        modifier = modifier.defaultMinSize(minHeight = TextFieldDefaults.MinHeight).then(edge).then(receiver),
         textStyle = LocalTextStyle.current.copy(color = MaterialTheme.colorScheme.onSurface),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 6),
@@ -1843,7 +1846,7 @@ private fun TaoComposerField(field: TextFieldState, placeholder: String, onPaste
         decorator = TextFieldDecorator { inner ->
             TextFieldDefaults.DecorationBox(value = field.text.toString(), innerTextField = inner, enabled = true, singleLine = false,
                 visualTransformation = VisualTransformation.None, interactionSource = interaction, placeholder = { Text(placeholder) },
-                shape = RoundedCornerShape(22.dp), colors = fieldColors)
+                shape = shape, colors = fieldColors)
         }
     )
 }

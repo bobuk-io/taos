@@ -563,6 +563,27 @@ struct TaoMultiAccountTests {
         #expect(phone.host.pendingLink == nil && phone.host.active.scope.slot == "primary")
     }
 
+    @Test func aContactBaukodeFindsItsAccount() throws {
+        let phone = try phone()
+        defer { TaoAccountsHost.current = nil }
+        let work = try #require(phone.host.model(slot: slot)), first = phone.host.models[0]
+        let mark = TaoCodePicture.serverMark("https://work.example")
+        #expect(phone.host.owner(ofContactMark: mark, readBy: work) == .reader)
+        #expect(phone.host.owner(ofContactMark: mark, readBy: first) == .others)
+        let stranger = try #require((0...255).map { UInt8($0) }.first { mark in
+            !phone.host.models.contains { TaoCodePicture.serverMark($0.serverURL) == mark }
+        })
+        #expect(phone.host.owner(ofContactMark: stranger, readBy: first) == .nobody)
+        phone.host.openContactCode("AAECAwQFBgcICQoL", mark: mark)
+        #expect(phone.host.active === work && phone.host.pendingLink == nil)
+        // Two accounts on servers with this mark are asked about, and only they.
+        first.serverURL = "https://work.example"
+        #expect(phone.host.owner(ofContactMark: mark, readBy: work) == .others)
+        phone.host.openContactCode("AAECAwQFBgcICQoL", mark: mark)
+        let link = try #require(phone.host.pendingLink)
+        #expect(phone.host.choices(for: link).count == 2)
+    }
+
     @Test func aTransferOfAnAccountThatIsHereOpensIt() throws {
         let phone = try phone()
         defer { TaoAccountsHost.current = nil }

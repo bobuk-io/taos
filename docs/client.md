@@ -22,7 +22,7 @@ system, demo mode, tests — is in `docs/client-ui-implementation.md`.
 | Account registry | Apple: `accounts.tsl` in the `TaoS` folder (iOS: the App Group's), sealed with a key of its own | Which accounts this device holds and each one's push tag ("Account spaces"). |
 | Local store key | Apple Keychain (same group on iOS), Android Keystore-wrapped preferences, Windows DPAPI file | Seals the snapshot or database content and the files ("Local store encryption"). |
 | Device id and label | Local snapshot | Device identity is the local endpoint used for inbox, ack, live, and push-token routes. |
-| Server URL | Local snapshot | From an invitation link or a transfer QR, then the broker's `public_url`; never a built-in default ("The server's address"). |
+| Server URL | Local snapshot | From an invitation or a transfer, then the broker's `public_url`; never a built-in default ("The server's address"). |
 | Local profile draft | Local snapshot plus server profile | Clients publish the public profile to `/v1/accounts/me/profile`. |
 | Block list | Server canonical (`/v1/blocks`), local cache | Shared by the account's devices ("Blocking and reporting"). |
 | Muted chats | Server canonical (`/v1/mutes`), local cache | Shared by the account's devices; the server admin can change them ("Muted chats"). |
@@ -451,14 +451,14 @@ whatever came and replaced the stored keys silently. Now:
    and with `PUT /v1/accounts/me/keys` for an account from before the bundle).
 3. **The safety code.** Contact Info shows the 60 digits of `docs/protocol.md`
    "Safety code" as 12 groups of five, from the own account's keys and the
-   contact's pinned keys, and a QR of
+   contact's pinned keys, and a Baukode (docs/protocol.md "Baukode") of
    `taos://safety-code/{own account id}/{contact account id}/{60 digits}`. The
    two people read the digits to each other or hold the phones side by side. Only
-   the **in-app camera** (the iPhone's scanner) may compare such a QR with its own
+   the **in-app camera** (the iPhone's scanner) may compare such a code with its own
    digits and, when they match, mark the contact verified, saying whether they
    matched. The code is computed from public keys, so anybody can make a matching
    one: the same link opened from outside the app, tapped in a message, or
-   read from a picture (Photos, a QR image file) marks nothing — it opens the
+   read from a picture (Photos, an image file) marks nothing — it opens the
    contact's Contact Info at the code for the person to compare ("This safety code
    is for another conversation." when it names no chat here). Android neither
    registers nor reads safety-code links. Whoever compared taps **Mark as verified**;
@@ -493,7 +493,7 @@ and no device key yet:
   contact that has not yet learned the new key seals to an old one, and the history was sealed
   to them;
 - `device_private_key` — this device's own X25519 key. Made at the first start that needs it,
-  never in a transfer QR or link (the export for a transfer leaves it out), erased with the
+  never in a transfer code or link (the export for a transfer leaves it out), erased with the
   account.
 
 **At every start**, after the device is registered (step 1 of "Startup Sequence"), the client
@@ -586,7 +586,7 @@ canon); a broker without them gets what it got before.
 
 **What a device keeps.** A fifth field next to `device_private_key`: `request_private_key`, this
 device's Ed25519 request key (the 32-byte seed, base64url). Made at the first start with a broker
-that lists `device-keys-v2`, with the device key when that is made too; never in a transfer QR or
+that lists `device-keys-v2`, with the device key when that is made too; never in a transfer code or
 link, never in a backup, erased with the account — stored exactly where and how the device key is
 (Apple: in the Keychain export with it; Android: in the identity store with it; Windows: in the
 Credential Vault export with it, added once to an identity an older build stored; the bot library: in
@@ -1520,7 +1520,7 @@ Someone who adds you sends `POST /v1/subscriptions/request`, and until you answe
 no message goes either way — not even the first one, so a request is the only
 sign of it. Every client lists the requests and lets the person answer them.
 
-**One QR is enough.** The exception is somebody who scanned *your* QR code (your
+**One scan is enough.** The exception is somebody who scanned *your* Baukode (your
 contact bundle): the client sends the request with the bundle's code
 (`bundle_code`), the broker accepts it at once because you issued that code, and
 the scanning client sends its IAM straight away — so your client discovers the
@@ -2507,7 +2507,7 @@ account on this device**:
 - it discards everything it keeps for the account: contacts, messages and unread
   state, drafts, edits and staged attachments, pending outgoing messages, pins,
   Mini Apps, cached and offline-pinned files, the profile name and avatar, contact
-  requests and the transfer QR;
+  requests and the transfer code on the screen;
 - it keeps what belongs to the device: the server URL, the device id and label, and
   audio and display preferences;
 - it shows that the account is gone: iOS and Android return to the first onboarding
@@ -2522,7 +2522,7 @@ A `410` from **any** signed request means the account was deleted elsewhere: fro
 another device of the same account, or by the server admin. The client leaves the
 account the same way, at once, with the notice "This account was deleted." It
 never registers an account again that the server answered `410` for: a new account
-needs new keys (Create New Account) or another account's transfer QR.
+needs new keys (Create New Account) or another account's transfer.
 
 Hermetic launches (demo, tests) never reach a server: Delete Account answers with
 the usual "Network is disabled in demo and test launches." and changes nothing.
@@ -2612,7 +2612,7 @@ notifies a `security` message that arrives while it runs. Tapping opens the Serv
 **The clock** (docs/protocol.md "The device's clock"). On `400 {"error": "clock_skew",
 "server_time": …}` the client keeps `offset = server_time − now` (in its settings), signs the
 same request again with `now + offset` and a new nonce, once. Every later signature, every
-new envelope's `sent_at`, and the transfer QR's `created_at` and ten-minute check use the
+new envelope's `sent_at`, and the transfer payload's `created_at` and ten-minute check use the
 corrected clock. Each `GET /v1/server-info` that succeeds sets `offset` from its
 `server_time`; under 30 s either way it is 0. While `|offset| ≥ 300` s the client adds a
 **local** line `clock.skew` to the Server feed — at most once a day, never sent anywhere,
@@ -2642,7 +2642,7 @@ A broker registers new accounts either for anyone or only by invitation
 (docs/protocol.md "Invites"): `GET /v1/server-info` says
 `"registration": "open"` or `"invite"`, and a broker that says nothing is open.
 On an open broker every client behaves as before. Moving an account with its
-transfer QR or link never needs an invitation: `POST /v1/accounts` answers `409`
+transfer code or link never needs an invitation: `POST /v1/accounts` answers `409`
 for an account the broker has, before any invitation rule, and every client
 reads `409` as "registered".
 
@@ -2712,12 +2712,12 @@ What the clients do about it:
 **Per client** (docs/client-ui.md §4.1, §4.2, §4.22.1). No client has a server
 before an invitation or a transfer brings one ("The server's address"), so the first
 run starts at **I Have an Invitation** / **Transfer from Another Device**, and an
-invitation is taken as a link or a QR; a bare code works only where a server is
+invitation is taken as a link or a Baukode; a bare code works only where a server is
 already set — an account here whose registration the broker refused.
 
 - **iOS.** ① offers **I Have an Invitation** (→ ①a) and **Transfer from Another
   Device** (→ ②); there is no Create New Account. ①a **Invitation** takes a scanned
-  QR or a pasted link, shows "Server: <host>" from it, and Continue checks the code
+  Baukode or a pasted link, shows "Server: <host>" from it, and Continue checks the code
   on that server; the account's keys are made only once the code checked out, with
   the code already in place for their first registration. A refusal later — at ③'s
   Continue or in any sync — brings onboarding back to ①a for that account, where a
@@ -2725,22 +2725,22 @@ already set — an account here whose registration the broker refused.
   registers at once.
 - **macOS.** The Mac no longer makes an identity silently (M-APP-03 is retired): with
   no account its window shows the first run. **I Have an Invitation** opens **Join by
-  Invitation** (a pasted link, or a QR from an image or file); Join checks the code,
+  Invitation** (a pasted link, or a Baukode from an image or file); Join checks the code,
   then makes the identity, sets the server and registers with the code. **Transfer
   from Another Device** opens the transfer import. A refusal of an existing account's
   registration still opens Join by Invitation once, where a bare code is taken; No Chat
   Selected offers **Enter Invitation…** while the refusal stands.
-- **Android.** The first run asks **I have an invitation** (camera QR or a pasted
+- **Android.** The first run asks **I have an invitation** (a scanned Baukode or a pasted
   link) or **Transfer from another device**. Your Profile has no Server field: it
   shows the server the invitation named and an **Invitation code** field only for a
   refused account. Continue checks the code, then creates the account with it.
 - **Windows** offers the same two ways. **I Have an Invitation** opens **Invitation**:
-  a pasted link (Paste) or the camera's QR (**Scan QR Code**), "Server: <host>" from it,
+  a pasted link (Paste) or a Baukode for the camera (**Scan Baukode**), "Server: <host>" from it,
   and the profile name; Continue checks the code on that server, makes the keys and
   registers with the code, and the account then comes in as a transfer does, server
   included. A bare code shows `invite_need_link` (there is never a refused account to
-  take one). **Transfer from Another Device** opens the transfer link field, Import QR
-  image… and Scan QR. With an account here (Settings › Connect another account…) only
+  take one). **Transfer from Another Device** opens the transfer link field, Import Baukode
+  image… and Scan Baukode. With an account here (Settings › Connect another account…) only
   the transfer is offered. Moving an existing account with a transfer link still needs
   no invitation.
 
@@ -2756,7 +2756,7 @@ server is never allowed to move such an account. An invitation link pasted or
 scanned where a contact link is expected says it is an invitation instead of
 looking for a contact bundle with its code. Windows routes invitation, transfer,
 contact-bundle and safety-code links through the same explicit confirmation
-flows as pasted links and QR scans; an invitation never changes an existing
+flows as pasted links and scans; an invitation never changes an existing
 account's server.
 
 **Universal links and app links are deferred.** Opening `<server>/invite/<code>`
@@ -2772,9 +2772,9 @@ fields that take a pasted https link, cover the same ground without them.
 No client has a built-in server (docs/protocol.md "The broker's public address"). A
 device learns its server from:
 
-1. an invitation: `taos://invite?server=<url>&code=<code>` (QR, link, the landing
+1. an invitation: `taos://invite?server=<url>&code=<code>` (a Baukode, a link, the landing
    page's button) or `https://<server>/invite/<code>`, pasted or scanned;
-2. a transfer QR: its `server_url` (docs/protocol.md "Account Transfer QR");
+2. a transfer: the payload's `server_url` (docs/protocol.md "Account Transfer QR");
 3. afterwards, the broker itself: `public_url` in `GET /v1/server-info`.
 
 - **What an address is.** An `https://` origin: scheme, host and an optional port.
@@ -2815,7 +2815,7 @@ device learns its server from:
   If step 1 or 2 fails, the client stays, logs it once and tries again at the next
   startup. A broker without `public_url` is never followed. Push tokens need nothing:
   it is the same broker.
-- **Transfer.** The exporting device writes its current address into the QR's
+- **Transfer.** The exporting device writes its current address into the payload's
   `server_url`; the importer takes the account and its address together. Moving the
   account here to another server asks first (`transfer_other_server_*`), as replacing
   another account, other keys for this one, or a link opened on a device with no
@@ -3155,13 +3155,14 @@ one of them; the switcher is client-ui.md §4.22.17.
 - **Add Account** is the first run, in a new space, with Cancel. The space joins the registry when it
   has an account; cancelled, or ended with the process, it leaves nothing (the next launch sweeps
   store keys and folders no account owns, only when the registry opens and the keychain answers).
-- **An invitation and a transfer are one more account**, whether a link, a QR code or pasted; none
+- **An invitation and a transfer are one more account**, whether scanned, opened as a link or pasted; none
   replaces the account that is here. A transfer of an account the device holds opens that account, which asks
   about other keys or another server as before.
 - **A contact link** `taos://contact-bundle/<code>?server=<origin>` goes to the account on that server;
   with none there the client says `link_other_server`. Without `server`, which is what every client makes today,
   one account takes it and several are asked about (`choose_account`): the code is never tried on a server
-  it may not be for. A safety code goes to the account it names.
+  it may not be for. A contact's Baukode also brings its server's mark (docs/protocol.md "Baukode"): only the
+  accounts whose server has that mark count, and with none the client says `baukode_other_server`. A safety code goes to the account it names.
 - **Notifications.** The tag names the account ("Pushes"). A push without one, with several accounts: a wipe
   by its device id; a message by the accounts whose server did not take a tag, and of those the
   only one that knows the chat or the sender; otherwise the neutral "New message", whose tap only opens the
@@ -3211,6 +3212,7 @@ Settings › Account › **Sign Out…**, macOS and iOS, only on a server that l
 | `sign_out_offline` | The server can't be reached. This device stays in the account's list until you erase it from another device. | Сервер недоступен. Устройство останется в списке аккаунта, пока вы не сотрёте его с другого. | Сервер недоступний. Пристрій залишиться у списку акаунта, доки ви не зітрете його з іншого. |
 | `space_erased` | The account “%@” was erased from this device. | Аккаунт «%@» стёрт с этого устройства. | Акаунт «%@» стерто з цього пристрою. |
 | `link_other_server` | This link is for the server %@, and you have no account there. | Эта ссылка для сервера %@, а у вас там нет аккаунта. | Це посилання для сервера %@, а у вас там немає акаунта. |
+| `baukode_other_server` | This Baukode is from another server, and you have no account there. | Этот баукод с другого сервера, а у вас там нет аккаунта. | Цей баукод з іншого сервера, а у вас там немає акаунта. |
 
 ## Several accounts on Android
 
@@ -3450,7 +3452,7 @@ Windows have no app lock.
     unlock of this process (not kept across launches), so the rule applies from the next
     return or cold start.
   - **What stays**: the shield, `FLAG_SECURE`, and the device-owner check before the
-    dangerous actions (the transfer QR, erasing another device, reissuing the keys,
+    dangerous actions (the transfer code, erasing another device, reissuing the keys,
     deleting the account, signing out) — those are rare, and an exempt phone still asks.
 - **Several accounts** (iOS): one lock for all. The interval is the shortest any account's server
   sets, and the phone is exempt only when **every** account's admin exempts it: one admin cannot
@@ -3480,14 +3482,14 @@ Windows have no app lock.
 
 ## Confirming the device's owner
 
-The transfer QR carries the account's private keys, and erasing a device, reissuing the
+A transfer hands over the account's private keys, and erasing a device, reissuing the
 keys and deleting the account cannot be undone. So right before each of them the device's
 own authentication asks who is holding it, **whatever the app
 lock's interval** — an unlocked phone within its hour asks too — and on the Mac, which has
 no app lock, this is the only barrier.
 
-- **When.** Immediately before: showing the account transfer QR (every **Export Account
-  QR**), erasing another device (after **Erase…**'s confirmation; the key reissue that
+- **When.** Immediately before: showing the account transfer code (every **Export Account
+  Code**), erasing another device (after **Erase…**'s confirmation; the key reissue that
   follows does not ask again), **Reissue Keys…** (after its confirmation), and Delete
   Account (after its confirmation). The automatic reissue (`key_rotation_due`) asks nobody.
   Android also asks before its sign-out — replacing the account with another through a
@@ -3508,10 +3510,10 @@ no app lock, this is the only barrier.
   `KeyguardManager.isDeviceSecure` false; Windows: Hello `NotConfiguredForUser` or
   `DeviceNotPresent`, where the title says Windows Hello is not set up) warns instead: `owner_check_no_passcode_title`,
   `owner_check_no_passcode_body`, and **Show Anyway** (`owner_check_show_anyway`, for the
-  QR) or **Continue Anyway** (`owner_check_continue_anyway`) with Cancel. The action goes on
+  transfer code) or **Continue Anyway** (`owner_check_continue_anyway`) with Cancel. The action goes on
   only on the explicit button. Any other error is a refusal.
-- **No file of the QR.** The Mac's **Save QR…** for the transfer QR is gone (the contact
-  QR keeps its own); no client writes the transfer QR to a file or shares it.
+- **No file of the code.** Only a contact's Baukode can be saved or shared as a picture; no client writes
+  the transfer code to a file or shares it.
 - **As built.** Apple: one `TaoOwnerCheck` per model, whose `authenticator` is the seam the
   tests replace; a hermetic launch confirms without a prompt and never reaches
   LocalAuthentication. Android: the `TaoOwnerCheck` interface on `TaoRepository`, refusing
@@ -3521,32 +3523,34 @@ no app lock, this is the only barrier.
 
 ## Moving the account with a code (transfer v2)
 
-On a broker that lists `transfer-v2` the transfer QR carries no keys: it is an invitation to a
+On a broker that lists `transfer-v2` the transfer code is a Baukode that carries no keys: it is an invitation to a
 rendezvous, the two devices compare a six-digit code, and the payload goes through the broker sealed
 to the new device's one-time key (docs/protocol.md "Account transfer v2").
 macOS, iOS, Android and Windows (since December 2026) do both sides. On Windows the transfer screen is
 the dialog itself, so closing it cancels; a v2 link opened from outside or pasted waits in the transfer
-field for **Connect account** (`transfer_v2_link_ready`), while the camera and a QR picture join at once.
+field for **Connect account** (`transfer_v2_link_ready`), while the camera and a picture of the code join at once.
 
-- **Which QR.** **Export Account QR** asks the owner check first (above), then reads the
-  broker's capabilities: with `transfer-v2` it offers v2 and **never** the v1 QR; without it, the v1 QR as before. Every client still reads v1 QRs and links.
+- **Which code.** **Export Account Code** asks the owner check first (above), then reads the
+  broker's capabilities: with `transfer-v2` it offers v2, as a Baukode, and
+  **never** the v1 QR code; without it, the v1 QR code as before (that link is too long for a Baukode). Every client still
+  reads v1 QR codes and links, and a v2 link drawn as a QR code by an older client.
 - **The device with the account (A).** It opens the rendezvous (`POST /v1/transfers`), makes the
-  secret and the offer key, and shows `taos://link-device?…` as the QR on the same white card, with
+  secret and the offer key, and shows `taos://link-device?…` as the Baukode on the same card, with
   **Copy Link** (the link alone moves nothing: the person still compares the code and taps Add) and a
   line saying it waits for the new device. It polls about every 2 s. When a device joins, A checks the
   join's proof with the secret; a proof that does not hold cancels the rendezvous and says so. A good
   one asks **Add “<label>”?** with the code A computed — Add or Cancel. **Add** seals the same payload a
-  v1 QR carries (`created_at` now, `server_url`, a reissued account's `key_chain`, fetched first if
+  v1 QR code carries (`created_at` now, `server_url`, a reissued account's `key_chain`, fetched first if
   needed) and sends it; when the broker says `delivered`, A says the account is on that device now
-  and hides the QR. **Cancel**, leaving the page, the ten minutes running out or a new export cancel
-  the rendezvous (`DELETE`) and hide the QR. The offer key and the secret live only in memory, for
+  and hides the code. **Cancel**, leaving the page, the ten minutes running out or a new export cancel
+  the rendezvous (`DELETE`) and hide the code. The offer key and the secret live only in memory, for
   this one rendezvous.
-- **The new device (N).** Every place that reads a transfer QR or link — the scanner, a QR picture,
+- **The new device (N).** Every place that reads a transfer code or link — the scanner, a picture,
   a pasted link in onboarding or Settings, the deep link — also takes `taos://link-device`. N makes
   its join key and fetch token, joins unsigned at the link's server with its own device label, and
   shows the code ("Code 123 456 — confirm it on the other device") with Cancel, polling about every
   2 s. The opened payload goes through the same reading and the same confirmation as a v1 payload
-  (docs/protocol.md "Account Transfer QR", "Confirmation"): a scanned QR or a picked picture counts
+  (docs/protocol.md "Account Transfer QR", "Confirmation"): a scanned code or a picked picture counts
   as the scanner, an opened or pasted link as a link (so a link on an empty device still asks **Use
   this account?**). The payload's `server_url` must be the link's server. The device then joins the
   account under its own id with its own request key, as after any transfer (above, "Device request
@@ -3558,7 +3562,7 @@ field for **Connect account** (`transfer_v2_link_ready`), while the camera and a
   `transfer_cancelled`, `transfer_delivered`): the transfer routes never lead to the "account
   deleted" handling. `transfer_not_found` says the "expired" sentence; `transfer_delivered` and
   `transfer_token_invalid` on N say the "did not come through" one.
-- **Before the QR**, on a broker known to offer v2, the old warning that the QR carries the keys is
+- **Before the code**, on a broker known to offer v2, the old warning that the code carries the keys is
   not shown (it no longer does). The copied link is marked sensitive and cleared from the clipboard
   after 60 s where the platform allows (Android `TaoSecretClipboard`).
 - **N does not retry its join** after a network failure: it says the transfer failed, and the
@@ -4080,10 +4084,10 @@ Existing strings reused here keep their wording. The other strings of the Apple 
 | `welcome_invitation` | I Have an Invitation | У меня есть приглашение | У мене є запрошення |
 | `welcome_transfer` | Transfer from Another Device | Перенести с другого устройства | Перенести з іншого пристрою |
 | `invite_title` | Invitation | Приглашение | Запрошення |
-| `invite_body` | Scan the invitation's QR code or paste its link. | Отсканируйте QR-код приглашения или вставьте ссылку на него. | Відскануйте QR-код запрошення або вставте посилання на нього. |
+| `invite_body` | Scan the invitation's Baukode or paste its link. | Отсканируйте баукод приглашения или вставьте ссылку на него. | Відскануйте баукод запрошення або вставте посилання на нього. |
 | `invite_field` | Invitation link | Ссылка-приглашение | Посилання-запрошення |
-| `invite_scan` | Scan QR Code | Сканировать QR-код | Сканувати QR-код |
-| `invite_need_link` | Paste the whole invitation link or scan its QR code: the code alone doesn't say which server it is for. | Вставьте ссылку-приглашение целиком или отсканируйте её QR-код: по одному коду не понять, к какому серверу он относится. | Вставте посилання-запрошення повністю або відскануйте його QR-код: із самого коду не зрозуміло, до якого сервера він належить. |
+| `invite_scan` | Scan Baukode | Сканировать баукод | Сканувати баукод |
+| `invite_need_link` | Paste the whole invitation link or scan its Baukode: the code alone doesn't say which server it is for. | Вставьте ссылку-приглашение целиком или отсканируйте её баукод: по одному коду не понять, к какому серверу он относится. | Вставте посилання-запрошення повністю або відскануйте його баукод: із самого коду не зрозуміло, до якого сервера він належить. |
 | `invite_https_only` | This link points to a server without HTTPS. TaoS connects only over HTTPS. | Ссылка ведёт на сервер без HTTPS. TaoS подключается только по HTTPS. | Посилання веде на сервер без HTTPS. TaoS під'єднується лише через HTTPS. |
 | `transfer_no_server` | This transfer code is from an older TaoS. Update TaoS on the other device and show a new code. | Этот код переноса — из старой версии TaoS. Обновите TaoS на другом устройстве и покажите новый код. | Цей код перенесення — зі старої версії TaoS. Оновіть TaoS на іншому пристрої та покажіть новий код. |
 | `transfer_key_chain_unknown` | This account's key chain has not come from the server yet. Connect to the server and try again. | Цепочка ключей аккаунта ещё не получена с сервера. Подключитесь к серверу и попробуйте снова. | Ланцюжок ключів акаунта ще не отримано із сервера. Підключіться до сервера та спробуйте ще раз. |

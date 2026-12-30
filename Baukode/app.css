@@ -1,0 +1,59 @@
+:root {
+  --black: #0d0d0d; --cream: #f0ece6; --white: #fff; --red: #e03a1e; --yellow: #e8b516; --blue: #1a4bb8;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cream); color: var(--black); font: 15px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+header { padding: 22px 24px 16px; border-bottom: 2px solid var(--black); }
+h1 { margin: 0; font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; }
+header p { margin: 6px 0 0; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: start; }
+.panel { min-width: 0; }
+.panel + .panel { border-left: 2px solid var(--black); min-height: calc(100vh - 98px); }
+h2 { margin: 0; padding: 10px 24px; font-size: 15px; background: var(--blue); color: var(--white); border-bottom: 2px solid var(--black); }
+.panel + .panel h2 { background: var(--red); }
+.body { padding: 16px 24px; }
+.stage { min-height: 300px; padding: 24px; display: flex; align-items: center; justify-content: center; background: var(--white); border-bottom: 2px solid var(--black); overflow: auto; }
+.stage svg { display: block; flex: none; }
+label { display: block; margin: 14px 0 5px; font-weight: 600; }
+label:first-child { margin-top: 0; }
+input[type=text], input[type=number], textarea, select { width: 100%; min-width: 0; padding: 9px 10px; font: 14px var(--mono); color: inherit; background: var(--white); border: 2px solid var(--black); border-radius: 0; }
+textarea { display: block; resize: vertical; overflow-wrap: anywhere; }
+select { flex: 1 1 200px; width: auto; font: inherit; }
+.own { display: flex; align-items: center; gap: 6px; }
+.own[hidden] { display: none; }
+.own input { flex: none; width: 74px; }
+.facts-line { margin: 0 0 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+input[type=range] { width: 100%; accent-color: var(--black); }
+.line { display: flex; flex-wrap: wrap; gap: 8px; }
+.line input { flex: 1 1 200px; }
+#save-svg { margin-top: 12px; } #save-png { margin-top: 12px; }
+button { padding: 9px 14px; font: inherit; font-weight: 600; color: var(--black); background: var(--white); border: 2px solid var(--black); border-radius: 0; cursor: pointer; }
+button:hover { background: var(--yellow); }
+button.primary { background: var(--black); color: var(--white); }
+button.primary:hover { background: var(--blue); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.hint { margin: 10px 0 0; font-size: 13.5px; }
+.error { margin: 6px 0 0; color: #a82410; font-weight: 600; }
+.view { background: var(--black); border-block: 2px solid var(--black); display: flex; justify-content: center; }
+.view canvas { display: block; max-width: 100%; max-height: 56vh; }
+.verdict { padding: 14px 24px; font-size: 18px; font-weight: 700; border-bottom: 2px solid var(--black); background: var(--white); overflow-wrap: anywhere; }
+.verdict small { display: block; font: 14px var(--mono); margin-top: 2px; }
+.verdict[data-state=ok] { background: var(--yellow); }
+.verdict[data-state=no] { background: var(--black); color: var(--white); }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0 0 14px; font-size: 14px; }
+dt { font-weight: 600; } dd { margin: 0; font-variant-numeric: tabular-nums; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+figure { margin: 0; min-width: 0; }
+figcaption { margin-top: 5px; font-size: 13.5px; }
+#straight, .seen { display: block; width: 100%; border: 2px solid var(--black); background: var(--white); }
+.seen svg { display: block; width: 100%; height: auto; }
+.legend { margin: 10px 0 0; font-size: 13.5px; }
+.mark { display: inline-block; width: 13px; height: 13px; margin: 0 4px -2px 0; border: 3px solid #0a9c4a; }
+.mark.erased { border: 3px dotted #b000b0; margin-left: 12px; }
+body.dropping { outline: 6px solid var(--blue); outline-offset: -6px; }
+@media (max-width: 860px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  .panel + .panel { border-left: 0; border-top: 2px solid var(--black); }
+  .body, h2, .verdict, header { padding-left: 16px; padding-right: 16px; }
+}

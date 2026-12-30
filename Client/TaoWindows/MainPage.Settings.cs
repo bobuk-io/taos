@@ -66,6 +66,8 @@ public sealed partial class MainPage
         SetBrushColor(dictionary, "TaoAccentBrush", tokens.AccentFill);
         SetBrushColor(dictionary, "TaoOnAccentBrush", tokens.OnAccent);
         SetBrushColor(dictionary, "TaoSoftAccentBrush", tokens.SoftAccent);
+        SetBrushColor(dictionary, "TaoBadgeBrush", tokens.BadgeFill);
+        SetBrushColor(dictionary, "TaoOnBadgeBrush", tokens.OnBadge);
         SetBrushColor(dictionary, "TaoSurfaceBrush", tokens.Surface);
         SetBrushColor(dictionary, "TaoBorderBrush", tokens.Border);
     }
@@ -390,7 +392,7 @@ public sealed partial class MainPage
     private async Task ShowTransferQrAsync()
     {
         if (_identity is null || !await ConfirmOwnerAsync(TaoOwnerCheck.Action.Transfer)) return;
-        // docs/client.md "Moving the account with a code": a broker with transfer-v2 gets only the keyless QR (decision 3.6-1).
+        // docs/client.md "Moving the account with a code": a broker with transfer-v2 gets only the keyless Baukode (decision 3.6-1).
         if (await TryShowTransferV2Async()) return;
         while (_identity is { } identity)
         {
@@ -404,7 +406,7 @@ public sealed partial class MainPage
             var link = TaoCore.TransferLink(identity, _identityStore.DeviceId, DeviceLabelBox.Text, _identityStore.ServerUrl, madeAt, keyChain);
             var content = new StackPanel { Spacing = 12 };
             content.Children.Add(new TextBlock { Text = TaoText.Get("transfer_warning"), TextWrapping = TextWrapping.Wrap });
-            content.Children.Add(await QrImageAsync(link));
+            content.Children.Add(await CodeImageAsync(link, LargeCodeSize));
             content.Children.Add(new TextBox { Text = link, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 90 });
             content.Children.Add(new TextBlock { Text = TaoAccountTransfer.LifetimeNote, TextWrapping = TextWrapping.Wrap, Opacity = 0.75 });
             var dialog = new ContentDialog { Title = TaoText.Get("transfer_title"), Content = content, PrimaryButtonText = TaoText.Get("common_copy_link"), CloseButtonText = TaoText.Get("common_close"), DefaultButton = ContentDialogButton.Close, XamlRoot = XamlRoot };
@@ -441,7 +443,7 @@ public sealed partial class MainPage
             Width = 86,
             HorizontalAlignment = HorizontalAlignment.Left,
             CornerRadius = new CornerRadius(5),
-            Background = new SolidColorBrush(ToColor(preview.IncomingBubble)),
+            Background = new SolidColorBrush(ToColor(preview.MessageFill)),
             BorderBrush = new SolidColorBrush(ToColor(preview.IncomingStroke)),
             BorderThickness = new Thickness(0.5),
             Padding = new Thickness(4, 0, 4, 0),

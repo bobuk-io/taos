@@ -77,9 +77,9 @@ private enum class TaoOnboardingStep { Welcome, Invite, Create, Import }
 
 /**
  * Onboarding (docs/client-ui.md §4.1, §4.22.1). No server is built in (docs/client.md "The server's
- * address"), so the first run offers two ways: I Have an Invitation — a scanned QR or a pasted link,
+ * address"), so the first run offers two ways: I Have an Invitation — a scanned Baukode or a pasted link,
  * which names the server, checked before anything is made — then Your Profile (photo and name, the
- * server read-only), which creates the account; or Transfer from Another Device, whose QR brings the
+ * server read-only), which creates the account; or Transfer from Another Device, whose code brings the
  * account and its server, and whose own profile page follows unless its first roster brings its
  * people; then Add Your People. The page an account still has ahead of it (`TaoAppState.onboarding`)
  * outlives a restart.
@@ -109,7 +109,7 @@ internal fun TaoOnboarding(state: TaoAppState, repository: TaoRepository) {
     // (docs/client.md "The server's address").
     val import = { link: String -> scope.launch { repository.importScannedTransfer(link) } }
     val importLink = { link: String -> scope.launch { repository.importTransferLink(link) } }
-    // A link or a scanned QR on the invitation page: a link sets the server and leaves the code in the field.
+    // A link or a scanned Baukode on the invitation page: a link sets the server and leaves the code in the field.
     fun takeInvite(value: String) {
         problem = null
         val link = TaoInviteLink.parseLink(value)
@@ -183,7 +183,7 @@ internal fun TaoOnboarding(state: TaoAppState, repository: TaoRepository) {
                     }
                 }
                 step == TaoOnboardingStep.Invite && account == null -> {
-                    // ①a Invitation (docs/client-ui.md §4.22.1): a link or its QR, the server it names, Continue checks the code.
+                    // ①a Invitation (docs/client-ui.md §4.22.1): a link or its Baukode, the server it names, Continue checks the code.
                     val input = TaoInviteInput.of(inviteText, server)
                     var checking by remember { mutableStateOf(false) }
                     Box(Modifier.align(Alignment.CenterHorizontally).size(88.dp).clip(RoundedCornerShape(22.dp))
@@ -206,15 +206,15 @@ internal fun TaoOnboarding(state: TaoAppState, repository: TaoRepository) {
                     OutlinedButton(onClick = {
                         problem = null
                         scanQr { value ->
-                            when (val payload = TaoQrPayload.parse(value)) {
+                            when (val payload = value.payload()) {
                                 is TaoQrPayload.Invite -> takeInvite(payload.link)
                                 // A transfer code brings an account of its own: it is imported as Transfer would.
                                 is TaoQrPayload.Transfer -> { transfer = payload.link; step = TaoOnboardingStep.Import; import(payload.link) }
-                                else -> problem = context.getString(R.string.qr_unsupported)
+                                else -> problem = context.getString(R.string.baukode_unsupported)
                             }
                         }
                     }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(14.dp)) {
-                        Icon(TaoIcons.QrScan, contentDescription = null, tint = TaoTheme.colors.accentText, modifier = Modifier.size(20.dp))
+                        Icon(TaoIcons.BaukodeScan, contentDescription = null, tint = TaoTheme.colors.accentText, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.size(8.dp))
                         Text(stringResource(R.string.invite_scan), fontSize = 16.sp, color = TaoTheme.colors.accentText)
                     }
@@ -250,7 +250,7 @@ internal fun TaoOnboarding(state: TaoAppState, repository: TaoRepository) {
                     OutlinedButton(onClick = {
                         problem = null
                         scanQr { value ->
-                            when (val payload = TaoQrPayload.parse(value)) {
+                            when (val payload = value.payload()) {
                                 is TaoQrPayload.Transfer -> { transfer = payload.link; import(payload.link) }
                                 // An invitation is the other way in: its page takes it.
                                 is TaoQrPayload.Invite -> if (account == null) { step = TaoOnboardingStep.Invite; takeInvite(payload.link) }
@@ -260,9 +260,9 @@ internal fun TaoOnboarding(state: TaoAppState, repository: TaoRepository) {
                         }
                     }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                         shape = RoundedCornerShape(14.dp), enabled = !state.busy) {
-                        Icon(TaoIcons.QrScan, contentDescription = null, tint = TaoTheme.colors.accentText, modifier = Modifier.size(20.dp))
+                        Icon(TaoIcons.BaukodeScan, contentDescription = null, tint = TaoTheme.colors.accentText, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.size(8.dp))
-                        Text(stringResource(R.string.qr_scan_transfer), fontSize = 16.sp, color = TaoTheme.colors.accentText)
+                        Text(stringResource(R.string.baukode_scan_transfer), fontSize = 16.sp, color = TaoTheme.colors.accentText)
                     }
                     problem?.let { Text(it, fontSize = 13.sp, color = TaoTheme.colors.danger) }
                     OutlinedTextField(transfer, { transfer = it }, label = { Text(stringResource(R.string.onboarding_transfer_field)) },
@@ -371,22 +371,22 @@ private fun ColumnScope.TaoAddYourPeople(state: TaoAppState, repository: TaoRepo
     var link by rememberSaveable { mutableStateOf("") }
     var downloading by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
-    fun download(value: String) {
+    fun download(value: String, mark: UByte? = null) {
         if (value.isBlank() || downloading) return
         problem = null
         downloading = true
-        scope.launch { try { if (repository.addContact(value) != null) link = "" } finally { downloading = false } }
+        scope.launch { try { if (repository.addScannedContact(value, mark) != null) link = "" } finally { downloading = false } }
     }
-    fun read(value: String?) {
-        when (val payload = value?.let(TaoQrPayload::parse)) {
-            null -> problem = context.getString(R.string.qr_not_in_picture)
-            is TaoQrPayload.Contact -> download(payload.link)
+    fun read(value: TaoScannedCode?) {
+        when (val payload = value?.payload()) {
+            null -> problem = context.getString(R.string.baukode_not_in_picture)
+            is TaoQrPayload.Contact -> download(payload.link, value.mark)
             else -> problem = taoQrProblem(context, payload, forContact = true)
         }
     }
     val picture: (Uri?) -> Unit = { uri ->
         if (uri != null) scope.launch {
-            read(try { withContext(Dispatchers.Default) { taoQrFromPicture(context, uri) } }
+            read(try { withContext(Dispatchers.Default) { taoCodeFromPicture(context, uri) } }
                 catch (cancelled: CancellationException) { throw cancelled }
                 catch (_: Exception) { null })
         }
@@ -406,9 +406,9 @@ private fun ColumnScope.TaoAddYourPeople(state: TaoAppState, repository: TaoRepo
     Text(stringResource(R.string.onboarding_people_hint), color = colors.incomingSecondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     Button(onClick = { problem = null; scanQr { read(it) } }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(containerColor = colors.accentFill, contentColor = colors.onAccent)) {
-        Icon(TaoIcons.QrScan, contentDescription = null, modifier = Modifier.size(20.dp))
+        Icon(TaoIcons.BaukodeScan, contentDescription = null, modifier = Modifier.size(20.dp))
         Spacer(Modifier.size(8.dp))
-        Text(stringResource(R.string.onboarding_scan_qr), fontSize = 16.sp)
+        Text(stringResource(R.string.onboarding_scan_baukode), fontSize = 16.sp)
     }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         TaoOnboardingSecondary(stringResource(R.string.onboarding_photos), TaoIcons.PhotoLibrary, Modifier.weight(1f)) {

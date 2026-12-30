@@ -19,7 +19,7 @@ struct TaoThemeCatalogTests {
     private static let sources = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
-    /// The app bundles `docs/themes.json` byte for byte and loads all nineteen themes from it.
+    /// The app bundles `docs/themes.json` byte for byte and loads all twenty themes from it.
     @Test func theBundledCatalogIsDocsThemesJSON() throws {
         let url = try #require(Bundle.main.url(forResource: "themes", withExtension: "json"))
         let bundled = try Data(contentsOf: url)
@@ -29,11 +29,24 @@ struct TaoThemeCatalogTests {
         let catalog = TaoThemeCatalog.bundled
         #expect(catalog.defaultID == "taos")
         #expect(catalog.themes.map(\.id) == [
-            "taos", "wuxing", "xuanmo", "qingci", "qinglu",
+            "taos", "wuxing", "xuanmo", "qingci", "qinglu", "bauhaus",
             "catppuccin", "dracula", "nord", "gruvbox", "solarized", "tokyo-night", "rose-pine",
             "one", "github", "everforest", "kanagawa", "ayu", "monokai", "night-owl",
         ])
         #expect(catalog.themes[0].house && catalog.themes[0].light.isEmpty && catalog.themes[0].dark.isEmpty)
+        // A theme may give the incoming bubble and the unread badge colours of their own.
+        let bauhaus = catalog.theme(id: "bauhaus")
+        let bauhausTokens = TaoThemeTokens.make(theme: bauhaus, darkVariantID: nil)
+        #expect(bauhausTokens.dynamic[.messageFill]?.light == 0xFFD500FF)
+        #expect(bauhausTokens.dynamic[.messageFill]?.dark == 0x0048BAFF)
+        #expect(bauhausTokens.dynamic[.incomingBubble]?.light == 0xFFFFFFFF)
+        #expect(bauhausTokens.dynamic[.badgeFill]?.light == 0xE2001AFF)
+        #expect(bauhausTokens.dynamic[.onBadge]?.light == 0xFFFFFFFF)
+        let plain = TaoThemeTokens.make(theme: catalog.theme(id: "nord"), darkVariantID: nil)
+        #expect(plain.dynamic[.messageFill] == plain.dynamic[.incomingBubble])
+        #expect(plain.dynamic[.badgeFill] == plain.dynamic[.accentFill])
+        let custom = TaoCustomPalette(bauhaus.light[0].palette).applied(to: bauhaus.light[0].palette)
+        #expect(custom.incoming == nil && custom.badge == nil)
         let catppuccin = catalog.theme(id: "catppuccin")
         #expect(catppuccin.light.map(\.id) == ["latte"])
         #expect(catppuccin.dark.map(\.id) == ["mocha", "macchiato", "frappe"])

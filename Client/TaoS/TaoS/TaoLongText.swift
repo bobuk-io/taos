@@ -172,7 +172,7 @@ struct TaoLongTextView<Content: View>: View {
                     // `clipped` hides what is below the fold, but its links would still take taps.
                     .contentShape(Rectangle())
                     .overlay(alignment: .bottom) {
-                        let ground = isOutgoing ? TaoUIColor.outgoingBubble : TaoUIColor.incomingBubble
+                        let ground = isOutgoing ? TaoUIColor.outgoingBubble : TaoUIColor.messageFill
                         LinearGradient(colors: [ground.opacity(0), ground], startPoint: .top, endPoint: .bottom)
                             .frame(height: lineHeight * 1.5)
                             .allowsHitTesting(false)

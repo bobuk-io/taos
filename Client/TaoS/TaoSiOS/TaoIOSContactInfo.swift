@@ -496,12 +496,9 @@ struct TaoIOSContactInfo: View {
                     .font(.title3.monospaced())
                     .textSelection(.enabled)
                     .accessibilityLabel("Safety code \(digits)")
-                if let link = model.safetyCodeLink(for: contact.id), let image = TaoIOSQRCodeRenderer.image(from: link) {
-                    Image(uiImage: image)
-                        .interpolation(.none)
-                        .resizable()
-                        .frame(width: 160, height: 160)
-                        .accessibilityLabel("Safety code QR")
+                if let link = model.safetyCodeLink(for: contact.id), let picture = TaoCodePicture(link) {
+                    TaoCodeCard(picture: picture, side: 280, padding: 12, label: Text("Safety code Baukode"))
+                        .frame(maxWidth: .infinity)
                 }
                 Text("Compare these digits with the ones \(contact.displayName) sees for you in their Contact Info — read them to each other or hold the phones side by side. If they match, nobody is between you.")
                     .font(.caption)

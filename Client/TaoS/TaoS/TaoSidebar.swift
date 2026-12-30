@@ -815,7 +815,7 @@ struct TaoMeBar: View {
             Button {
                 model.beginSharingContact()
             } label: {
-                Label("Share My Contact", systemImage: "qrcode")
+                Label("Share My Contact", systemImage: TaoCodeSymbol.baukode)
             }
             .buttonStyle(.borderless)
             .labelStyle(.iconOnly)

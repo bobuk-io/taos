@@ -294,7 +294,7 @@
   .report-messages .text { overflow-wrap: anywhere; white-space: pre-wrap; }
   .report .wide-button { border-top: 1px solid var(--line); }
 
-  /* Invitations: the new-invitation form, the link with its QR code, the code. */
+  /* Invitations: the new-invitation form, the link with its Baukode, the code. */
   .primary-button {
     display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
     border: 0; border-radius: 12px; padding: 12px 16px; margin: 0 0 4px;
@@ -339,11 +339,12 @@
   }
   .stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   .share { padding: 18px 14px 16px; text-align: center; }
-  .qr {
+  .figure {
     width: min(232px, 62vw); margin: 0 auto 14px; border-radius: 12px; overflow: hidden;
     background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08);
   }
-  .qr svg { display: block; width: 100%; height: auto; }
+  .figure svg { display: block; width: 100%; height: auto; }
+  .figure.wide { width: min(324px, 100%); }
   .share .link { max-width: 440px; margin: 0 auto 14px; font-size: 13px; color: var(--muted); }
   .message { padding: 14px; }
   .message .row-line { padding: 0 0 10px; }
@@ -686,8 +687,10 @@
       createdElsewhere: 'The invitation was created: it’s in the list.',
       createFailed: 'Couldn’t create the invitation: {error}',
       sendTitle: 'Send the invitation',
+      baukodeLabel: 'Baukode of the invitation',
+      baukodeNote: 'They scan this Baukode, TaoS’s own code of colored shapes, inside TaoS: “I Have an Invitation” on the first screen. A phone’s ordinary camera can’t read it. Whoever has no TaoS yet needs the message above: its link opens a page that explains how to install it.',
       qrLabel: 'QR code of the invitation link',
-      scanNote: 'Let them scan this with a phone’s camera, or send the link: it opens a page that explains how to install TaoS and join.',
+      qrNote: 'Let them scan this with a phone’s camera, or send the link: it opens a page that explains how to install TaoS and join.',
       copyLink: 'Copy Link',
       copyCode: 'Copy Code',
       share: 'Share…',
@@ -1025,8 +1028,10 @@
       createdElsewhere: 'Приглашение создано, оно в списке.',
       createFailed: 'Не удалось создать приглашение: {error}',
       sendTitle: 'Отправьте приглашение',
+      baukodeLabel: 'Баукод приглашения',
+      baukodeNote: 'Этот баукод — собственный код TaoS из цветных фигур. Его сканируют в самом TaoS: «У меня есть приглашение» на первом экране. Обычная камера телефона его не прочитает. Тем, у кого TaoS ещё нет, отправьте сообщение выше: ссылка в нём открывает страницу с объяснением, как его установить.',
       qrLabel: 'QR-код ссылки-приглашения',
-      scanNote: 'Пусть наведут на код камеру телефона, или отправьте ссылку: она откроет страницу, где сказано, как установить TaoS и войти.',
+      qrNote: 'Пусть наведут на код камеру телефона, или отправьте ссылку: она откроет страницу, где сказано, как установить TaoS и войти.',
       copyLink: 'Скопировать ссылку',
       copyCode: 'Скопировать код',
       share: 'Поделиться…',
@@ -1364,8 +1369,10 @@
       createdElsewhere: 'Запрошення створено, воно в списку.',
       createFailed: 'Не вдалося створити запрошення: {error}',
       sendTitle: 'Надішліть запрошення',
+      baukodeLabel: 'Баукод запрошення',
+      baukodeNote: 'Цей баукод — власний код TaoS із кольорових фігур. Його сканують у самому TaoS: «У мене є запрошення» на першому екрані. Звичайна камера телефона його не прочитає. Тим, у кого TaoS ще немає, надішліть повідомлення вище: посилання в ньому відкриває сторінку з поясненням, як його встановити.',
       qrLabel: 'QR-код посилання-запрошення',
-      scanNote: 'Нехай наведуть на код камеру телефона, або надішліть посилання: воно відкриє сторінку, де сказано, як установити TaoS і увійти.',
+      qrNote: 'Нехай наведуть на код камеру телефона, або надішліть посилання: воно відкриє сторінку, де сказано, як установити TaoS і увійти.',
       copyLink: 'Скопіювати посилання',
       copyCode: 'Скопіювати код',
       share: 'Поділитися…',
@@ -3124,7 +3131,21 @@
     return [node('h2', null, t.messageTitle), box, node('p', 'note', notes.join(' '))];
   }
 
-  // The sealed invite token (encrypted server + code) as a QR code and copyable string, plus the
+  // The figure to scan and the note under it: a Baukode of the app link, which TaoS reads; only a web
+  // link (or a server address a Baukode has no short form for) is a QR code for any camera.
+  function inviteFigure(invite) {
+    const figure = node('div', 'figure');
+    const app = /^taos:\/\/invite\?server=([^&]+)&code=/.exec(invite.link || '');
+    try {
+      figure.append(baukode.svg(baukode.encode(decodeURIComponent(app[1]), invite.code, 1.6), t.baukodeLabel));
+      figure.classList.add('wide');
+      return [figure, t.baukodeNote];
+    } catch (_) { /* no app link */ }
+    try { figure.append(qrSvg(invite.https_link || invite.token, t.qrLabel)); } catch (_) { figure.hidden = true; }
+    return [figure, t.qrNote];
+  }
+
+  // The invitation as a figure and as the sealed token (encrypted server + code) to copy, plus the
   // raw code and web link for fallback.
   function sendSection(invite) {
     const shareTarget = invite.token || invite.https_link;
@@ -3139,8 +3160,7 @@
       return [node('p', 'notice', t.noLinkNote), ...messageSection(invite), node('h2', null, t.codeTitle), codeBox];
     }
     const box = node('div', 'card share');
-    const qr = node('div', 'qr');
-    try { qr.append(qrSvg(shareTarget, t.qrLabel)); } catch (_) { qr.hidden = true; }
+    const [figure, note] = inviteFigure(invite);
     const link = node('div', 'link mono', shareTarget);
     const actions = node('div', 'share-actions');
     const copyLink = node('button', 'main', t.copyLink);
@@ -3148,14 +3168,14 @@
     copyLink.dataset.key = `copy-link:${invite.code}`;
     copyLink.addEventListener('click', () => copyText(shareTarget, link));
     actions.append(copyLink);
-    box.append(qr, link, actions);
+    box.append(figure, link, actions);
     const codeBox = node('div', 'card');
     const line = node('div', 'row-line');
     const code = codeText(invite.code);
     code.classList.add('grow');
     line.append(code, copyButton(invite.code, code, `copy-code:${invite.code}`));
     codeBox.append(line);
-    return [...messageSection(invite), node('h2', null, t.sendTitle), box, node('p', 'note', t.scanNote),
+    return [...messageSection(invite), node('h2', null, t.sendTitle), box, node('p', 'note', note),
       node('h2', null, t.codeTitle), codeBox];
   }
 
@@ -3305,6 +3325,185 @@
     if (await pending) confirming = null;
     render();
   }
+
+  // <baukode>
+  // A Baukode of an invitation: the encoder of Baukode/src (codec.js, content.js, draw.js) cut down to
+  // the one kind this page draws, `taos://invite?server=…&code=…`. Baukode/README.md has the format;
+  // Server/web/test/baukode.test.js holds this block, the same in both pages, to the shared vectors.
+  const baukode = (() => {
+    const EXP = [];
+    const LOG = [];
+    for (let i = 0, x = 1; i < 255; i++) {
+      EXP[i] = EXP[i + 255] = x;
+      LOG[x] = i;
+      x = (x << 1) ^ (x & 0x80 ? 0x11d : 0);
+    }
+    const multiply = (a, b) => (a && b ? EXP[LOG[a] + LOG[b]] : 0);
+    const ascii = text => Array.from(text, ch => ch.charCodeAt(0));
+
+    // SHA-256 of bytes, as bytes: a page in a sandbox or on plain http has no crypto.subtle.
+    const [H, K] = (() => {
+      const primes = [];
+      for (let n = 2; primes.length < 64; n++) if (primes.every(p => n % p)) primes.push(n);
+      const fraction = value => ((value % 1) * 0x100000000) >>> 0;
+      return [primes.slice(0, 8).map(p => fraction(Math.sqrt(p))), primes.map(p => fraction(Math.cbrt(p)))];
+    })();
+    const sha256 = bytes => {
+      const block = new Uint8Array(((bytes.length + 72) >> 6) << 6);
+      block.set(bytes);
+      block[bytes.length] = 0x80;
+      const view = new DataView(block.buffer);
+      view.setUint32(block.length - 4, bytes.length * 8);
+      const rotate = (x, k) => (x >>> k) | (x << (32 - k));
+      const h = Uint32Array.from(H);
+      const w = new Uint32Array(64);
+      for (let at = 0; at < block.length; at += 64) {
+        let [a, b, c, d, e, f, g, k] = h;
+        for (let i = 0; i < 64; i++) {
+          const p = w[i - 15], q = w[i - 2];
+          w[i] = i < 16 ? view.getUint32(at + i * 4) : w[i - 16] + w[i - 7]
+            + (rotate(p, 7) ^ rotate(p, 18) ^ (p >>> 3)) + (rotate(q, 17) ^ rotate(q, 19) ^ (q >>> 10));
+          const t1 = (k + (rotate(e, 6) ^ rotate(e, 11) ^ rotate(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+          const t2 = ((rotate(a, 2) ^ rotate(a, 13) ^ rotate(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+          k = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+        }
+        [a, b, c, d, e, f, g, k].forEach((value, i) => { h[i] += value; });
+      }
+      return [...h].flatMap(word => [word >>> 24, (word >>> 16) & 255, (word >>> 8) & 255, word & 255]);
+    };
+
+    // The content: the server's origin and the code, six bits a character.
+    const URL64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    const packSix = text => {
+      const bits = Array.from(text, ch => URL64.indexOf(ch).toString(2).padStart(6, '0')).join('');
+      return (bits.match(/.{1,8}/g) || []).map(byte => parseInt(byte.padEnd(8, '0'), 2));
+    };
+    const packOrigin = origin => {
+      const [, scheme, host, digits] = /^(https?):\/\/(\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9._-]+)(?::([1-9]\d{0,4}))?$/.exec(origin) || [];
+      const port = Number(digits || 0);
+      const name = /^[A-Za-z0-9.-]+$/.test(host) ? host : origin;
+      if (!host || port > 65535 || name.length > 63) throw new Error('no Baukode for this server address');
+      if (name === origin) return [192 | name.length, ...ascii(name)];
+      const form = scheme === 'http' ? 2 : port ? 1 : 0;
+      return [(form << 6) | name.length, ...packSix(host.replace(/\./g, '_')), ...(form ? [port >> 8, port & 255] : [])];
+    };
+    const packCode = code => {
+      if (!/^[\w-]{1,64}$/.test(code)) throw new Error('no Baukode for this code');
+      const packed = packSix(code);
+      const whole = (code.length * 6) >> 3;
+      return whole === packed.length || !packed[whole] ? [0x80 | code.length, ...packed.slice(0, whole)] : [code.length, ...packed];
+    };
+
+    // The reference cells of a size (cell number → color, 4 is cream) and the walk along the others.
+    const layout = (width, height) => {
+      const refs = new Map([[0, 0], [width - 1, 3], [width * height - 1, 1], [width * (height - 1), 2]]);
+      const midRow = height >> 1, midCol = width >> 1;
+      refs.set(midRow * width + midCol, 4);
+      const down = Math.max(2, Math.floor((height + 3) / 6)), across = Math.max(2, Math.floor((width + 3) / 6));
+      let color = 1;
+      for (let i = 0; i < down; i++) {
+        for (let j = 0; j < across; j++) {
+          let row = Math.floor((2 * i + 1) * height / (2 * down)), col = Math.floor((2 * j + 1) * width / (2 * across));
+          if ((i + j) % 2) row += Math.sign(down - 1 - 2 * i); else col += Math.sign(across - 1 - 2 * j);
+          if (Math.abs(row - midRow) <= 1 && Math.abs(col - midCol) <= 1) continue;
+          refs.set(row * width + col, color);
+          color = (color + 1) % 4;
+        }
+      }
+      const path = [];
+      for (let row = 0; row < height; row++) {
+        for (let i = 0; i < width; i++) {
+          const cell = row * width + (row % 2 ? width - 1 - i : i);
+          if (!refs.has(cell)) path.push(cell);
+        }
+      }
+      return { width, height, refs, path, total: path.length >> 1 };
+    };
+    const parityOf = (total, share) => 2 * Math.ceil(total * share / 96);
+
+    // { width, height, refs, symbols }: symbols by cell, color * 4 + shape. The smallest figure of
+    // about the proportion `aspect` (width / height) with 7/16 of it for error correction.
+    const encode = (server, code, aspect = 1) => {
+      const content = [0x11, ...packOrigin(server), ...packCode(code)];
+      let figure;
+      for (let side = 7; ; side++) {
+        const other = Math.floor(side * Math.max(aspect, 1 / aspect) + 0.5);
+        if (other > 24) throw new Error('too long for a Baukode');
+        figure = aspect >= 1 ? layout(other, side) : layout(side, other);
+        if (figure.total > 255) throw new Error('too long for a Baukode');
+        if (figure.total - parityOf(figure.total, 21) - 6 >= content.length) break;
+      }
+      const { refs, path, total } = figure;
+      const parity = [27, 21].map(share => parityOf(total, share)).find(p => total - p - 6 >= content.length);
+      const message = content.concat(new Array(total - parity - 6 - content.length).fill(0));
+      message.push(...sha256([...ascii('baukode/1:'), ...message]).slice(0, 6));
+
+      // Reed–Solomon: the generator has the roots 2^0 … 2^(parity - 1), the highest power first.
+      let generator = [1];
+      for (let i = 0; i < parity; i++) {
+        generator = [...generator, 0].map((value, j) => value ^ (j ? multiply(generator[j - 1], EXP[i]) : 0));
+      }
+      const rest = message.concat(new Array(parity).fill(0));
+      message.forEach((_, i) => {
+        const factor = rest[i];
+        generator.forEach((value, j) => { rest[i + j] ^= multiply(value, factor); });
+      });
+      const word = message.concat(rest.slice(message.length));
+
+      const symbols = new Map();
+      const masks = [];
+      word.forEach((byte, i) => {
+        const mask = masks[i >> 5] || (masks[i >> 5] = sha256(ascii(`baukode/mask${i >> 5}`)));
+        symbols.set(path[2 * i], (byte ^ mask[i & 31]) >> 4);
+        symbols.set(path[2 * i + 1], (byte ^ mask[i & 31]) & 15);
+      });
+      if (path.length % 2) symbols.set(path[path.length - 1], 13);
+      return { width: figure.width, height: figure.height, refs, symbols };
+    };
+
+    // The figure as an SVG element; its cream field belongs to it.
+    const COLORS = ['#0d0d0d', '#1a4bb8', '#e8b516', '#e03a1e', '#f0ece6'];
+    const TRIANGLES = ['h1l-1 1z', 'h1v1z', 'm1 0v1h-1z', 'l1 1h-1z'];
+    const svg = ({ width, height, refs, symbols }, label) => {
+      const ns = 'http://www.w3.org/2000/svg';
+      const add = (parent, name, attributes) => {
+        const element = document.createElementNS(ns, name);
+        for (const key of Object.keys(attributes)) element.setAttribute(key, String(attributes[key]));
+        parent.append(element);
+        return element;
+      };
+      const square = 'h1v1h-1z';
+      const circle = (x, y, r) => `M${x + 0.5 - r} ${y + 0.5}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
+      const paths = ['', '', '', '', ''];
+      const dots = ['', ''];
+      for (let cell = 0; cell < width * height; cell++) {
+        const x = cell % width, y = Math.floor(cell / width), at = `M${x} ${y}`;
+        if (refs.has(cell)) {
+          paths[refs.get(cell)] += at + square;
+          dots[refs.get(cell) === 4 ? 0 : 1] += circle(x, y, 0.14);
+          continue;
+        }
+        const color = symbols.get(cell) >> 2, shape = symbols.get(cell) & 3;
+        if (shape) paths[4] += at + square;
+        paths[color] += shape === 0 ? at + square : shape === 1 ? circle(x, y, 0.36)
+          : at + TRIANGLES[((x + y) % 2) + (shape === 3 ? 2 : 0)];
+      }
+      const root = document.createElementNS(ns, 'svg');
+      root.setAttribute('viewBox', `-1 -1 ${width + 2} ${height + 2}`);
+      root.setAttribute('role', 'img');
+      root.setAttribute('aria-label', label);
+      add(root, 'rect', { x: -1, y: -1, width: width + 2, height: height + 2, fill: COLORS[4] });
+      const cells = add(root, 'g', { stroke: COLORS[0], 'stroke-width': 0.037, 'stroke-linejoin': 'bevel' });
+      for (const color of [4, 0, 1, 2, 3]) add(cells, 'path', { d: paths[color], fill: COLORS[color] });
+      add(root, 'path', { d: dots[0], fill: COLORS[0] });
+      add(root, 'path', { d: dots[1], fill: COLORS[4] });
+      add(root, 'rect', { x: -0.125, y: -0.125, width: width + 0.25, height: height + 0.25, fill: 'none', stroke: COLORS[0], 'stroke-width': 0.25 });
+      return root;
+    };
+
+    return { encode, svg };
+  })();
+  // </baukode>
 
   // A QR code for a short text: byte mode, error correction M, versions 1–15. Returns rows of
   // booleans (true = dark), without the quiet zone. ISO/IEC 18004, after Project Nayuki's encoder.

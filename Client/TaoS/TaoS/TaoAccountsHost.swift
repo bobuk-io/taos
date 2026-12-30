@@ -39,6 +39,8 @@ final class TaoAccountsHost {
     var notice: String?
     /// docs/client-ui.md "Which account?": a contact link that names no server, with several accounts.
     var pendingLink: URL?
+    /// The server mark of the contact's Baukode `pendingLink` came from.
+    @ObservationIgnored private var pendingMark: UInt8?
     /// `accounts_limit`, after Add Account.
     var isLimitShown = false
     /// The Accounts sheet of the iPhone.
@@ -414,6 +416,7 @@ final class TaoAccountsHost {
         if let server, there.isEmpty, !accounts.isEmpty {
             notice = String(localized: "This link is for the server \(TaoServerAddress.displayHost(server)), and you have no account there.", comment: "link_other_server: a contact link opened on a device without an account on its server; the server's host")
         } else if there.count > 1 {
+            pendingMark = nil
             pendingLink = url
         } else {
             openPending(url, in: there.first ?? active)
@@ -423,12 +426,44 @@ final class TaoAccountsHost {
     /// The accounts `choose_account` offers for the link, the active one first.
     func choices(for url: URL) -> [TaoAccountModel] {
         let server = Self.server(of: url)
-        let fitting = models.filter { model in model.account != nil && server.map { TaoServerAddress.same(model.serverURL, $0) } ?? true }
+        let fitting = models.filter { model in
+            model.account != nil && server.map { TaoServerAddress.same(model.serverURL, $0) } ?? true
+                && pendingMark.map { TaoCodePicture.serverMark(model.serverURL) == $0 } ?? true
+        }
         return fitting.filter { $0 === active } + fitting.filter { $0 !== active }
+    }
+
+    /// Whose a contact's Baukode is, by the mark of its server.
+    enum ContactCodeOwner {
+        /// The account that read it, and no other.
+        case reader
+        /// Another account, or several to ask about: `openContactCode`.
+        case others
+        /// Nobody here: no server is asked.
+        case nobody
+    }
+
+    func owner(ofContactMark mark: UInt8, readBy reader: TaoAccountModel) -> ContactCodeOwner {
+        let there = running.filter { $0.account != nil && TaoCodePicture.serverMark($0.serverURL) == mark }
+        guard let first = there.first else { return .nobody }
+        return there.count == 1 && first === reader ? .reader : .others
+    }
+
+    /// The code as a link, for the account whose server has the mark; several are asked about.
+    func openContactCode(_ code: String, mark: UInt8) {
+        guard let segment = taoPathSegment(code), let url = URL(string: "taos://contact-bundle/\(segment)") else { return }
+        let there = models.filter { $0.account != nil && TaoCodePicture.serverMark($0.serverURL) == mark }
+        if there.count > 1 {
+            pendingMark = mark
+            pendingLink = url
+        } else if let only = there.first {
+            openPending(url, in: only)
+        }
     }
 
     func openPending(_ url: URL, in model: TaoAccountModel) {
         pendingLink = nil
+        pendingMark = nil
         activate(model.scope.slot)
         model.open(url)
     }

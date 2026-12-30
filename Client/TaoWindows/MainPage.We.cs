@@ -380,13 +380,13 @@ public sealed partial class MainPage
     {
         var picker = new ComboBox { Header = TaoText.Get("we_member"), ItemsSource = _we.Members, DisplayMemberPath = nameof(TaoWeMember.DisplayName), HorizontalAlignment = HorizontalAlignment.Stretch };
         var code = new TextBox { Header = TaoText.Get("safety_code"), IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap };
-        var qr = new ContentControl();
+        var baukode = new ContentControl();
         var note = new TextBlock { Text = !_we.Member ? TaoText.Get("we_not_member") : TaoText.Get("we_member_pick"), TextWrapping = TextWrapping.Wrap };
         var accept = new Button { Content = TaoText.Get("key_accept_new"), Visibility = Visibility.Collapsed };
         var verify = new Button { Content = TaoText.Get("safety_mark"), Visibility = Visibility.Collapsed };
         var panel = new StackPanel { Spacing = 12, MinWidth = 320 };
         AddNotificationsRow(panel, TaoWe.ChatId);
-        panel.Children.Add(note); panel.Children.Add(picker); panel.Children.Add(code); panel.Children.Add(qr); panel.Children.Add(accept); panel.Children.Add(verify);
+        panel.Children.Add(note); panel.Children.Add(picker); panel.Children.Add(code); panel.Children.Add(baukode); panel.Children.Add(accept); panel.Children.Add(verify);
         async void ShowMember()
         {
             try
@@ -400,11 +400,11 @@ public sealed partial class MainPage
             accept.Visibility = pin.PendingKeys is null ? Visibility.Collapsed : Visibility.Visible;
             verify.Visibility = Visibility.Visible;
             verify.Content = pin.KeysVerifiedAt is null ? TaoText.Get("safety_mark") : TaoText.Get("safety_unmark");
-            qr.Content = null;
+            baukode.Content = null;
             if (digits is not null)
             {
-                var image = await QrImageAsync(TaoKeyPinning.Link(_publicIdentity.AccountId, member.AccountId, digits));
-                if (picker.SelectedItem is TaoWeMember selected && selected.AccountId == member.AccountId) qr.Content = image;
+                var image = await CodeImageAsync(TaoKeyPinning.Link(_publicIdentity.AccountId, member.AccountId, digits), LargeCodeSize);
+                if (picker.SelectedItem is TaoWeMember selected && selected.AccountId == member.AccountId) baukode.Content = image;
             }
             }
             catch (Exception error) { note.Text = error.Message; }

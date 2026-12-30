@@ -22,6 +22,7 @@ messenger.
 | [`Client/TaoAndroid/`](Client/TaoAndroid/README.md) | The Android app: Kotlin and Compose. |
 | [`Client/TaoWindows/`](Client/TaoWindows/README.md) | The Windows app: C# and WinUI 3. |
 | [`Client/tao-core/`](Client/tao-core/README.md) | Keys, signatures and encryption in Rust, for Android and Windows. |
+| [`Baukode/`](Baukode/README.md) | The code of colored shapes the apps show and scan instead of a QR code: the format, a reference in JavaScript and test data. |
 | `docs/` | The protocol and the guides. |
 
 Each app has a README that says how to build it. The iPhone and iPad app is in [public beta on TestFlight](https://testflight.apple.com/join/P6kbzzF3).
@@ -68,6 +69,7 @@ A bot is an ordinary encrypted account and registers with an invitation, like a 
 cd Server && cargo test      # the broker
 cd Bot && uv run pytest      # the bot library
 cd Client/tao-core && cargo test
+node --test Baukode/test Server/web/test
 ```
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the rest; [docs/protocol.md](docs/protocol.md) is the contract

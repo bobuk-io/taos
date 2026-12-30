@@ -3,6 +3,8 @@ package team.oranges.tao
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -25,7 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /**
  * The offering side of a v2 transfer (docs/protocol.md "Account transfer v2", docs/client-ui.md §4.22.15): the
- * invitation as a QR with Copy Link while nobody has joined; then "Add “<label>”?" with the code this device
+ * invitation as a Baukode with Copy Link while nobody has joined; then "Add “<label>”?" with the code this device
  * computed, Add and Cancel; then the payload goes. Closing it, or leaving the screen, cancels the rendezvous.
  */
 @Composable
@@ -65,11 +67,13 @@ internal fun TaoTransferOfferDialog(offer: TaoTransferOfferV2, repository: TaoRe
             confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } }
         )
         else -> AlertDialog(
+            modifier = taoCodeDialogModifier, properties = taoCodeDialogProperties,
             onDismissRequest = onClose,
             title = { Text(stringResource(R.string.transfer_title)) },
             text = {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                    TaoQrCode(offer.link, 240.dp)
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                    TaoCode(TaoCodeContent(offer.link), 320.dp, stringResource(R.string.transfer_title))
                     Text(stringResource(R.string.transfer_v2_scan_hint), fontSize = 13.sp, color = colors.incomingSecondary)
                     Text(stringResource(R.string.transfer_lifetime), fontSize = 13.sp, color = colors.incomingSecondary)
                     Text(stringResource(R.string.transfer_v2_waiting), fontSize = 13.sp, color = colors.incomingSecondary)

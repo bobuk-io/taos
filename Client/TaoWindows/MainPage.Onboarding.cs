@@ -5,12 +5,12 @@ namespace TaoWindows;
 
 /**
  * docs/client-ui.md §4.22.1, docs/client.md "The server's address": the first run offers two ways and nothing else —
- * I Have an Invitation and Transfer from Another Device. No server field: the invitation's link or QR names the server,
+ * I Have an Invitation and Transfer from Another Device. No server field: the invitation's link or Baukode names the server,
  * a transfer brings it with the account.
  */
 public sealed partial class MainPage
 {
-    /** An invitation link that arrived (taos://invite, a scanned or imported QR) for the invitation dialog to show. */
+    /** An invitation link that arrived (taos://invite, a scanned or imported code) for the invitation dialog to show. */
     private string? _incomingInvitation;
 
     private void InitializeOnboardingText()
@@ -35,7 +35,7 @@ public sealed partial class MainPage
     }
 
     /**
-     * Invitation (docs/client.md "Registration by invitation", Windows): a pasted link or the camera's QR, the server it
+     * Invitation (docs/client.md "Registration by invitation", Windows): a pasted link or the camera's Baukode, the server it
      * names ("Server: host"), the profile name; Continue checks the code on that server, and only then are the keys made
      * and the account registered with the code. The account then comes in as a transfer would, server included.
      */

@@ -73,9 +73,18 @@ internal interface TaoRepositoryHost {
     fun showAnd(repository: TaoRepository, work: suspend () -> Unit)
     /** Opens a `taos://` link in the account it is for. */
     fun openLink(link: String)
+    /**
+     * A contact's Baukode that `repository` read, with its server's `mark`: whether that account takes it. If not, it
+     * went to another account, or the person is asked or told. Null while the list of accounts is not known.
+     */
+    fun takesContactCode(repository: TaoRepository, link: String, mark: UByte): Boolean?
 }
 
-/** A contact link that names no server, on a device with several accounts: `slots` to choose from, the shown one first. */
+/** The slots of the accounts whose server has the `mark` of a contact's Baukode. */
+internal fun taoSlotsWithMark(accounts: List<TaoAccountEntry>, mark: UByte): List<String> =
+    accounts.filter { taoServerMark(it.serverUrl) == mark }.map { it.slot }
+
+/** A contact link or Baukode that may be for several of the device's accounts: `slots` to choose from, the shown one first. */
 internal data class TaoAccountChoice(val link: String, val slots: List<String>)
 
 /** The device's accounts as the app shows them. */
@@ -403,9 +412,24 @@ internal class TaoAccountsHost(
         when (fit.size) {
             0 -> say(app.getString(R.string.link_other_server, TaoServerAddress.displayHost(server.orEmpty())))
             1 -> openLink(value, fit.single().slot)
-            else -> mutableState.update { it.copy(choice = TaoAccountChoice(value, fit.map { entry -> entry.slot }.sortedByDescending { slot -> slot == it.shown })) }
+            else -> choose(value, fit.map { it.slot })
         }
     }
+
+    override fun takesContactCode(repository: TaoRepository, link: String, mark: UByte): Boolean? {
+        val accounts = state.value.accounts
+        if (accounts.isEmpty()) return null
+        val fit = taoSlotsWithMark(accounts, mark)
+        when (fit.size) {
+            0 -> say(app.getString(R.string.baukode_other_server))
+            1 -> if (fit.single() == repository.space.slot) return true else scope.launch { openLink(link, fit.single()) }
+            else -> choose(link, fit)
+        }
+        return false
+    }
+
+    private fun choose(link: String, slots: List<String>) =
+        mutableState.update { it.copy(choice = TaoAccountChoice(link, slots.sortedByDescending { slot -> slot == it.shown })) }
 
     /** The answer to [TaoAccountsState.choice], or the only account it could be. */
     suspend fun openLink(link: String, slot: String) {

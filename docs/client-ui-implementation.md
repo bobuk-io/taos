@@ -15,7 +15,7 @@ by screen, with the model in a file of its own.
 
 | File | Responsibility |
 | --- | --- |
-| `TaoS/TaoCore.swift` | protocol, crypto, payloads, causal ordering, QR payload parsing, Keychain wrapper, `TaoKeyFingerprint` |
+| `TaoS/TaoCore.swift` | protocol, crypto, payloads, causal ordering, parsing of scanned codes, Keychain wrapper, `TaoKeyFingerprint` |
 | `TaoS/TaoServerClient.swift` | HTTP client |
 | `TaoS/TaoUI.swift` | the design system: colour tokens, avatars, bubble and ensō shapes, grouping, date formatting, metrics, material/glass helpers |
 
@@ -185,7 +185,7 @@ The family scenario also has a group (docs/group-chats.md §6.11, `TaoGroupDemo`
 and Aunt Olga, a guest who is not a contact (her keys sit in the shared pin store). `chat:Family`
 with `-TaoSDemoComposer typing` is the timeline with a draft addressed to the bot (the "Assistant
 will read this…" line); `info:Family` is Group Info (the Mac's inspector); `-TaoSDemoStage
-memberCard` opens Aunt Olga's member card with the safety-code QR; `newgroup` is the admin's New
+memberCard` opens Aunt Olga's member card with the safety code's Baukode; `newgroup` is the admin's New
 Group sheet, its people the cast's.
 
 An unsupported route or flag prints `TaoS demo: route/flag '<x>' not supported yet` to stderr, so a

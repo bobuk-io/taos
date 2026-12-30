@@ -202,6 +202,58 @@
       ]
     },
     {
+      "id": "bauhaus",
+      "name": "Bauhaus",
+      "light": [
+        {
+          "id": "weimar",
+          "name": "Weimar",
+          "palette": {
+            "bg": "#ffffff",
+            "card": "#ffffff",
+            "surface": "#ececec",
+            "border": "#000000",
+            "text": "#000000",
+            "subtext": "#454545",
+            "primary": "#0048ba",
+            "red": "#e2001a",
+            "green": "#007a33",
+            "yellow": "#8a6500",
+            "blue": "#0048ba",
+            "purple": "#6a2c91",
+            "pink": "#c2185b",
+            "cyan": "#006d8f",
+            "incoming": "#ffd500",
+            "badge": "#e2001a"
+          }
+        }
+      ],
+      "dark": [
+        {
+          "id": "dessau",
+          "name": "Dessau",
+          "palette": {
+            "bg": "#000000",
+            "card": "#161616",
+            "surface": "#2a2a2a",
+            "border": "#ffffff",
+            "text": "#ffffff",
+            "subtext": "#d0d0d0",
+            "primary": "#ffd500",
+            "red": "#ff4b3e",
+            "green": "#3ecf72",
+            "yellow": "#ffd500",
+            "blue": "#6ea0ff",
+            "purple": "#c79bf2",
+            "pink": "#ff7fae",
+            "cyan": "#5cc8e8",
+            "incoming": "#0048ba",
+            "badge": "#e2001a"
+          }
+        }
+      ]
+    },
+    {
       "id": "catppuccin",
       "name": "Catppuccin",
       "light": [

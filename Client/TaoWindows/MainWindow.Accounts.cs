@@ -318,9 +318,10 @@ public sealed partial class MainWindow
 
     /**
      * Every taos:// link, from outside, pasted or scanned: an invitation or a transfer is one more account, a contact link
-     * goes to the account on its server, a safety code to the account it is about.
+     * goes to the account on its server, a safety code to the account it is about. <paramref name="mark"/>: the server mark
+     * of a contact's Baukode (docs/protocol.md "Baukode").
      */
-    internal async Task OpenLinkAsync(string value, bool scanned = false, bool fromCamera = false)
+    internal async Task OpenLinkAsync(string value, bool scanned = false, bool fromCamera = false, int? mark = null)
     {
         var target = _shown;
         try
@@ -334,7 +335,7 @@ public sealed partial class MainWindow
                     target = PageForTransfer(_shown, transfer.Value);
                     break;
                 case TaoLink.Bundle bundle:
-                    target = await PageForContactAsync(bundle);
+                    target = await PageForContactAsync(bundle, mark);
                     break;
                 case TaoLink.Safety safety:
                     if ((Holding(safety.FirstAccount) ?? Holding(safety.SecondAccount)) is { } owner) { Activate(owner); target = _shown; }
@@ -364,14 +365,13 @@ public sealed partial class MainWindow
         return owner;
     }
 
-    private async Task<MainPage?> PageForContactAsync(TaoLink.Bundle bundle)
+    private async Task<MainPage?> PageForContactAsync(TaoLink.Bundle bundle, int? mark)
     {
         var accounts = _pages.Where(page => page.AccountId is not null).ToList();
-        var there = bundle.Server is { } server
-            ? accounts.Where(page => EntryOf(page) is { } entry && TaoServerAddress.Same(entry.ServerUrl, server)).ToList() : accounts;
+        var there = accounts.Where(page => bundle.IsFor(page.ServerUrl ?? EntryOf(page)?.ServerUrl, mark)).ToList();
         if (there.Count == 0 && accounts.Count > 0)
         {
-            Tell(TaoText.Get("link_other_server", TaoServerAddress.Host(bundle.Server!)));
+            Tell(bundle.OtherServerNotice);
             return null;
         }
         var chosen = there.Count > 1 ? await ChooseAccountAsync(there) : there.FirstOrDefault() ?? _shown;

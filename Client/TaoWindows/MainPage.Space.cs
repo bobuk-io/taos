@@ -24,6 +24,7 @@ public sealed partial class MainPage
     /** The account is open, or known not to be. */
     internal Task Opened => _opened.Task;
     internal string? AccountId => _publicIdentity?.AccountId;
+    internal string? ServerUrl => _identityStore.StoredServerUrl;
     internal bool IsDamaged => _accountUnreadable is not null;
     /** No account, and nothing that says there was one: the next account may come here. */
     internal bool IsEmpty => _opened.Task.IsCompleted ? _identity is null && !IsDamaged : _isNewSpace;

@@ -47,7 +47,7 @@ struct TaoIOSAddContactsSheet: View {
                     Button {
                         model.scanContactBundleQR()
                     } label: {
-                        Label("Scan QR Code", systemImage: "qrcode.viewfinder")
+                        Label("Scan Baukode", systemImage: TaoCodeSymbol.scan)
                             // Fix round 1: inside a `Form` row SwiftUI resolves the automatic label
                             // style to title-only, so the glyph §4.5.1's wireframe draws vanished —
                             // and the same button on onboarding ④, which is not in a Form, kept it.
@@ -102,13 +102,13 @@ struct TaoIOSAddContactsSheet: View {
                     Button {
                         model.chooseContactBundleQRPhoto()
                     } label: {
-                        Label("Choose QR from Photos", systemImage: "photo.on.rectangle")
+                        Label("Choose Baukode from Photos", systemImage: "photo.on.rectangle")
                     }
 
                     Button {
                         model.chooseContactBundleQRFile()
                     } label: {
-                        Label("Choose QR File…", systemImage: "folder")
+                        Label("Choose Baukode File…", systemImage: "folder")
                     }
                 }
             }
@@ -142,6 +142,7 @@ struct TaoIOSAddContactsSheet: View {
             guard event != nil else { return }
             dismiss()
         }
+        .onChange(of: model.handedOverContactCodes) { dismiss() }
     }
 
     private func add() {
@@ -159,7 +160,7 @@ struct TaoIOSAddContactsSheet: View {
     }
 }
 
-/// The sheet wrapper; Settings pushes the same content as the "My QR Code" page, so there is one QR
+/// The sheet wrapper; Settings pushes the same content as the "My Baukode" page, so there is one QR
 /// screen, not two.
 struct TaoIOSShareContactSheet: View {
     @Bindable var model: TaoIOSModel
@@ -168,7 +169,7 @@ struct TaoIOSShareContactSheet: View {
     var body: some View {
         NavigationStack {
             TaoIOSShareContactContent(model: model)
-                .navigationTitle("My QR Code")
+                .navigationTitle("My Baukode")
                 .navigationBarTitleDisplayMode(.inline)
                 .taoIOSDemoStage("myqr-sheet")
                 .toolbar {
@@ -183,11 +184,11 @@ struct TaoIOSShareContactSheet: View {
     }
 }
 
-/// My QR Code — Share My Contact (design-spec §4.6, I-SHARE-01).
+/// My Baukode — Share My Contact (design-spec §4.6, I-SHARE-01).
 ///
 /// Step I6 changes three things and keeps everything else: the name is the **profile** name rather
 /// than `UIDevice.current.name` (G-14), the avatar is the real one instead of a generic glyph, and
-/// **Share QR** was added (`ShareLink(item: Image…)`, which is also how a QR reaches Photos — UX-64).
+/// **Share Baukode** was added (`ShareLink(item: Image…)`, which is also how the code reaches Photos — UX-64).
 /// The initial state is Loading, which is what removes the one-frame error flash M-SHARE-01 filed.
 struct TaoIOSShareContactContent: View {
     @Bindable var model: TaoIOSModel
@@ -214,7 +215,7 @@ struct TaoIOSShareContactContent: View {
                             error.nilIfEmpty
                                 ?? String(
                                     localized: "Connect to the server and try again.",
-                                    comment: "My QR Code failure description with no error text"
+                                    comment: "My Baukode failure description with no error text"
                                 )
                         )
                     )
@@ -244,8 +245,8 @@ struct TaoIOSShareContactContent: View {
                         Label("Share Link", systemImage: "square.and.arrow.up")
                     }
 
-                    if let image = TaoIOSQRCodeRenderer.image(from: bundle.qrPayload) {
-                        // §4.6: sharing the **picture** is what puts a QR into Photos, Messages or a
+                    if let image = TaoCodePicture(contact: bundle, server: model.serverURL)?.image.map(UIImage.init(cgImage:)) {
+                        // §4.6: sharing the **picture** is what puts the code into Photos, Messages or a
                         // printout; iOS had no way to do either before (UX-64).
                         ShareLink(
                             item: Image(uiImage: image),
@@ -254,7 +255,7 @@ struct TaoIOSShareContactContent: View {
                                 image: Image(uiImage: image)
                             )
                         ) {
-                            Label("Share QR", systemImage: "qrcode")
+                            Label("Share Baukode", systemImage: TaoCodeSymbol.baukode)
                         }
                     }
 
@@ -271,7 +272,7 @@ struct TaoIOSShareContactContent: View {
                         Label(
                             didCopy
                                 ? String(localized: "Copied ✓", comment: "Copy confirmation on the control")
-                                : String(localized: "Copy Link", comment: "My QR Code button"),
+                                : String(localized: "Copy Link", comment: "My Baukode button"),
                             systemImage: didCopy ? "checkmark" : "doc.on.doc"
                         )
                     }
@@ -303,17 +304,8 @@ struct TaoIOSShareContactContent: View {
                     .foregroundStyle(.secondary)
             }
 
-            if let image = TaoIOSQRCodeRenderer.image(from: bundle.qrPayload) {
-                Image(uiImage: image)
-                    .interpolation(.none)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(maxWidth: 240, maxHeight: 240)
-                    .padding(16)
-                    .background(TaoUIColor.qrCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .shadow(color: .black.opacity(0.08), radius: 12, y: 4)
-                    .accessibilityLabel("My TaoS contact QR code")
-                    .accessibilityIgnoresInvertColors()
+            if let picture = TaoCodePicture(contact: bundle, server: model.serverURL) {
+                TaoCodeCard(picture: picture, side: 240, label: Text("My TaoS contact Baukode"))
             }
 
             Text("Ask a family member to scan this code in TaoS.")
@@ -778,7 +770,7 @@ struct TaoIOSForwardPicker: View {
                     Text("No contacts yet")
                         .font(.headline)
                 } description: {
-                    Text("Add the people you want to talk to, or show them your QR code.")
+                    Text("Add the people you want to talk to, or show them your Baukode.")
                 }
             } else {
                 ContentUnavailableView.search(text: searchText)

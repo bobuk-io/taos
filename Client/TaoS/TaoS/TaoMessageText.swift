@@ -410,7 +410,7 @@ struct LargePlainMessageText: View {
     }
 
     private var bubbleColor: Color {
-        isOutgoing ? TaoUIColor.outgoingBubble : TaoUIColor.incomingBubble
+        isOutgoing ? TaoUIColor.outgoingBubble : TaoUIColor.messageFill
     }
 
     private var collapsedPreview: String {

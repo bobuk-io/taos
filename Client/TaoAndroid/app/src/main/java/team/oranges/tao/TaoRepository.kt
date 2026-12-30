@@ -2210,7 +2210,7 @@ internal class TaoRepository(val space: TaoAccountScope, private val accounts: T
         return taoSafetyCode(current.own.signingPublicKey, current.own.encryptionPublicKey, contact.signingPublicKey, contact.encryptionPublicKey)
     }
 
-    /** The QR of Contact Info: `taos://safety-code/{own}/{contact}/{digits}`. */
+    /** The Baukode of Contact Info: `taos://safety-code/{own}/{contact}/{digits}`. */
     fun safetyCodeLink(contactId: String): String? {
         val current = session ?: return null
         return safetyCode(contactId)?.let { TaoKeyPinning.link(current.accountId, contactId, it) }
@@ -4356,7 +4356,7 @@ internal class TaoRepository(val space: TaoAccountScope, private val accounts: T
         return taoSafetyCode(current.own.signingPublicKey, current.own.encryptionPublicKey, keys.signingPublicKey, keys.encryptionPublicKey)
     }
 
-    /** The QR of a member's card: `taos://safety-code/{own}/{member}/{digits}`. */
+    /** The Baukode of a member's card: `taos://safety-code/{own}/{member}/{digits}`. */
     suspend fun memberSafetyCodeLink(accountId: String): String? {
         val current = session ?: return null
         return memberSafetyCode(accountId)?.let { TaoKeyPinning.link(current.accountId, accountId, it) }
@@ -4929,6 +4929,19 @@ internal class TaoRepository(val space: TaoAccountScope, private val accounts: T
      */
     suspend fun addContact(input: String): String? = detached { addContactNow(input) }
 
+    /**
+     * [addContact] for a scanned code. The `mark` of a contact's Baukode says which server it is for (docs/protocol.md
+     * "Baukode", "The server mark"): another account may be the one, and with none here no server is asked.
+     */
+    suspend fun addScannedContact(link: String, mark: UByte?): String? {
+        val current = session ?: return null
+        if (mark == null) return addContact(link)
+        val takes = host?.takesContactCode(this, link, mark) ?: (taoServerMark(current.serverUrl) == mark).also { own ->
+            if (!own) emit(appContext.getString(R.string.baukode_other_server))
+        }
+        return if (takes) addContact(link) else null
+    }
+
     /** A one-line message for the snackbar of the app. */
     fun notify(text: String) {
         emit(text)
@@ -4974,7 +4987,7 @@ internal class TaoRepository(val space: TaoAccountScope, private val accounts: T
 
     /** Puts `added` in the roster and the chats, as a contact link does, and says so. Returns the first one, to open its chat. */
     private suspend fun addPeople(current: TaoSession, added: List<TaoContact>, bundleCode: String? = null): String? {
-        // docs/client.md "Contact Requests", "One QR is enough": the bundle's code makes its issuer's
+        // docs/client.md "Contact Requests", "One scan is enough": the bundle's code makes its issuer's
         // acceptance automatic, and the IAM that follows lets their client discover us.
         val accepted = HashSet<String>()
         for (person in added) {
@@ -5276,7 +5289,7 @@ internal class TaoRepository(val space: TaoAccountScope, private val accounts: T
     suspend fun serverInfo(): TaoServerInfo = (session ?: error("Import your Tao account first.")).server.serverInfo()
 
     /**
-     * The QR that moves this account to another device (the Apple clients' transfer QR), made now:
+     * The code that moves this account to another device (the Apple clients' transfer code), made now:
      * it carries the private keys and moves the account for ten minutes (docs/protocol.md "Account Transfer QR").
      */
     suspend fun transferQr(): TaoTransferQr? {

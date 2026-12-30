@@ -2,13 +2,11 @@ package team.oranges.tao
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -63,9 +61,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -82,22 +77,16 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.EncodeHintType
-import com.google.zxing.common.BitMatrix
-import com.google.zxing.qrcode.QRCodeWriter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.ZoneId
@@ -109,7 +98,7 @@ import java.util.Locale
 private enum class TaoSettingsPage { APPEARANCE, PROFILE, KEY_FINGERPRINT, SERVER_INFO, CONNECTION, STORAGE, DEVICES, BLOCKED, GROUPS }
 
 /**
- * Settings (docs/client-ui.md §4.16.1): the profile and My QR Code, then Chats, Files,
+ * Settings (docs/client-ui.md §4.16.1): the profile and My Baukode, then Chats, Files,
  * Notifications, Account and Advanced. A row with a chevron opens its page over the root, as the
  * iPhone pushes one; Back returns.
  */
@@ -191,7 +180,7 @@ private fun TaoSettingsRoot(state: TaoAppState, repository: TaoRepository, modif
                     TaoChevron()
                 }
                 TaoAccountsSettingsRow()
-                TaoSettingsRow(stringResource(R.string.my_qr_code), icon = TaoIcons.QrCode) {
+                TaoSettingsRow(stringResource(R.string.my_baukode), icon = TaoIcons.Baukode) {
                     sharing = true
                     scope.launch { repository.shareContactLink() }
                 }
@@ -297,11 +286,13 @@ private fun TaoSettingsRoot(state: TaoAppState, repository: TaoRepository, modif
         val offer = shown.offer
         if (offer != null) TaoTransferOfferDialog(offer, repository, onExpired = { transferQr = null; transferExpired = true }) { transferQr = null }
         else AlertDialog(
+            modifier = taoCodeDialogModifier, properties = taoCodeDialogProperties,
             onDismissRequest = { transferQr = null },
             title = { Text(stringResource(R.string.transfer_title)) },
             text = {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                    TaoQrCode(shown.link, 240.dp)
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                    TaoCode(TaoCodeContent(shown.link), 320.dp, stringResource(R.string.transfer_title))
                     Text(stringResource(R.string.transfer_scan_hint), fontSize = 13.sp, color = colors.incomingSecondary)
                     Text(stringResource(R.string.transfer_lifetime), fontSize = 13.sp, color = colors.incomingSecondary)
                 }
@@ -913,11 +904,11 @@ private fun TaoStoragePage(repository: TaoRepository, modifier: Modifier, onBack
     )
 }
 
-// MARK: My QR Code
+// MARK: My Baukode
 
 /**
- * My QR Code (docs/client-ui.md §4.6): this account's card — avatar, name, short id — with its
- * contact code, and Share Link, Share QR (the picture, for Photos, a chat or a printout) and Copy
+ * My Baukode (docs/client-ui.md §4.6): this account's card — avatar, name, short id — with its
+ * contact code, and Share Link, Share Baukode (the picture, for Photos, a chat or a printout) and Copy
  * Link, which says "Copied ✓" on itself. Settings and New Chat open it.
  */
 @Composable
@@ -930,7 +921,7 @@ internal fun TaoContactLinkDialog(state: TaoAppState, repository: TaoRepository,
     LaunchedEffect(copied) { if (copied) { delay(2_000); copied = false } }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.my_qr_code)) },
+        title = { Text(stringResource(R.string.my_baukode)) },
         text = {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -938,16 +929,17 @@ internal fun TaoContactLinkDialog(state: TaoAppState, repository: TaoRepository,
                 Text(state.ownName.ifBlank { stringResource(R.string.unnamed_account) }, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
                     color = colors.incomingText, textAlign = TextAlign.Center)
                 Text(taoShortAccount(state.accountId.orEmpty()), fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = colors.incomingSecondary)
-                if (link == null) CircularProgressIndicator(Modifier.padding(vertical = 24.dp))
+                val code = remember(link, state.serverUrl) { link?.let { TaoCodeContent.contact(it, state.serverUrl) } }
+                if (link == null || code == null) CircularProgressIndicator(Modifier.padding(vertical = 24.dp))
                 else {
-                    TaoQrCode(link, 220.dp)
-                    Text(stringResource(R.string.my_qr_hint), fontSize = 13.sp, color = colors.incomingSecondary, textAlign = TextAlign.Center)
+                    TaoCode(code, 240.dp, stringResource(R.string.baukode_contact_label))
+                    Text(stringResource(R.string.my_baukode_hint), fontSize = 13.sp, color = colors.incomingSecondary, textAlign = TextAlign.Center)
                     Column(Modifier.fillMaxWidth()) {
                         TaoSettingsRow(stringResource(R.string.share_link), icon = Icons.Filled.Share, chevron = false) { taoShareContactLink(context, link) }
-                        TaoSettingsRow(stringResource(R.string.share_qr), icon = TaoIcons.QrCode, chevron = false) {
+                        TaoSettingsRow(stringResource(R.string.share_baukode), icon = TaoIcons.Baukode, chevron = false) {
                             scope.launch {
-                                val png = withContext(Dispatchers.Default) { taoQrPng(link) }
-                                taoShareFile(context, TaoSharedFile(png, "tao-contact-qr.png", "image/png"))
+                                val png = withContext(Dispatchers.Default) { code.png() }
+                                taoShareFile(context, TaoSharedFile(png, "taos-contact.png", "image/png"))
                             }
                         }
                         TaoSettingsRow(stringResource(if (copied) R.string.copied else R.string.copy_link), icon = if (copied) TaoIcons.Done else TaoIcons.Copy,
@@ -962,32 +954,4 @@ internal fun TaoContactLinkDialog(state: TaoAppState, repository: TaoRepository,
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.done)) } }
     )
-}
-
-private fun taoQrMatrix(content: String): BitMatrix = QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, 0, 0, mapOf(EncodeHintType.MARGIN to 2))
-
-/** A QR code on white, with its quiet zone, in both appearances. */
-@Composable
-internal fun TaoQrCode(content: String, size: Dp) {
-    val matrix = remember(content) { taoQrMatrix(content) }
-    Canvas(Modifier.size(size).clip(RoundedCornerShape(12.dp)).background(Color.White)) {
-        val cell = this.size.width / matrix.width
-        for (y in 0 until matrix.height) for (x in 0 until matrix.width) {
-            if (matrix[x, y]) drawRect(Color.Black, topLeft = Offset(x * cell, y * cell), size = Size(cell + 0.5f, cell + 0.5f))
-        }
-    }
-}
-
-/** The code as a PNG picture, black on white with its quiet zone, `modulePx` pixels a module: what Share QR hands on. */
-internal fun taoQrPng(content: String, modulePx: Int = 16): ByteArray {
-    val matrix = taoQrMatrix(content)
-    val pixels = IntArray(matrix.width * modulePx * matrix.height * modulePx)
-    val width = matrix.width * modulePx
-    for (y in 0 until matrix.height * modulePx) for (x in 0 until width) {
-        pixels[y * width + x] = if (matrix[x / modulePx, y / modulePx]) android.graphics.Color.BLACK else android.graphics.Color.WHITE
-    }
-    val bitmap = Bitmap.createBitmap(pixels, width, matrix.height * modulePx, Bitmap.Config.ARGB_8888)
-    return try {
-        ByteArrayOutputStream().use { out -> check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)); out.toByteArray() }
-    } finally { bitmap.recycle() }
 }

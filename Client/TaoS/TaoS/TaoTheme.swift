@@ -149,20 +149,25 @@ nonisolated struct TaoThemePalette: Equatable, Sendable, Decodable {
     var purple: TaoRGB
     var pink: TaoRGB
     var cyan: TaoRGB
+    /// The incoming bubble when it is not a card, and the unread badge when it is not the accent; a theme
+    /// that names them keeps `text`, `subtext` and `primary` readable on `incoming`.
+    var incoming: TaoRGB?
+    var badge: TaoRGB?
 
     private enum CodingKeys: String, CodingKey {
         case bg, card, surface, border, text, subtext, primary, red, green, yellow, blue, purple, pink, cyan
+        case incoming, badge
     }
 
     init(
         bg: TaoRGB, card: TaoRGB, surface: TaoRGB, border: TaoRGB, text: TaoRGB, subtext: TaoRGB,
         primary: TaoRGB, red: TaoRGB, green: TaoRGB, yellow: TaoRGB, blue: TaoRGB, purple: TaoRGB,
-        pink: TaoRGB, cyan: TaoRGB
+        pink: TaoRGB, cyan: TaoRGB, incoming: TaoRGB? = nil, badge: TaoRGB? = nil
     ) {
         self.bg = bg; self.card = card; self.surface = surface; self.border = border
         self.text = text; self.subtext = subtext; self.primary = primary; self.red = red
         self.green = green; self.yellow = yellow; self.blue = blue; self.purple = purple
-        self.pink = pink; self.cyan = cyan
+        self.pink = pink; self.cyan = cyan; self.incoming = incoming; self.badge = badge
     }
 
     init(from decoder: Decoder) throws {
@@ -181,7 +186,9 @@ nonisolated struct TaoThemePalette: Equatable, Sendable, Decodable {
             border: try color(.border), text: try color(.text), subtext: try color(.subtext),
             primary: try color(.primary), red: try color(.red), green: try color(.green),
             yellow: try color(.yellow), blue: try color(.blue), purple: try color(.purple),
-            pink: try color(.pink), cyan: try color(.cyan)
+            pink: try color(.pink), cyan: try color(.cyan),
+            incoming: container.contains(.incoming) ? try color(.incoming) : nil,
+            badge: container.contains(.badge) ? try color(.badge) : nil
         )
     }
 }
@@ -390,11 +397,12 @@ nonisolated struct TaoCustomPalette: Equatable, Hashable, Sendable, Codable {
         set { self[keyPath: role.keyPath] = newValue }
     }
 
-    /// `base` with these seven colours: its hues stay.
+    /// `base` with these seven colours: its hues stay, its own bubble and badge colours do not.
     func applied(to base: TaoThemePalette) -> TaoThemePalette {
         var out = base
         out.bg = bg; out.card = card; out.surface = surface; out.border = border
         out.text = text; out.subtext = subtext; out.primary = primary
+        out.incoming = nil; out.badge = nil
         return out
     }
 }
@@ -562,6 +570,9 @@ nonisolated struct TaoAppearanceSettings: Equatable, Sendable {
 nonisolated enum TaoThemeToken: String, CaseIterable, Sendable {
     case accentFill, accentText, onAccent, outgoingBubble, outgoingSecondary
     case incomingBubble, incomingStroke, incomingText, incomingSecondary
+    /// The incoming message bubble alone (`incomingBubble` is also the composer, toasts and buttons), and the
+    /// unread badge.
+    case messageFill, badgeFill, onBadge
     case chatBackground, glassEdge, bannerBackground, bannerStroke
     case unreadBandFill, unreadBandHairline, highlightFlash
     case kindBadgeFill, kindBadgeText, draftLabel
@@ -624,6 +635,7 @@ nonisolated enum TaoThemeDerivation {
             color.readable(on: backgrounds, toward: text, ratio: hueRatio)
         }
         let red = hue(p.red)
+        let badge = p.badge ?? accentFill
 
         return [
             .accentFill: accentFill.rgba(),
@@ -632,6 +644,9 @@ nonisolated enum TaoThemeDerivation {
             .outgoingBubble: accentFill.rgba(),
             .outgoingSecondary: onAccent.rgba(alpha: increaseContrast ? 1 : (dark ? 0.92 : 0.85)),
             .incomingBubble: p.card.rgba(),
+            .messageFill: (p.incoming ?? p.card).rgba(),
+            .badgeFill: badge.rgba(),
+            .onBadge: badge.bestForeground(from: [p.bg, baseText, .white, .black]).rgba(),
             .incomingStroke: increaseContrast ? baseText.rgba(alpha: 0.35) : p.border.rgba(),
             .incomingText: text.rgba(),
             .incomingSecondary: secondary.rgba(),
@@ -650,7 +665,7 @@ nonisolated enum TaoThemeDerivation {
             .reactionChipMineStroke: accentText.rgba(),
             .codeBackgroundIncoming: baseText.rgba(alpha: 0.08),
             .codeBackgroundOutgoing: onAccent.rgba(alpha: 0.16),
-            .copyChipIncoming: hue(p.red, on: [p.card]).rgba(),
+            .copyChipIncoming: hue(p.red, on: [p.incoming ?? p.card]).rgba(),
             .copyChipOutgoing: p.red.readable(on: accentFill, toward: onAccent, ratio: hueRatio).rgba(),
             .softAccentFill: p.bg.mixed(with: p.primary, 0.14).rgba(),
             .online: hue(p.green).rgba(),
@@ -694,6 +709,8 @@ nonisolated enum TaoThemeDerivation {
         .outgoingBubble: .init(light: 0x1E332AFF, dark: 0x1F3A30FF, contrastLight: 0x15261FFF, contrastDark: 0x183027FF),
         .outgoingSecondary: .init(light: 0xC4D4CCFF, dark: 0xB5C9BFFF, contrastLight: 0xFFFFFFFF, contrastDark: 0xFFFFFFFF),
         .incomingBubble: .init(light: 0xFFFFFFFF, dark: 0x1B1E1CFF, contrastLight: 0xFFFFFFFF, contrastDark: 0x202422FF),
+        .messageFill: .init(light: 0xFFFFFFFF, dark: 0x1B1E1CFF, contrastLight: 0xFFFFFFFF, contrastDark: 0x202422FF),
+        .badgeFill: .init(light: 0x234B3AFF, dark: 0x2C5E49FF, contrastLight: 0x18382BFF, contrastDark: 0x214A39FF),
         .incomingStroke: .init(light: 0x191B1A1A, dark: 0xEEF0EC1C, contrastLight: 0x191B1A38, contrastDark: 0xEEF0EC3D),
         .incomingText: .init(light: 0x191B1AFF, dark: 0xEEF0ECFF, contrastLight: 0x0B0D0CFF, contrastDark: 0xFFFFFFFF),
         .incomingSecondary: .init(light: 0x5D625EFF, dark: 0x98A09AFF, contrastLight: 0x3F4440FF, contrastDark: 0xBAC2BCFF),
@@ -752,6 +769,7 @@ nonisolated struct TaoThemeTokens: @unchecked Sendable {
         dynamic: TaoThemeDerivation.house,
         overrides: [
             .onAccent: .white,
+            .onBadge: .white,
             .online: .green,
             .connecting: .orange,
             .offline: .red,

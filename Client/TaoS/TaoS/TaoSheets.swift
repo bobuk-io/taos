@@ -72,12 +72,11 @@ struct ShareContactView: View {
                 .textSelection(.enabled)
         }
 
-        if let image = QRCodeRenderer.image(from: bundle.qrPayload) {
-            TaoQRCard(image: image, size: 240)
-                .accessibilityLabel("My TaoS contact QR code")
+        if let picture = TaoCodePicture(contact: bundle, server: model.serverURL) {
+            TaoCodeCard(picture: picture, side: 240, label: Text("My TaoS contact Baukode"))
         }
 
-        Text("Ask another TaoS user to scan this QR code. Your contact will be added to their roster.")
+        Text("Ask another TaoS user to scan this Baukode. Your contact will be added to their roster.")
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
             .frame(maxWidth: 380)
@@ -108,7 +107,7 @@ struct ShareContactView: View {
             Button {
                 model.saveContactShareQRImage()
             } label: {
-                Label("Save QR…", systemImage: "square.and.arrow.down")
+                Label("Save Baukode…", systemImage: "square.and.arrow.down")
             }
         }
     }
@@ -201,13 +200,13 @@ struct AddContactView: View {
 
                 Section("From a Picture") {
                     PhotosPicker(selection: $selectedBundleQRPhotoItem, matching: .images) {
-                        Label("Choose QR from Photos", systemImage: "photo.on.rectangle")
+                        Label("Choose Baukode from Photos", systemImage: "photo.on.rectangle")
                     }
 
                     Button {
                         isChoosingBundleQRFile = true
                     } label: {
-                        Label("Choose QR File…", systemImage: "folder")
+                        Label("Choose Baukode File…", systemImage: "folder")
                     }
                 }
 
@@ -273,7 +272,7 @@ struct AddContactView: View {
                     Task { await model.addContactBundleFromQRImage(from: url) }
                 }
             case .failure(let error):
-                model.report(String(localized: "QR file picker failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
+                model.report(String(localized: "Code file picker failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
             }
         }
         .onChange(of: selectedBundleQRPhotoItem) {
@@ -672,7 +671,7 @@ struct TaoInviteSheet: View {
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
 
-            // §4.22.1: without an account no server is set — the link or its QR names it. An account
+            // §4.22.1: without an account no server is set — the link or its Baukode names it. An account
             // whose registration was refused keeps its server, and a bare code is taken for it.
             if let current = refusedAccountServer {
                 Text(String(
@@ -681,7 +680,7 @@ struct TaoInviteSheet: View {
                 ))
                 .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text(String(localized: "Scan the invitation's QR code or paste the invitation code or link.", comment: "invite_body"))
+                Text(String(localized: "Scan the invitation's Baukode or paste the invitation code or link.", comment: "invite_body"))
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -706,7 +705,7 @@ struct TaoInviteSheet: View {
                     problem = nil
                 }
 
-                Button(String(localized: "Choose QR Image…", comment: "Invitation sheet: read the invitation's QR from an image file")) {
+                Button(String(localized: "Choose Baukode Image…", comment: "Invitation sheet: read the invitation's code from an image file")) {
                     isChoosingQRImage = true
                 }
             }
@@ -749,13 +748,13 @@ struct TaoInviteSheet: View {
         .onChange(of: model.inviteLinkDraft) { takeLinkDraft() }
         .fileImporter(isPresented: $isChoosingQRImage, allowedContentTypes: [.image], allowsMultipleSelection: false) { result in
             guard case .success(let urls) = result, let url = urls.first else { return }
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            guard let text = try? QRCodeImageReader.read(from: url) else {
-                problem = String(localized: "No QR code was found in that image.", comment: "Invitation sheet: the chosen image has no QR")
-                return
+            Task {
+                do {
+                    code = try await TaoCodeReader.read(imageAt: url).text
+                } catch {
+                    problem = TaoScanError.noCode.localizedDescription
+                }
             }
-            code = text
         }
     }
 

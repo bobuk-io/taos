@@ -191,11 +191,11 @@ public sealed partial class MainPage : Page
     private async void Connect_Click(object sender, RoutedEventArgs eventArgs) => await GuardAsync(() => ConnectAccountAsync());
 
     /**
-     * Every transfer link and QR — Settings › Connect another account…, onboarding, a taos://transfer-account link, a
-     * scanned QR — comes through here (docs/client-ui.md §4.18). The payload is read first: a broken or expired one
+     * Every transfer link and code — Settings › Connect another account…, onboarding, a taos://transfer-account link, a
+     * scanned code — comes through here (docs/client-ui.md §4.18). The payload is read first: a broken or expired one
      * fails at once; then the transfer asks whenever it would change the account, its keys or its server here, or is
      * a link on a PC with no account (MainPage.Transfer.cs, docs/protocol.md "Account Transfer QR", "Confirmation").
-     * <paramref name="scanned"/>: the camera scanner or a QR picture; <paramref name="madeHere"/>: the account the
+     * <paramref name="scanned"/>: the camera scanner or a picture of the code; <paramref name="madeHere"/>: the account the
      * invitation dialog has just registered, which asks nothing.
      */
     private async Task ConnectAccountAsync(bool scanned = false, bool madeHere = false, string? payload = null)
@@ -686,7 +686,7 @@ public sealed partial class MainPage : Page
                 AcceptsReturn = true,
                 FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Consolas")
             });
-            content.Children.Add(await QrImageAsync(TaoKeyPinning.Link(_publicIdentity!.AccountId, contact.AccountId, safetyCode)));
+            content.Children.Add(await CodeImageAsync(TaoKeyPinning.Link(_publicIdentity!.AccountId, contact.AccountId, safetyCode), LargeCodeSize));
             content.Children.Add(new TextBlock
             {
                 Text = TaoText.Get("safety_compare", contact.DisplayName),
@@ -4582,7 +4582,7 @@ public sealed class TaoMessageViewModel : INotifyPropertyChanged
         BubbleMaxWidth = IsOutgoing ? 680 : double.PositiveInfinity;
         var darkTheme = theme == ElementTheme.Dark;
         var tokens = MainPage.CurrentThemeTokens(darkTheme);
-        BubbleBackgroundBrush = CreateBrush(IsOutgoing ? tokens.OutgoingBubble : tokens.IncomingBubble);
+        BubbleBackgroundBrush = CreateBrush(IsOutgoing ? tokens.OutgoingBubble : tokens.MessageFill);
         ChatBackgroundBrush = CreateBrush(tokens.ChatBackground);
         BubbleStrokeBrush = CreateBrush(IsOutgoing ? tokens.OutgoingStroke : tokens.IncomingStroke);
         BubbleTextBrush = CreateBrush(IsOutgoing ? tokens.OutgoingText : tokens.IncomingText);

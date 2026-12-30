@@ -120,7 +120,7 @@ internal data class TaoTransferQuestion(
 }
 
 /**
- * The transfer QR this phone shows (docs/protocol.md "Account Transfer QR"): it moves the account for
+ * The transfer code this phone shows (docs/protocol.md "Account Transfer QR"): it moves the account for
  * ten minutes from `madeAt` (the wall clock, as the payload's `created_at`), and is hidden once they are
  * up; showing it again makes a new one. A clock set back past the importers' leeway hides it too.
  * On a broker with `transfer-v2` it is a rendezvous's invitation instead ([offer], docs/protocol.md "Account

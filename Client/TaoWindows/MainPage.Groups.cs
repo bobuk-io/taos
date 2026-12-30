@@ -921,7 +921,7 @@ public sealed partial class MainPage
 
         void ShowMain() { root.Children.Clear(); root.Children.Add(MainView()); }
 
-        // The member card (docs/group-chats.md §4.2): name, account id, safety code and QR, verified, a held key, Message.
+        // The member card (docs/group-chats.md §4.2): name, account id, safety code and Baukode, verified, a held key, Message.
         bool ShowMember(string accountId)
         {
             root.Children.Clear();
@@ -938,12 +938,12 @@ public sealed partial class MainPage
             {
                 root.Children.Add(new TextBox { Header = TaoText.Get("group_safety_code"), Text = TaoKeyPinning.Formatted(digits), IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap });
                 root.Children.Add(new TextBlock { Text = TaoText.Get("group_safety_hint"), Opacity = 0.7, TextWrapping = TextWrapping.Wrap });
-                var qr = new ContentControl();
-                root.Children.Add(qr);
-                _ = LoadQrAsync();
-                async Task LoadQrAsync()
+                var baukode = new ContentControl();
+                root.Children.Add(baukode);
+                _ = LoadBaukodeAsync();
+                async Task LoadBaukodeAsync()
                 {
-                    try { qr.Content = await QrImageAsync(TaoKeyPinning.Link(own, accountId, digits)); } catch (Exception) { }
+                    try { baukode.Content = await CodeImageAsync(TaoKeyPinning.Link(own, accountId, digits), LargeCodeSize); } catch (Exception) { }
                 }
                 var verify = new Button { Content = TaoText.Get(keys.VerifiedAt is null ? "group_mark_verified" : "group_unmark_verified") };
                 verify.Click += async (_, _) =>

@@ -228,13 +228,13 @@ internal fun TaoChatListScreen(
         searching = false; query = ""
         onContactInfo(contactId)
     }
-    fun showMyQrCode() {
+    fun showMyBaukode() {
         sharing = true
         scope.launch { repository.shareContactLink() }
     }
     fun scanContact() = scanQr { value ->
-        when (val payload = TaoQrPayload.parse(value)) {
-            is TaoQrPayload.Contact -> scope.launch { repository.addContact(payload.link)?.let(::open) }
+        when (val payload = value.payload()) {
+            is TaoQrPayload.Contact -> scope.launch { repository.addScannedContact(payload.link, value.mark)?.let(::open) }
             else -> repository.notify(taoQrProblem(context, payload, forContact = true))
         }
     }
@@ -287,8 +287,8 @@ internal fun TaoChatListScreen(
                             DropdownMenu(expanded = quickActions, onDismissRequest = { quickActions = false }) {
                                 DropdownMenuItem(text = { Text(stringResource(R.string.add_contact)) }, leadingIcon = { Icon(TaoIcons.PersonAdd, null) },
                                     onClick = { quickActions = false; adding = true })
-                                DropdownMenuItem(text = { Text(stringResource(R.string.my_qr_code)) }, leadingIcon = { Icon(TaoIcons.QrCode, null) },
-                                    onClick = { quickActions = false; showMyQrCode() })
+                                DropdownMenuItem(text = { Text(stringResource(R.string.my_baukode)) }, leadingIcon = { Icon(TaoIcons.Baukode, null) },
+                                    onClick = { quickActions = false; showMyBaukode() })
                                 HorizontalDivider(color = TaoTheme.colors.separator)
                                 DropdownMenuItem(text = { Text(stringResource(R.string.history_search)) }, leadingIcon = { Icon(Icons.Filled.Search, null) },
                                     onClick = { quickActions = false; onSearchMessages() })
@@ -339,7 +339,7 @@ internal fun TaoChatListScreen(
                     Text(stringResource(R.string.contacts_no_results, query.trim()), color = TaoTheme.colors.incomingSecondary, fontSize = 15.sp,
                         textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(32.dp))
                 } else if (state.chats.isEmpty() && state.contactRequests.isEmpty() && state.systemFeed == null) item(key = "empty") {
-                    TaoChatsEmpty(state, onAddContact = { adding = true }, onMyQrCode = ::showMyQrCode)
+                    TaoChatsEmpty(state, onAddContact = { adding = true }, onMyBaukode = ::showMyBaukode)
                 }
             }
         }
@@ -353,7 +353,7 @@ internal fun TaoChatListScreen(
         onOpen = { directory = false; open(it) },
         onContactInfo = { directory = false; showContactInfo(it.accountId) },
         onAddContact = { directory = false; adding = true },
-        onMyQrCode = { directory = false; showMyQrCode() },
+        onMyBaukode = { directory = false; showMyBaukode() },
         onScan = { directory = false; scanContact() },
         onPin = { contact, pinned -> scope.launch { repository.setChatPinned(contact.accountId, pinned) } },
         onTalk = { directory = false; searching = false; query = ""; talk(it.accountId) },
@@ -413,10 +413,10 @@ private fun TaoChatSearchField(query: String, onQuery: (String) -> Unit, onSubmi
 
 /**
  * No chats (docs/client-ui.md §4.3.1 "States"): while the first sync runs, a spinner — never "No
- * Chats Yet" — then Add Contact and Show My QR Code.
+ * Chats Yet" — then Add Contact and Show My Baukode.
  */
 @Composable
-private fun TaoChatsEmpty(state: TaoAppState, onAddContact: () -> Unit, onMyQrCode: () -> Unit) {
+private fun TaoChatsEmpty(state: TaoAppState, onAddContact: () -> Unit, onMyBaukode: () -> Unit) {
     val colors = TaoTheme.colors
     Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (taoIsUpdating(state)) {
@@ -428,17 +428,17 @@ private fun TaoChatsEmpty(state: TaoAppState, onAddContact: () -> Unit, onMyQrCo
         Text(stringResource(R.string.chats_empty_title), fontWeight = FontWeight.SemiBold, fontSize = 18.sp, modifier = Modifier.semantics { heading() })
         Text(stringResource(R.string.chats_empty), color = colors.incomingSecondary, textAlign = TextAlign.Center)
         Button(onClick = onAddContact) { Text(stringResource(R.string.add_contact)) }
-        OutlinedButton(onClick = onMyQrCode) { Text(stringResource(R.string.show_my_qr_code)) }
+        OutlinedButton(onClick = onMyBaukode) { Text(stringResource(R.string.show_my_baukode)) }
     }
 }
 
 /** Why a scanned code does nothing here (I-QR-03 of the Apple clients: the wrong kind is refused, with a reason). */
 internal fun taoQrProblem(context: android.content.Context, payload: TaoQrPayload, forContact: Boolean): String = context.getString(when (payload) {
-    is TaoQrPayload.Transfer -> R.string.qr_transfer_not_contact
-    is TaoQrPayload.Contact -> if (forContact) R.string.qr_unsupported else R.string.qr_contact_not_transfer
-    TaoQrPayload.KeyExport -> R.string.qr_key_export
+    is TaoQrPayload.Transfer -> R.string.baukode_transfer_not_contact
+    is TaoQrPayload.Contact -> if (forContact) R.string.baukode_unsupported else R.string.baukode_contact_not_transfer
+    TaoQrPayload.KeyExport -> R.string.baukode_key_export
     is TaoQrPayload.Invite -> if (forContact) R.string.invite_not_contact else R.string.invite_already_have_account
-    TaoQrPayload.Unsupported -> R.string.qr_unsupported
+    TaoQrPayload.Unsupported -> R.string.baukode_unsupported
 })
 
 /** The first sync since launch still runs, and nothing has failed yet (docs/client-ui.md §4.21 "Updating…"). */
@@ -538,9 +538,9 @@ private fun TaoChatRow(
                         if (unread) {
                             Spacer(Modifier.width(8.dp))
                             Box(Modifier.padding(top = 2.dp).defaultMinSize(minWidth = 22.dp, minHeight = 22.dp).clip(CircleShape)
-                                .background(if (muted) colors.incomingSecondary else colors.accentFill)
+                                .background(if (muted) colors.incomingSecondary else colors.badgeFill)
                                 .padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
-                                Text(if (summary.unread > 99) "99+" else summary.unread.toString(), color = if (muted) colors.paper else colors.onAccent, fontSize = 12.sp,
+                                Text(if (summary.unread > 99) "99+" else summary.unread.toString(), color = if (muted) colors.paper else colors.onBadge, fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold)
                             }
                         }
@@ -807,9 +807,9 @@ internal fun TaoAddContactDialog(onDismiss: () -> Unit, onScan: () -> Unit, onAd
                 OutlinedTextField(value, { value = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.add_contact_field)) }, shape = RoundedCornerShape(12.dp))
                 OutlinedButton(onClick = onScan, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
-                    Icon(TaoIcons.QrScan, contentDescription = null, tint = TaoTheme.colors.accentText, modifier = Modifier.size(18.dp))
+                    Icon(TaoIcons.BaukodeScan, contentDescription = null, tint = TaoTheme.colors.accentText, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.qr_scan), color = TaoTheme.colors.accentText)
+                    Text(stringResource(R.string.baukode_scan), color = TaoTheme.colors.accentText)
                 }
             }
         },

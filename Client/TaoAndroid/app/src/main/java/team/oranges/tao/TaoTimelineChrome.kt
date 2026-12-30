@@ -151,9 +151,9 @@ internal fun TaoFloatingDay(day: LocalDate?, modifier: Modifier = Modifier) {
 /** The count on the jump button and the reply pill. */
 @Composable
 private fun TaoCountBadge(count: Int, modifier: Modifier = Modifier) {
-    Box(modifier.defaultMinSize(minWidth = 18.dp, minHeight = 18.dp).clip(CircleShape).background(TaoTheme.colors.accentFill)
+    Box(modifier.defaultMinSize(minWidth = 18.dp, minHeight = 18.dp).clip(CircleShape).background(TaoTheme.colors.badgeFill)
         .padding(horizontal = 5.dp), contentAlignment = Alignment.Center) {
-        Text(if (count > 99) "99+" else "$count", color = TaoTheme.colors.onAccent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Text(if (count > 99) "99+" else "$count", color = TaoTheme.colors.onBadge, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 

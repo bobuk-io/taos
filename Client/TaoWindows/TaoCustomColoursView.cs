@@ -317,7 +317,7 @@ internal sealed class TaoCustomColoursView
         CornerRadius = new CornerRadius(12), Padding = new Thickness(11, 7, 11, 7), Child = text,
         Margin = incoming ? new Thickness(0, 0, 24, 0) : new Thickness(24, 0, 0, 0),
         HorizontalAlignment = incoming ? HorizontalAlignment.Left : HorizontalAlignment.Right,
-        Background = Brush(incoming ? tokens.IncomingBubble : tokens.OutgoingBubble),
+        Background = Brush(incoming ? tokens.MessageFill : tokens.OutgoingBubble),
         BorderBrush = Brush(incoming ? tokens.IncomingStroke : tokens.OutgoingStroke), BorderThickness = new Thickness(1)
     };
 }

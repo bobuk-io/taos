@@ -25,7 +25,9 @@ import kotlin.math.pow
 /** A variant's palette (docs/client-ui.md §2.10), each colour as 0xRRGGBB. */
 internal data class TaoPalette(
     val bg: Int, val card: Int, val surface: Int, val border: Int, val text: Int, val subtext: Int, val primary: Int,
-    val red: Int, val green: Int, val yellow: Int, val blue: Int, val purple: Int, val pink: Int, val cyan: Int
+    val red: Int, val green: Int, val yellow: Int, val blue: Int, val purple: Int, val pink: Int, val cyan: Int,
+    /** The incoming bubble when it is not a card, and the unread badge when it is not the accent. */
+    val incoming: Int? = null, val badge: Int? = null
 )
 
 internal data class TaoThemeVariant(val id: String, val name: String, val palette: TaoPalette)
@@ -80,10 +82,11 @@ internal data class TaoThemeCatalogue(val defaultId: String, val themes: List<Ta
         private fun variants(array: JSONArray?): List<TaoThemeVariant> = array?.objects().orEmpty().map { variant ->
             val p = variant.getJSONObject("palette")
             fun c(name: String) = TaoColourMath.parse(p.getString(name))
+            fun optional(name: String) = if (p.has(name)) c(name) else null
             TaoThemeVariant(variant.getString("id"), variant.getString("name"), TaoPalette(
                 bg = c("bg"), card = c("card"), surface = c("surface"), border = c("border"), text = c("text"), subtext = c("subtext"),
                 primary = c("primary"), red = c("red"), green = c("green"), yellow = c("yellow"), blue = c("blue"),
-                purple = c("purple"), pink = c("pink"), cyan = c("cyan")
+                purple = c("purple"), pink = c("pink"), cyan = c("cyan"), incoming = optional("incoming"), badge = optional("badge")
             ))
         }
     }
@@ -191,6 +194,7 @@ private fun alpha(rgb: Int, a: Float) = opaque(rgb).copy(alpha = a)
 /** The app's own colours for a theme variant (the house theme has its own constants in TaoTheme.kt). */
 internal fun taoThemeColors(p: TaoPalette, dark: Boolean): TaoColors {
     val t = TaoThemeTokens.of(p)
+    val badge = p.badge ?: t.accentFill
     return TaoColors(
         accentFill = opaque(t.accentFill),
         accentText = opaque(t.accentText),
@@ -200,6 +204,9 @@ internal fun taoThemeColors(p: TaoPalette, dark: Boolean): TaoColors {
         outgoingText = opaque(t.onAccent),
         outgoingSecondary = alpha(t.onAccent, if (dark) 0.92f else 0.85f),
         incomingBubble = opaque(p.card),
+        messageFill = opaque(p.incoming ?: p.card),
+        badgeFill = opaque(badge),
+        onBadge = opaque(TaoColourMath.foregroundOn(badge, p)),
         incomingStroke = alpha(p.border, 0.6f),
         incomingText = opaque(p.text),
         incomingSecondary = opaque(t.secondaryText),

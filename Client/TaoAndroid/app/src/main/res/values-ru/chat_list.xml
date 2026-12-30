@@ -7,7 +7,7 @@
     <string name="clear_search">Очистить поиск</string>
     <string name="quick_actions">Быстрые действия</string>
     <string name="chats_empty_title">Чатов пока нет</string>
-    <string name="show_my_qr_code">Показать мой QR-код</string>
+    <string name="show_my_baukode">Показать мой баукод</string>
     <string name="pinned">Закреплён</string>
     <string name="draft_prefix">"Черновик: "</string>
     <string name="pin_chat">Закрепить чат</string>

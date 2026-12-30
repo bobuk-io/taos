@@ -216,7 +216,7 @@ private fun TaoAccountRow(host: TaoAccountsHost, entry: TaoAccountEntry, shown: 
                 color = if (state.accountUnreadable) colors.danger else colors.incomingSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         val unread = taoAccountUnread(state)
-        if (unread > 0) Badge(containerColor = colors.accentFill, contentColor = colors.onAccent) { Text(if (unread > 99) "99+" else "$unread") }
+        if (unread > 0) Badge(containerColor = colors.badgeFill, contentColor = colors.onBadge) { Text(if (unread > 99) "99+" else "$unread") }
         if (shown) Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.account_shown), tint = colors.accentText, modifier = Modifier.padding(start = 12.dp).size(20.dp))
         if (menu != null) Box {
             var open by remember { mutableStateOf(false) }

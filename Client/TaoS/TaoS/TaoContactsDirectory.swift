@@ -50,8 +50,8 @@ struct TaoContactsDirectory: View {
                         onFinish(.addContact)
                     }
                     actionRow(
-                        title: String(localized: "My QR Code", comment: "Contacts directory action row"),
-                        systemImage: "qrcode"
+                        title: String(localized: "My Baukode", comment: "Contacts directory action row"),
+                        systemImage: TaoCodeSymbol.baukode
                     ) {
                         onFinish(.shareMyContact)
                     }

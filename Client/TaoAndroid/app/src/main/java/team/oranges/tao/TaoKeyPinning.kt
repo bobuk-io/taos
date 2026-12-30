@@ -294,7 +294,7 @@ internal object TaoKeyPinning {
         return Decision.Hold(TaoPendingKeys(signing, offered.encryptionPublicKey, offered.keyBundle, now))
     }
 
-    /** `taos://safety-code/{own account id}/{contact account id}/{60 digits}`: the QR of Contact Info. */
+    /** `taos://safety-code/{own account id}/{contact account id}/{60 digits}`: the Baukode of Contact Info. */
     fun link(ownAccountId: String, contactAccountId: String, digits: String) = "taos://safety-code/$ownAccountId/$contactAccountId/$digits"
 
     /** The 60 digits as three lines of four groups of five. */

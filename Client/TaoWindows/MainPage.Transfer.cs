@@ -12,8 +12,8 @@ public sealed partial class MainPage
     /**
      * "Confirmation": the payload is read first, so a broken, expired or serverless one — or a reissued account's
      * without its key chain — fails at once. Then a transfer that would change the account, its keys or its server
-     * here, or a link on a PC with no account, asks, naming the account and the server's host; the scanner (or a QR
-     * picture) on an empty PC, and the same keys on the same server, go on at once. Replacing the account here also
+     * here, or a link on a PC with no account, asks, naming the account and the server's host; the scanner (or a
+     * picture of the code) on an empty PC, and the same keys on the same server, go on at once. Replacing the account here also
      * asks the device's owner (docs/client.md "Confirming the device's owner": the sign-out case).
      */
     private async Task<bool> ConfirmTransferAsync(string payload, bool scanned)

@@ -158,6 +158,11 @@ nonisolated enum TaoUIColor {
     static var outgoingSecondary: Color { tokens[.outgoingSecondary] }
 
     static var incomingBubble: Color { tokens[.incomingBubble] }
+    /// The incoming message bubble itself; most themes give it the card's colour.
+    static var messageFill: Color { tokens[.messageFill] }
+    /// The unread badge and its digits; most themes give it the accent.
+    static var badgeFill: Color { tokens[.badgeFill] }
+    static var onBadge: Color { tokens[.onBadge] }
     /// Always drawn: the bubble-to-paper edge alone is only 1.15:1 / 1.22:1.
     static var incomingStroke: Color { tokens[.incomingStroke] }
     static var incomingText: Color { tokens[.incomingText] }
@@ -729,7 +734,7 @@ private struct TaoUIBubbleSurface: ViewModifier {
         } else {
             content
                 .background {
-                    shape.fill(isOutgoing ? TaoUIColor.outgoingBubble : TaoUIColor.incomingBubble)
+                    shape.fill(isOutgoing ? TaoUIColor.outgoingBubble : TaoUIColor.messageFill)
                     flash
                 }
                 .overlay { strokeIfIncoming }

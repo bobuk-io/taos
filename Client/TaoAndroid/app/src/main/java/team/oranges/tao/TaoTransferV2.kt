@@ -10,7 +10,7 @@ import team.oranges.tao.core.TaoTransferJoin
 import team.oranges.tao.core.TaoTransferOffer
 
 /**
- * docs/protocol.md "Account transfer v2": a transfer through the broker's rendezvous. The QR is an
+ * docs/protocol.md "Account transfer v2": a transfer through the broker's rendezvous. The code is an
  * invitation with no keys (`taos://link-device`); the new device joins with a one-time key, both show the
  * same six-digit code, and the account's payload goes through the broker sealed to the new device's key.
  * The crypto is tao-core's ([TaoTransferOffer], [TaoTransferJoin]); the rounds through the broker are here.

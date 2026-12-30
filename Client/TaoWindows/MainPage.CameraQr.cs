@@ -35,10 +35,10 @@ public sealed partial class MainPage
         _cameraScanCancellation = lifetime;
         try
         {
-            var link = await ReadCameraQrAsync(lifetime.Token);
+            var code = await ReadCameraQrAsync(lifetime.Token);
             lifetime.Token.ThrowIfCancellationRequested();
             // Only this scanner may mark a safety code verified.
-            if (link is not null) await HandleTaoLinkAsync(link, scanned: true, fromCamera: true);
+            if (code is not null) await HandleTaoLinkAsync(code.Text, scanned: true, fromCamera: true, mark: code.Mark);
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception error)
@@ -62,7 +62,7 @@ public sealed partial class MainPage
         }
     }
 
-    private async Task<string?> ReadCameraQrAsync(CancellationToken cancellationToken)
+    private async Task<TaoScannedCode?> ReadCameraQrAsync(CancellationToken cancellationToken)
     {
         var groups = (await MediaFrameSourceGroup.FindAllAsync().AsTask(cancellationToken)).Where(group => group.SourceInfos.Any(info => info.SourceKind == MediaFrameSourceKind.Color)).ToList();
         if (groups.Count == 0) throw new InvalidOperationException(TaoText.Get("camera_none"));
@@ -93,14 +93,14 @@ public sealed partial class MainPage
         var status = new TextBlock { Text = TaoText.Get("camera_point"), TextWrapping = TextWrapping.Wrap, MaxWidth = 480 };
         var content = new StackPanel { Spacing = 12 }; content.Children.Add(image); content.Children.Add(status);
         var dialog = _cameraScanDialog = new ContentDialog { Title = TaoText.Get("qr_scan"), Content = content, CloseButtonText = TaoText.Get("common_cancel"), XamlRoot = XamlRoot };
-        string? found = null;
+        TaoScannedCode? found = null;
         var closed = false;
         var scanning = false;
         var busy = 0;
         long lastFrame = 0;
         void OnFrame(MediaFrameReader sender, MediaFrameArrivedEventArgs args)
         {
-            if (Volatile.Read(ref closed) || !Volatile.Read(ref scanning) || Environment.TickCount64 - Interlocked.Read(ref lastFrame) < 180 || Interlocked.Exchange(ref busy, 1) != 0) return;
+            if (Volatile.Read(ref closed) || !Volatile.Read(ref scanning) || Environment.TickCount64 - Interlocked.Read(ref lastFrame) < 120 || Interlocked.Exchange(ref busy, 1) != 0) return;
             Interlocked.Exchange(ref lastFrame, Environment.TickCount64);
             SoftwareBitmap? copy = null;
             try
@@ -112,7 +112,7 @@ public sealed partial class MainPage
                 copy = SoftwareBitmap.Convert(bitmap, BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied);
                 var pixels = new byte[checked(copy.PixelWidth * copy.PixelHeight * 4)];
                 copy.CopyToBuffer(pixels.AsBuffer());
-                var value = TaoQrCode.TryDecode(pixels, copy.PixelWidth, copy.PixelHeight);
+                var value = TaoCodeReader.TryRead(pixels, copy.PixelWidth, copy.PixelHeight, TaoCodeReader.FrameBudgetMs);
                 var owned = copy; copy = null;
                 if (!DispatcherQueue.TryEnqueue(async () =>
                 {
@@ -122,7 +122,7 @@ public sealed partial class MainPage
                         await preview.SetBitmapAsync(owned);
                         if (value is not null)
                         {
-                            try { _ = TaoLink.Parse(value); }
+                            try { _ = TaoLink.Parse(value.Text); }
                             catch (ArgumentException) { status.Text = TaoText.Get("camera_not_taos"); return; }
                             found = value; Volatile.Write(ref closed, true); dialog.Hide();
                         }

@@ -157,10 +157,10 @@ struct TaoIOSUnreadBadge: View {
         Text(unreadCount > 99 ? "99+" : "\(unreadCount)")
             .font(.caption2.weight(.bold))
             .monospacedDigit()
-            .foregroundStyle(isMuted ? Color.white : TaoUIColor.onAccent)
+            .foregroundStyle(isMuted ? Color.white : TaoUIColor.onBadge)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
-            .background(Capsule().fill(isMuted ? AnyShapeStyle(Color.gray) : AnyShapeStyle(TaoUIColor.accentFill)))
+            .background(Capsule().fill(isMuted ? AnyShapeStyle(Color.gray) : AnyShapeStyle(TaoUIColor.badgeFill)))
             .accessibilityLabel(Text(String(localized: "\(unreadCount) unread", comment: "Unread badge")))
     }
 }

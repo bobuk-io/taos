@@ -20,7 +20,7 @@
 
     <string name="onboarding_title">TaoS</string>
     <string name="onboarding_subtitle">Приватный мессенджер для людей и ботов. Сообщения шифруются на устройствах, сервер только передаёт их.</string>
-    <string name="onboarding_import_hint">На устройстве, где уже есть ваш аккаунт, откройте Настройки › Аккаунт › Transfer to Another Device (на Mac — Export Account QR) и отсканируйте QR-код здесь — или скопируйте ссылку переноса и вставьте её ниже.</string>
+    <string name="onboarding_import_hint">На устройстве, где уже есть ваш аккаунт, откройте «Настройки» › «Аккаунт» › «Перенос на другое устройство» и отсканируйте показанный код здесь — или скопируйте ссылку переноса и вставьте её ниже.</string>
     <string name="onboarding_transfer_field">Ссылка переноса</string>
     <string name="onboarding_transfer_warning">В ссылке переноса — ваши закрытые ключи. Вставляйте только ссылку, которую вы сами создали на своём устройстве.</string>
     <string name="onboarding_import_action">Импортировать аккаунт</string>
@@ -51,7 +51,7 @@
     <string name="preview_video">Видео</string>
     <string name="preview_file">Файл</string>
     <string name="preview_message">Сообщение</string>
-    <string name="chats_empty">Добавьте тех, с кем хотите переписываться, или покажите им свой QR-код.</string>
+    <string name="chats_empty">Добавьте тех, с кем хотите переписываться, или покажите им свой баукод.</string>
     <string name="chats_loading">Загружаем ваши чаты…</string>
     <string name="add_contact">Добавить контакт</string>
     <string name="add_contact_explanation">Вставьте ссылку контакта (taos://contact-bundle/…) или ID аккаунта.</string>
@@ -132,8 +132,8 @@
     <string name="settings_account">Аккаунт</string>
     <string name="account_id">ID аккаунта</string>
     <string name="settings_transfer">Перенос на другое устройство</string>
-    <string name="transfer_show">Показать QR-код переноса</string>
-    <string name="transfer_title">QR-код переноса аккаунта</string>
+    <string name="transfer_show">Показать код переноса</string>
+    <string name="transfer_title">Код переноса аккаунта</string>
     <string name="transfer_warning">В этом коде — ваши закрытые ключи: тот, кто его отсканирует, сможет читать и писать от вашего имени. Показывайте его только своему устройству и никогда не отправляйте в чат.</string>
     <string name="transfer_scan_hint">Отсканируйте его камерой другого устройства. Потом закройте это окно.</string>
     <string name="transfer_lifetime">Код действует десять минут.</string>
@@ -161,7 +161,7 @@
     <string name="notification_new_messages">Новые сообщения</string>
     <string name="notification_sender_syncing">Сообщение от нового контакта ещё синхронизируется.</string>
 
-    <!-- Camera, voice and QR codes -->
+    <!-- Camera, voice and Baukodes -->
     <string name="attach_camera">Камера</string>
     <string name="attach_photos">Фото и видео</string>
     <string name="attach_file">Файл</string>
@@ -170,7 +170,7 @@
     <string name="attachments_limit">В одном сообщении может быть не больше 10 вложений.</string>
     <string name="camera_failed">Не удалось взять снимок: %1$s</string>
     <string name="camera_unavailable">На устройстве нет приложения камеры.</string>
-    <string name="camera_denied">TaoS нужна камера, чтобы снимать фото и сканировать QR-коды. Разрешите доступ в настройках.</string>
+    <string name="camera_denied">TaoS нужна камера, чтобы снимать фото и сканировать баукоды. Разрешите доступ в настройках.</string>
     <string name="open_settings">Открыть настройки</string>
     <string name="voice_record">Записать голосовое сообщение</string>
     <string name="voice_send">Отправить голосовое сообщение</string>
@@ -183,21 +183,23 @@
     <string name="voice_mic_denied">TaoS нужен микрофон, чтобы записывать голосовые сообщения. Разрешите доступ в настройках.</string>
     <string name="voice_play">Воспроизвести голосовое сообщение</string>
     <string name="voice_pause">Пауза</string>
-    <string name="qr_scan">Сканировать QR-код</string>
-    <string name="qr_scan_transfer">Сканировать QR-код переноса</string>
-    <string name="qr_point_camera">Наведите камеру на QR-код TaoS</string>
-    <string name="qr_from_photo">Выбрать из фото</string>
-    <string name="qr_not_in_picture">На этом изображении нет QR-кода.</string>
-    <string name="qr_camera_needed">Нужен доступ к камере</string>
-    <string name="qr_camera_needed_explanation">Разрешите доступ к камере в настройках, чтобы сканировать QR-коды, или выберите код из фото.</string>
-    <string name="qr_camera_unavailable">Камера недоступна</string>
-    <string name="qr_camera_unavailable_explanation">На этом устройстве нет камеры. Выберите код из фото.</string>
-    <string name="qr_torch_on">Включить фонарик</string>
-    <string name="qr_torch_off">Выключить фонарик</string>
-    <string name="qr_transfer_not_contact">Этот код переносит аккаунт на новое устройство. Он нужен при настройке TaoS, а не для добавления контакта.</string>
-    <string name="qr_contact_not_transfer">Это код контакта. Сначала настройте аккаунт, потом добавьте контакт.</string>
-    <string name="qr_key_export">Это старый экспорт ключей. Покажите на другом устройстве QR-код переноса.</string>
-    <string name="qr_unsupported">Это не QR-код TaoS.</string>
+    <string name="baukode_scan">Сканировать баукод</string>
+    <string name="baukode_scan_transfer">Сканировать код переноса</string>
+    <string name="baukode_point_camera">Наведите на баукод TaoS</string>
+    <string name="baukode_from_photo">Выбрать из фото</string>
+    <string name="baukode_not_in_picture">На этом изображении нет кода.</string>
+    <string name="baukode_camera_needed">Нужен доступ к камере</string>
+    <string name="baukode_camera_needed_explanation">Разрешите доступ к камере в настройках, чтобы сканировать коды, или выберите код из фото.</string>
+    <string name="baukode_camera_unavailable">Камера недоступна</string>
+    <string name="baukode_camera_unavailable_explanation">На этом устройстве нет камеры. Выберите код из фото.</string>
+    <string name="baukode_torch_on">Включить фонарик</string>
+    <string name="baukode_torch_off">Выключить фонарик</string>
+    <string name="baukode_transfer_not_contact">Этот код переносит аккаунт на новое устройство. Он нужен при настройке TaoS, а не для добавления контакта.</string>
+    <string name="baukode_contact_not_transfer">Это код контакта. Сначала настройте аккаунт, потом добавьте контакт.</string>
+    <string name="baukode_key_export">Это старый экспорт ключей. Покажите на другом устройстве код переноса.</string>
+    <string name="baukode_unsupported">Это не код TaoS.</string>
+    <string name="baukode_contact_label">Баукод моего контакта TaoS</string>
+    <string name="baukode_safety_label">Баукод кода безопасности</string>
     <!-- We, the server's shared chat (docs/client-ui.md §4.17.1). "We" is its name in every language. -->
     <string name="we_not_member">Вы не в We.</string>
     <string name="key_changed_bar">Ключ безопасности %1$s изменился. Отправка приостановлена, пока вы не сравните код безопасности или не примете новый ключ.</string>

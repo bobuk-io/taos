@@ -45,6 +45,8 @@
     <Compile Include="../TaoLiveConnection.cs" />
     <Compile Include="../TaoLocalStore.ChatList.cs" />
     <Compile Include="../TaoQrCode.cs" />
+    <Compile Include="../TaoCodeReader.cs" />
+    <Compile Include="../TaoCoreBaukode.cs" />
     <Compile Include="../TaoAccountCleanup.cs" />
     <Compile Include="../TaoWe.cs" />
     <Compile Include="../TaoGroups.cs" />
@@ -158,6 +160,8 @@
     <!-- A copy of Bot/tests/update_order_vectors.json (docs/protocol.md "The order of updates"): the build host gets only
          Client/TaoWindows and Client/tao-core. Copy it again when the Bot's changes. -->
     <EmbeddedResource Include="vectors\update_order_vectors.json" LogicalName="update_order_vectors.json" />
+    <!-- Copies of some of Baukode/shared/baukode_pictures (the build host gets only TaoWindows and tao-core): copy them again when those change. -->
+    <EmbeddedResource Include="vectors\baukode\*" LogicalName="baukode/%(Filename)%(Extension)" />
     <!-- settings_merge of the shared link_preview.json vectors (docs/client.md "Account settings"). -->
     <EmbeddedResource Include="..\..\tao-core\tests\vectors\link_preview.json" LogicalName="link_preview.json" />
     <!-- docs/client-ui.md §4.9.2: the rows of a text, shared by the four clients. -->

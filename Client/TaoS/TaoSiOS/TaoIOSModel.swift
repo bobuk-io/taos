@@ -99,6 +99,8 @@ final class TaoIOSModel: TaoMiniAppHost {
     /// Whether the QR scanner's full-screen cover is still on screen — set by the cover itself, so the
     /// replacement question waits until it has gone rather than presenting over its dismissal.
     var isQRScannerCoverOnScreen = false
+    /// Counts the contact codes that went to another account: Add Contact closes for each.
+    private(set) var handedOverContactCodes = 0
     /// A contact link opened from outside or tapped in a message, waiting for Add or Cancel.
     var pendingContactBundle: TaoContactBundleQuestion?
     /// The message waiting for a chat in the forward picker (§4.14.1, G-21).
@@ -1706,7 +1708,7 @@ final class TaoIOSModel: TaoMiniAppHost {
 
     func continueToBundleStep() {
         guard account != nil else {
-            status = String(localized: "Scan a key QR or create a new identity first.", comment: "Status line")
+            status = String(localized: "Scan a transfer code or create a new identity first.", comment: "Status line")
             return
         }
         didFinishOnboarding = false
@@ -1754,7 +1756,7 @@ final class TaoIOSModel: TaoMiniAppHost {
         isScanningQRCode = true
     }
 
-    /// ①a's Scan QR Code: the scanner takes an invitation's QR and fills the page with it.
+    /// ①a's Scan Baukode: the scanner takes an invitation's code and fills the page with it.
     func scanInvitationQR() {
         guard !isHermeticLaunch else {
             status = "QR scanning is disabled in demo mode."
@@ -1894,9 +1896,9 @@ final class TaoIOSModel: TaoMiniAppHost {
             scheduleTransferQRExpiry(madeAt: now)
             // Class C / class A (spec §4.21): a button the user pressed answers on the surface it
             // was pressed on. Settings hosts its own toast (§3.7).
-            report(String(localized: "Account export QR ready.", comment: "Toast"), kind: .success)
+            report(String(localized: "Account export code ready.", comment: "Toast"), kind: .success)
         } catch {
-            report(String(localized: "Account export QR failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
+            report(String(localized: "Account export code failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
         }
     }
 
@@ -3004,7 +3006,8 @@ final class TaoIOSModel: TaoMiniAppHost {
     /// line only Settings could see (§4.5.2, §4.21 class A).
     /// `fromCamera`: the in-app camera read it. A QR read from a picture (Photos) is not, and may
     /// not mark a safety code verified.
-    func handleScannedQRCode(_ value: String, fromCamera: Bool = true) async {
+    func handleScannedCode(_ scanned: TaoScannedCode, fromCamera: Bool = true) async {
+        let value = scanned.text
         if scannerPurpose == .invitation {
             if TaoInviteLink.namesRefusedServer(value) {
                 reportLinkResult(TaoInviteProblem.httpsOnly.message, kind: .error)
@@ -3016,16 +3019,16 @@ final class TaoIOSModel: TaoMiniAppHost {
             return
         }
         do {
-            switch try TaoQRCodePayload.parse(value) {
+            switch try scanned.payload() {
             case .accountTransfer(let payload):
                 guard scannerPurpose == .accountTransfer else {
-                    reportLinkResult(String(localized: "This QR contains account keys. Scan it from Key Transfer.", comment: "Toast"), kind: .error)
+                    reportLinkResult(String(localized: "This code contains account keys. Scan it from Key Transfer.", comment: "Toast"), kind: .error)
                     return
                 }
                 requestTransferImport(payload, viaLink: false)
             case .transferInvitation(let link):
                 guard scannerPurpose == .accountTransfer else {
-                    reportLinkResult(String(localized: "This is a transfer code. Use it in Settings › Account.", comment: "transfer_v2_wrong_place: a transfer QR read where a contact was expected"), kind: .error)
+                    reportLinkResult(String(localized: "This is a transfer code. Use it in Settings › Account.", comment: "transfer_v2_wrong_place: a transfer code read where a contact was expected"), kind: .error)
                     return
                 }
                 // A picture picked on the import page counts as the scanner, as a v1 QR does.
@@ -3033,15 +3036,27 @@ final class TaoIOSModel: TaoMiniAppHost {
             case .contactBundle(let code):
                 guard scannerPurpose == .contactBundle else {
                     reportLinkResult(
-                        String(localized: "This QR contains a contact bundle. Continue to the bundle step first.", comment: "Toast"),
+                        String(localized: "This code contains a contact bundle. Continue to the bundle step first.", comment: "Toast"),
                         kind: .error
                     )
                     return
                 }
+                if let mark = scanned.serverMark, let host = accountsHost {
+                    switch host.owner(ofContactMark: mark, readBy: self) {
+                    case .reader:
+                        break
+                    case .nobody:
+                        reportLinkResult(TaoScanError.otherServer.localizedDescription, kind: .error)
+                        return
+                    case .others:
+                        await handOver(contactCode: code, mark: mark, to: host)
+                        return
+                    }
+                }
                 await importBundle(code, fromOnboarding: screen != .roster)
             case .keyExport:
                 reportLinkResult(
-                    String(localized: "This is an old passphrase-protected key export. Use a transfer QR instead.", comment: "Toast"),
+                    String(localized: "This is an old passphrase-protected key export. Use a transfer code instead.", comment: "Toast"),
                     kind: .error
                 )
             case .safetyCode(let accountA, let accountB, let digits):
@@ -3052,8 +3067,18 @@ final class TaoIOSModel: TaoMiniAppHost {
                 }
             }
         } catch {
-            reportLinkResult(String(localized: "Unsupported QR code: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
+            reportLinkResult(String(localized: "Unsupported code: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
         }
+    }
+
+    /// The question of the other account comes up on the root, once the scanner and Add Contact are gone.
+    private func handOver(contactCode code: String, mark: UInt8, to host: TaoAccountsHost) async {
+        for _ in 0..<40 where isQRScannerCoverOnScreen {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        handedOverContactCodes += 1
+        try? await Task.sleep(for: .milliseconds(600))
+        host.openContactCode(code, mark: mark)
     }
 
     func readSelectedQRPhotoItem() async {
@@ -3064,25 +3089,17 @@ final class TaoIOSModel: TaoMiniAppHost {
             guard let data = try await selectedQRPhotoItem.loadTransferable(type: Data.self) else {
                 throw TaoClientError.invalidImage
             }
-            try await importQRCodeImageData(data)
+            try await handleScannedCode(TaoCodeReader.read(imageData: data), fromCamera: false)
         } catch {
-            reportLinkResult(String(localized: "QR photo read failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
+            reportLinkResult(String(localized: "Code photo read failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
         }
     }
 
     func readQRCodeFile(from url: URL) async {
         do {
-            let isSecurityScoped = url.startAccessingSecurityScopedResource()
-            defer {
-                if isSecurityScoped {
-                    url.stopAccessingSecurityScopedResource()
-                }
-            }
-
-            let data = try Data(contentsOf: url)
-            try await importQRCodeImageData(data)
+            try await handleScannedCode(TaoCodeReader.read(imageAt: url), fromCamera: false)
         } catch {
-            reportLinkResult(String(localized: "QR file read failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
+            reportLinkResult(String(localized: "Code file read failed: \(error.localizedDescription)", comment: "Error toast; the last argument is the reason"), kind: .error)
         }
     }
 
@@ -3546,11 +3563,6 @@ final class TaoIOSModel: TaoMiniAppHost {
         return true
     }
 
-    private func importQRCodeImageData(_ data: Data) async throws {
-        let value = try TaoIOSQRCodeImageReader.read(from: data)
-        await handleScannedQRCode(value, fromCamera: false)
-    }
-
     private func loadImageAttachment(data: Data, filename: String, mimeType: String) throws -> TaoIOSImageAttachment {
         guard UIImage(data: data) != nil else {
             throw TaoClientError.invalidImage
@@ -3620,7 +3632,7 @@ final class TaoIOSModel: TaoMiniAppHost {
                 presentContactBundleQuestion(code: code, bundle: bundle)
             case .keyExport:
                 reportLinkResult(
-                    String(localized: "This is an old passphrase-protected key export. Use a transfer QR instead.", comment: "Toast"),
+                    String(localized: "This is an old passphrase-protected key export. Use a transfer code instead.", comment: "Toast"),
                     kind: .error
                 )
             case .safetyCode(let accountA, let accountB, _):
@@ -10709,29 +10721,6 @@ private nonisolated struct TaoIOSIAMPayload: Codable {
     }
 }
 
-private enum TaoIOSQRCodeImageReader {
-    static func read(from data: Data) throws -> String {
-        guard let image = CIImage(data: data) else {
-            throw TaoClientError.invalidImage
-        }
-
-        let detector = CIDetector(
-            ofType: CIDetectorTypeQRCode,
-            context: nil,
-            options: [CIDetectorAccuracy: CIDetectorAccuracyHigh]
-        )
-        let messages = detector?
-            .features(in: image)
-            .compactMap { ($0 as? CIQRCodeFeature)?.messageString }
-            .filter { !$0.isEmpty } ?? []
-
-        guard let first = messages.first else {
-            throw TaoClientError.invalidImage
-        }
-        return first
-    }
-}
-
 // MARK: - Launch sandbox
 
 /// How this process was launched, read once from the environment. Nothing here is ever persisted.
@@ -11149,6 +11138,8 @@ struct TaoIOSDemoLaunchOptions: Sendable {
         /// Scrolls the Settings root to its ensō footer. §4.16.1's wireframe is one page; an iPhone
         /// viewport is not, and Advanced and the footer sit below the fold of `-TaoSDemoRoute settings`.
         case settingsBottom
+        /// `settings:transfer` with the Baukode of a made-up offer on it.
+        case transferOffer
         /// Scrolls Settings › Appearance › Custom colours (§2.10) to its colour rows.
         case customColours
         /// Swaps the window **root** out from under whatever sheet the route opened — the §4.18
@@ -12612,7 +12603,7 @@ private enum TaoIOSDemoArt {
         now: Date
     ) -> ContactBundleResponsePayload {
         ContactBundleResponsePayload(
-            code: "DEMO",
+            code: "DemoDemoDemoDemo",
             title: "\(displayName)'s iPhone",  // the demo device label; never the real host name
             issuerAccountID: account.accountID,
             createdAt: Int(now.timeIntervalSince1970),
@@ -12626,9 +12617,9 @@ private enum TaoIOSDemoArt {
                     encryptionPublicKey: account.encryptionPublicKey
                 ),
             ],
-            shortPath: "/v1/contact-bundles/DEMO",
-            bundleURL: "demo.invalid://offline/v1/contact-bundles/DEMO",
-            qrPayload: "taos://contact-bundle/DEMO"
+            shortPath: "/v1/contact-bundles/DemoDemoDemoDemo",
+            bundleURL: "demo.invalid://offline/v1/contact-bundles/DemoDemoDemoDemo",
+            qrPayload: "taos://contact-bundle/DemoDemoDemoDemo"
         )
     }
 
@@ -13292,6 +13283,8 @@ enum TaoIOSSelfTest {
             Check(name: "update-order", body: { try checkUpdateOrder(model) }),
             // docs/protocol.md "Account transfer v2": the shared vectors and the link's reading, the
             // twin of the Mac's TaoTransferV2Tests.
+            // docs/protocol.md "Baukode", the twin of the Mac's TaoBaukodeTests.
+            Check(name: "baukode", body: checkBaukode),
             Check(name: "transfer-v2", body: {
                 let failures = TaoTransferV2Vectors.failures()
                 try expect(failures.isEmpty, failures.joined(separator: "; "))
@@ -13418,6 +13411,38 @@ enum TaoIOSSelfTest {
             sortSequence = message.sortSequence
             timestamp = message.timestamp
         }
+    }
+
+    /// Two figures of Baukode/shared/baukode_vectors.json, and what is drawn is read, by a picture's reader
+    /// and by the camera's.
+    @MainActor
+    private static func checkBaukode() async throws {
+        let invite = "taos://invite?server=https%3A%2F%2Fchat.example.org&code=7Gx2kQ9mPz4LwT1vRb8N"
+        let contact = "taos://contact-bundle/AAECAwQFBgcICQoL"
+        let figure = try TaoBaukode.encode(contact, mark: 250)
+        let word = figure.codeword.map { String(format: "%02x", $0) }.joined()
+        try expect(word == "10fa000102030405060708090a0bd0a8ab02fd3fde30fa70884b1e119a5362f5b72d4edb", "the codeword of a contact")
+        try expect(figure.size == TaoBaukodeSize(width: 9, height: 9), "the size of a contact")
+        try expect(TaoBaukode.serverMark("https://chat.example.org") == 250, "the server's mark")
+        // Eight wrong bytes of nine by nine cells, the most sixteen parity bytes put right.
+        let rows = ["Kaa56c2cR", "795efc263", "32aB33bd6", "0ae407Yc2", "9f80Wee44", "ceRfac2b1", "4cc95Kaa2", "850e2ab64", "Yb629c02B"]
+        let symbols: [UInt8] = rows.joined().map { UInt8(String($0), radix: 16) ?? 0 }
+        guard let format = TaoBaukodeCodec.format(width: 9, height: 9) else { throw TaoClientError.invalidImage }
+        let damaged = TaoBaukode.decode(symbols: symbols, confidence: nil, format: format)
+        try expect(damaged?.content.text == contact && damaged?.content.mark == 7, "a damaged grid")
+
+        for (text, side) in [(contact, 400), (invite, 500)] {
+            guard let image = TaoBaukodeGeometry.image(try TaoBaukode.encode(text, mark: 7), pixels: side),
+                  let png = TaoBaukodeGeometry.png(image) else { throw TaoClientError.invalidImage }
+            let code = try await TaoCodeReader.read(imageData: png)
+            try expect(code.text == text && code.isBaukode, "what is drawn reads: \(text.prefix(16))")
+        }
+        guard let qr = TaoCodePicture.qrCode(contact).image, let old = TaoBaukodeGeometry.png(qr) else { throw TaoClientError.invalidImage }
+        try expect(try await TaoCodeReader.read(imageData: old) == TaoScannedCode(text: contact), "an old QR code")
+        do {
+            _ = try TaoScannedCode(text: "https://example.org", isBaukode: true).payload()
+            throw TaoClientError.invalidResponse
+        } catch TaoScanError.notTaoS {}
     }
 
     /// The launch's history replay — envelopes opened off the main actor, decoded through one probe,
@@ -14533,7 +14558,7 @@ enum TaoIOSSelfTest {
 
     private static func checkThemes() throws {
         let catalog = TaoThemeCatalog.bundled
-        try expect(catalog.themes.count == 19, "themes.json gave \(catalog.themes.count) themes")
+        try expect(catalog.themes.count == 20, "themes.json gave \(catalog.themes.count) themes")
         try expect(catalog.theme(id: "catppuccin").dark.map(\.id) == ["mocha", "macchiato", "frappe"], "catppuccin's dark variants")
         let failures = TaoThemeSelfCheck.failures(catalog)
         try expect(failures.isEmpty, failures.joined(separator: "; "))

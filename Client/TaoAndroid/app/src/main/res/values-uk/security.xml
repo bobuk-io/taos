@@ -32,10 +32,10 @@
     <string name="welcome_invitation">У мене є запрошення</string>
     <string name="welcome_transfer">Перенести з іншого пристрою</string>
     <string name="invite_title">Запрошення</string>
-    <string name="invite_body">Відскануйте QR-код запрошення або вставте код чи посилання запрошення.</string>
+    <string name="invite_body">Відскануйте баукод запрошення або вставте код чи посилання запрошення.</string>
     <string name="invite_field">Код або посилання запрошення</string>
-    <string name="invite_scan">Сканувати QR-код</string>
-    <string name="invite_need_link">Вставте посилання-запрошення повністю або відскануйте його QR-код: із самого коду не зрозуміло, до якого сервера він належить.</string>
+    <string name="invite_scan">Сканувати баукод</string>
+    <string name="invite_need_link">Вставте посилання-запрошення повністю або відскануйте його баукод: із самого коду не зрозуміло, до якого сервера він належить.</string>
     <string name="invite_https_only">Посилання веде на сервер без HTTPS. TaoS під\'єднується лише через HTTPS.</string>
     <string name="wiped_title">Цей пристрій стерто</string>
     <string name="wiped_body_admin">Адміністратор сервера стер TaoS на цьому пристрої. Акаунта, його повідомлень і файлів тут більше немає.</string>

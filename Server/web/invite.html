@@ -124,14 +124,17 @@
   .expiry { margin: 4px 2px 0; color: var(--muted); font-size: 14px; }
   .browser { margin: 18px 2px 0; color: var(--muted); font-size: 14px; }
 
-  /* On a computer, the invitation is more use on the phone: a QR code to carry it there. */
+  /* On a computer, the invitation is more use on the phone. For TaoS there, a Baukode of the
+     invitation; for a phone without TaoS, a QR code of this page, which its own camera reads. One of
+     the two at a time. */
   .carry {
     display: none; margin-top: 18px; padding: 16px; gap: 16px; align-items: center;
     background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
   }
-  .carry .qr { flex: none; width: 132px; border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
-  .carry .qr svg { display: block; width: 100%; height: auto; }
+  .carry .figure { flex: none; width: 184px; border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
+  .carry .figure svg { display: block; width: 100%; height: auto; }
   .carry p { margin: 0; color: var(--muted); font-size: 14px; }
+  .carry .copy { margin: 10px 0 0 -2px; text-align: left; }
   @media (hover: hover) and (pointer: fine) and (min-width: 560px) {
     .carry.ready { display: flex; }
   }
@@ -196,7 +199,7 @@
       </li>
     </ol>
     <p class="expiry" id="expiry" hidden></p>
-    <div class="carry" id="carry"><div class="qr" id="qr"></div><p id="carry-text"></p></div>
+    <div class="carry" id="carry"><div class="figure" id="figure"></div><div><p id="carry-text" aria-live="polite"></p><button type="button" class="copy" id="carry-other" hidden></button></div></div>
     <p class="browser"><span id="browser-text"></span> <a id="browser-link"></a></p>
   </section>
 
@@ -252,8 +255,12 @@
       copied: 'Copied.',
       copyFailed: 'Couldn’t copy: select the text and copy it yourself.',
       expires: 'The invitation works until {date} ({when}).',
-      carry: 'On a computer? Scan this with your phone’s camera to open the invitation there.',
-      qrLabel: 'QR code of this invitation',
+      carryApp: 'Is TaoS already on your phone? Tap “I Have an Invitation” there and scan this Baukode, TaoS’s own code of colored shapes. The phone’s ordinary camera can’t read it.',
+      carryAppLabel: 'Baukode of this invitation',
+      carryNoApp: 'No TaoS on the phone yet?',
+      carryPage: 'Scan this QR code with the phone’s ordinary camera: this page opens there, with TaoS to install.',
+      carryPageLabel: 'QR code of this page’s address',
+      carryHasApp: 'TaoS is already on the phone',
       browserText: 'No app at hand?',
       browserLink: 'Use TaoS in this browser',
       invalidTitle: 'This invitation doesn’t work',
@@ -303,8 +310,12 @@
       copied: 'Скопировано.',
       copyFailed: 'Не удалось скопировать: выделите текст и скопируйте его сами.',
       expires: 'Приглашение действует до {date} ({when}).',
-      carry: 'Открыли на компьютере? Наведите на код камеру телефона, чтобы открыть приглашение там.',
-      qrLabel: 'QR-код этого приглашения',
+      carryApp: 'TaoS уже есть на телефоне? Нажмите там «У меня есть приглашение» и отсканируйте этот баукод — собственный код TaoS из цветных фигур. Обычная камера телефона его не прочитает.',
+      carryAppLabel: 'Баукод этого приглашения',
+      carryNoApp: 'На телефоне ещё нет TaoS?',
+      carryPage: 'Наведите на этот QR-код обычную камеру телефона: там откроется эта страница, с неё можно установить TaoS.',
+      carryPageLabel: 'QR-код с адресом этой страницы',
+      carryHasApp: 'TaoS уже есть на телефоне',
       browserText: 'Нет приложения под рукой?',
       browserLink: 'Откройте TaoS в этом браузере',
       invalidTitle: 'Это приглашение не действует',
@@ -354,8 +365,12 @@
       copied: 'Скопійовано.',
       copyFailed: 'Не вдалося скопіювати: виділіть текст і скопіюйте його самі.',
       expires: 'Запрошення діє до {date} ({when}).',
-      carry: 'Відкрили на комп’ютері? Наведіть на код камеру телефона, щоб відкрити запрошення там.',
-      qrLabel: 'QR-код цього запрошення',
+      carryApp: 'TaoS уже є на телефоні? Натисніть там «У мене є запрошення» і відскануйте цей баукод — власний код TaoS із кольорових фігур. Звичайна камера телефона його не прочитає.',
+      carryAppLabel: 'Баукод цього запрошення',
+      carryNoApp: 'На телефоні ще немає TaoS?',
+      carryPage: 'Наведіть на цей QR-код звичайну камеру телефона: там відкриється ця сторінка, з неї можна встановити TaoS.',
+      carryPageLabel: 'QR-код з адресою цієї сторінки',
+      carryHasApp: 'TaoS уже є на телефоні',
       browserText: 'Немає застосунку під рукою?',
       browserLink: 'Відкрийте TaoS у цьому браузері',
       invalidTitle: 'Це запрошення не діє',
@@ -441,6 +456,185 @@
     $('retry').hidden = !canRetry;
     $('used-install').hidden = true;
   }
+
+  // <baukode>
+  // A Baukode of an invitation: the encoder of Baukode/src (codec.js, content.js, draw.js) cut down to
+  // the one kind this page draws, `taos://invite?server=…&code=…`. Baukode/README.md has the format;
+  // Server/web/test/baukode.test.js holds this block, the same in both pages, to the shared vectors.
+  const baukode = (() => {
+    const EXP = [];
+    const LOG = [];
+    for (let i = 0, x = 1; i < 255; i++) {
+      EXP[i] = EXP[i + 255] = x;
+      LOG[x] = i;
+      x = (x << 1) ^ (x & 0x80 ? 0x11d : 0);
+    }
+    const multiply = (a, b) => (a && b ? EXP[LOG[a] + LOG[b]] : 0);
+    const ascii = text => Array.from(text, ch => ch.charCodeAt(0));
+
+    // SHA-256 of bytes, as bytes: a page in a sandbox or on plain http has no crypto.subtle.
+    const [H, K] = (() => {
+      const primes = [];
+      for (let n = 2; primes.length < 64; n++) if (primes.every(p => n % p)) primes.push(n);
+      const fraction = value => ((value % 1) * 0x100000000) >>> 0;
+      return [primes.slice(0, 8).map(p => fraction(Math.sqrt(p))), primes.map(p => fraction(Math.cbrt(p)))];
+    })();
+    const sha256 = bytes => {
+      const block = new Uint8Array(((bytes.length + 72) >> 6) << 6);
+      block.set(bytes);
+      block[bytes.length] = 0x80;
+      const view = new DataView(block.buffer);
+      view.setUint32(block.length - 4, bytes.length * 8);
+      const rotate = (x, k) => (x >>> k) | (x << (32 - k));
+      const h = Uint32Array.from(H);
+      const w = new Uint32Array(64);
+      for (let at = 0; at < block.length; at += 64) {
+        let [a, b, c, d, e, f, g, k] = h;
+        for (let i = 0; i < 64; i++) {
+          const p = w[i - 15], q = w[i - 2];
+          w[i] = i < 16 ? view.getUint32(at + i * 4) : w[i - 16] + w[i - 7]
+            + (rotate(p, 7) ^ rotate(p, 18) ^ (p >>> 3)) + (rotate(q, 17) ^ rotate(q, 19) ^ (q >>> 10));
+          const t1 = (k + (rotate(e, 6) ^ rotate(e, 11) ^ rotate(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+          const t2 = ((rotate(a, 2) ^ rotate(a, 13) ^ rotate(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+          k = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+        }
+        [a, b, c, d, e, f, g, k].forEach((value, i) => { h[i] += value; });
+      }
+      return [...h].flatMap(word => [word >>> 24, (word >>> 16) & 255, (word >>> 8) & 255, word & 255]);
+    };
+
+    // The content: the server's origin and the code, six bits a character.
+    const URL64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    const packSix = text => {
+      const bits = Array.from(text, ch => URL64.indexOf(ch).toString(2).padStart(6, '0')).join('');
+      return (bits.match(/.{1,8}/g) || []).map(byte => parseInt(byte.padEnd(8, '0'), 2));
+    };
+    const packOrigin = origin => {
+      const [, scheme, host, digits] = /^(https?):\/\/(\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9._-]+)(?::([1-9]\d{0,4}))?$/.exec(origin) || [];
+      const port = Number(digits || 0);
+      const name = /^[A-Za-z0-9.-]+$/.test(host) ? host : origin;
+      if (!host || port > 65535 || name.length > 63) throw new Error('no Baukode for this server address');
+      if (name === origin) return [192 | name.length, ...ascii(name)];
+      const form = scheme === 'http' ? 2 : port ? 1 : 0;
+      return [(form << 6) | name.length, ...packSix(host.replace(/\./g, '_')), ...(form ? [port >> 8, port & 255] : [])];
+    };
+    const packCode = code => {
+      if (!/^[\w-]{1,64}$/.test(code)) throw new Error('no Baukode for this code');
+      const packed = packSix(code);
+      const whole = (code.length * 6) >> 3;
+      return whole === packed.length || !packed[whole] ? [0x80 | code.length, ...packed.slice(0, whole)] : [code.length, ...packed];
+    };
+
+    // The reference cells of a size (cell number → color, 4 is cream) and the walk along the others.
+    const layout = (width, height) => {
+      const refs = new Map([[0, 0], [width - 1, 3], [width * height - 1, 1], [width * (height - 1), 2]]);
+      const midRow = height >> 1, midCol = width >> 1;
+      refs.set(midRow * width + midCol, 4);
+      const down = Math.max(2, Math.floor((height + 3) / 6)), across = Math.max(2, Math.floor((width + 3) / 6));
+      let color = 1;
+      for (let i = 0; i < down; i++) {
+        for (let j = 0; j < across; j++) {
+          let row = Math.floor((2 * i + 1) * height / (2 * down)), col = Math.floor((2 * j + 1) * width / (2 * across));
+          if ((i + j) % 2) row += Math.sign(down - 1 - 2 * i); else col += Math.sign(across - 1 - 2 * j);
+          if (Math.abs(row - midRow) <= 1 && Math.abs(col - midCol) <= 1) continue;
+          refs.set(row * width + col, color);
+          color = (color + 1) % 4;
+        }
+      }
+      const path = [];
+      for (let row = 0; row < height; row++) {
+        for (let i = 0; i < width; i++) {
+          const cell = row * width + (row % 2 ? width - 1 - i : i);
+          if (!refs.has(cell)) path.push(cell);
+        }
+      }
+      return { width, height, refs, path, total: path.length >> 1 };
+    };
+    const parityOf = (total, share) => 2 * Math.ceil(total * share / 96);
+
+    // { width, height, refs, symbols }: symbols by cell, color * 4 + shape. The smallest figure of
+    // about the proportion `aspect` (width / height) with 7/16 of it for error correction.
+    const encode = (server, code, aspect = 1) => {
+      const content = [0x11, ...packOrigin(server), ...packCode(code)];
+      let figure;
+      for (let side = 7; ; side++) {
+        const other = Math.floor(side * Math.max(aspect, 1 / aspect) + 0.5);
+        if (other > 24) throw new Error('too long for a Baukode');
+        figure = aspect >= 1 ? layout(other, side) : layout(side, other);
+        if (figure.total > 255) throw new Error('too long for a Baukode');
+        if (figure.total - parityOf(figure.total, 21) - 6 >= content.length) break;
+      }
+      const { refs, path, total } = figure;
+      const parity = [27, 21].map(share => parityOf(total, share)).find(p => total - p - 6 >= content.length);
+      const message = content.concat(new Array(total - parity - 6 - content.length).fill(0));
+      message.push(...sha256([...ascii('baukode/1:'), ...message]).slice(0, 6));
+
+      // Reed–Solomon: the generator has the roots 2^0 … 2^(parity - 1), the highest power first.
+      let generator = [1];
+      for (let i = 0; i < parity; i++) {
+        generator = [...generator, 0].map((value, j) => value ^ (j ? multiply(generator[j - 1], EXP[i]) : 0));
+      }
+      const rest = message.concat(new Array(parity).fill(0));
+      message.forEach((_, i) => {
+        const factor = rest[i];
+        generator.forEach((value, j) => { rest[i + j] ^= multiply(value, factor); });
+      });
+      const word = message.concat(rest.slice(message.length));
+
+      const symbols = new Map();
+      const masks = [];
+      word.forEach((byte, i) => {
+        const mask = masks[i >> 5] || (masks[i >> 5] = sha256(ascii(`baukode/mask${i >> 5}`)));
+        symbols.set(path[2 * i], (byte ^ mask[i & 31]) >> 4);
+        symbols.set(path[2 * i + 1], (byte ^ mask[i & 31]) & 15);
+      });
+      if (path.length % 2) symbols.set(path[path.length - 1], 13);
+      return { width: figure.width, height: figure.height, refs, symbols };
+    };
+
+    // The figure as an SVG element; its cream field belongs to it.
+    const COLORS = ['#0d0d0d', '#1a4bb8', '#e8b516', '#e03a1e', '#f0ece6'];
+    const TRIANGLES = ['h1l-1 1z', 'h1v1z', 'm1 0v1h-1z', 'l1 1h-1z'];
+    const svg = ({ width, height, refs, symbols }, label) => {
+      const ns = 'http://www.w3.org/2000/svg';
+      const add = (parent, name, attributes) => {
+        const element = document.createElementNS(ns, name);
+        for (const key of Object.keys(attributes)) element.setAttribute(key, String(attributes[key]));
+        parent.append(element);
+        return element;
+      };
+      const square = 'h1v1h-1z';
+      const circle = (x, y, r) => `M${x + 0.5 - r} ${y + 0.5}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
+      const paths = ['', '', '', '', ''];
+      const dots = ['', ''];
+      for (let cell = 0; cell < width * height; cell++) {
+        const x = cell % width, y = Math.floor(cell / width), at = `M${x} ${y}`;
+        if (refs.has(cell)) {
+          paths[refs.get(cell)] += at + square;
+          dots[refs.get(cell) === 4 ? 0 : 1] += circle(x, y, 0.14);
+          continue;
+        }
+        const color = symbols.get(cell) >> 2, shape = symbols.get(cell) & 3;
+        if (shape) paths[4] += at + square;
+        paths[color] += shape === 0 ? at + square : shape === 1 ? circle(x, y, 0.36)
+          : at + TRIANGLES[((x + y) % 2) + (shape === 3 ? 2 : 0)];
+      }
+      const root = document.createElementNS(ns, 'svg');
+      root.setAttribute('viewBox', `-1 -1 ${width + 2} ${height + 2}`);
+      root.setAttribute('role', 'img');
+      root.setAttribute('aria-label', label);
+      add(root, 'rect', { x: -1, y: -1, width: width + 2, height: height + 2, fill: COLORS[4] });
+      const cells = add(root, 'g', { stroke: COLORS[0], 'stroke-width': 0.037, 'stroke-linejoin': 'bevel' });
+      for (const color of [4, 0, 1, 2, 3]) add(cells, 'path', { d: paths[color], fill: COLORS[color] });
+      add(root, 'path', { d: dots[0], fill: COLORS[0] });
+      add(root, 'path', { d: dots[1], fill: COLORS[4] });
+      add(root, 'rect', { x: -0.125, y: -0.125, width: width + 0.25, height: height + 0.25, fill: 'none', stroke: COLORS[0], 'stroke-width': 0.25 });
+      return root;
+    };
+
+    return { encode, svg };
+  })();
+  // </baukode>
 
   // A QR code for a short text: byte mode, error correction M, versions 1–15. Returns rows of
   // booleans (true = dark), without the quiet zone. ISO/IEC 18004, after Project Nayuki's encoder.
@@ -678,6 +872,28 @@
     return svg;
   }
 
+  // What carries the invitation to a phone: the Baukode of the link the Open button has, and behind a
+  // button the QR code of this page. An address a Baukode has no short form for leaves the QR code.
+  function showCarry(server) {
+    const page = { text: t.carryPage, other: t.carryHasApp };
+    const app = { text: t.carryApp, other: t.carryNoApp };
+    try { page.figure = qrSvg(location.origin + location.pathname, t.carryPageLabel); } catch (_) { /* too long */ }
+    try { app.figure = baukode.svg(baukode.encode(server, code), t.carryAppLabel); } catch (_) { /* no short form */ }
+    const views = [app, page].filter(view => view.figure);
+    if (!views.length) return;
+    const turn = () => {
+      const [view] = views;
+      $('figure').replaceChildren(view.figure);
+      $('carry-text').textContent = view.text;
+      $('carry-other').textContent = view.other;
+      $('carry-other').hidden = views.length < 2;
+      views.push(views.shift());
+    };
+    $('carry-other').addEventListener('click', turn);
+    turn();
+    $('carry').classList.add('ready');
+  }
+
   function show(info) {
     const server = (info.server || location.origin).replace(/\/+$/, '');
     $('checking').hidden = true;
@@ -724,11 +940,7 @@
       $('expiry').textContent = fill(t.expires, { date: moment.format(new Date(info.expires_at)), when: until(info.expires_at) });
       $('expiry').hidden = false;
     }
-    try {
-      $('qr').append(qrSvg(sealed || (location.origin + location.pathname), t.qrLabel));
-      $('carry-text').textContent = t.carry;
-      $('carry').classList.add('ready');
-    } catch (_) { /* no QR code: the page works without it */ }
+    showCarry(server);
     $('browser-text').textContent = t.browserText;
     $('browser-link').textContent = t.browserLink;
     $('browser-link').href = `/app?invite=${encodeURIComponent(code)}`;

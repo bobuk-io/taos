@@ -199,7 +199,9 @@ Settings) as soon as you can: nobody, the server included, can restore an accoun
 
 ## Inviting people
 
-In **Server Admin › Invitations** you make an invitation and send the ready message with it. Each one
+In **Server Admin › Invitations** you make an invitation and send the ready message with it. Somebody next to
+you who already has TaoS can scan it instead: under the message is its Baukode, TaoS's own code of colored
+shapes, read inside the app (**I Have an Invitation**) and not by the phone's ordinary camera. Each invitation
 has:
 
 - a **circle**: `member` for your own people, `outer` for guests. An outer account is never in the

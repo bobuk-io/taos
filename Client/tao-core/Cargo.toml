@@ -22,3 +22,11 @@ x25519-dalek = { version = "3.0.0", features = ["static_secrets"] }
 zeroize = { version = "1.9.2", features = ["derive"] }
 uuid = { version = "1.30.0", features = ["v4"] }
 uniffi = "=0.33.0"
+
+[dev-dependencies]
+png = "0.18.1"
+zune-jpeg = "0.5.19"
+
+# The tests read pictures with the recognizer: without this they take minutes. Overflow checks stay on.
+[profile.test]
+opt-level = 1

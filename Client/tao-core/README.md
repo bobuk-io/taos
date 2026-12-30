@@ -43,6 +43,45 @@ its `key_chain`, as an envelope is (`verify_envelope_for_account`); the shape ru
 are the broker's. `tests/vectors/group_vectors.json` is a copy of
 `Bot/tests/group_vectors.json`, written by `Bot/tests/make_group_vectors.py`.
 
+## Baukode
+
+`src/baukode/` writes and reads the code of shapes and colors that the apps show
+instead of a QR code. It is a port of `Baukode/src`, module for module and with the
+same names; `Baukode/README.md` has the format and explains the recognizer. A change
+goes into the reference first, then here. What was read is untrusted input: a Baukode
+holds any text, as a QR does.
+
+| | Kotlin (`src/baukode_mobile.rs`) | C (`src/ffi_baukode.rs`, `include/tao_core.h`) |
+|---|---|---|
+| what to draw, cell by cell | `baukodeWrite` | `tao_baukode_write_json` |
+| the drawing in pixels, for a PNG | `baukodeRaster` | `tao_baukode_raster`, freed with `tao_core_bytes_free` |
+| colors and proportions | `baukodeStyle` | `tao_baukode_style_json` |
+| read a picture | `baukodeRead` | `tao_baukode_read_json` |
+| read a camera frame in YUV_420_888 | `baukodeReadYuv` | |
+| the mark of a contact's server | `baukodeServerMark` | `tao_baukode_server_mark` |
+
+- **Drawing.** The whole is (width + 2) × (height + 2) cells: the grid, a black frame
+  0.25 wide, a cream field 0.75 wide. The field belongs to the figure; keep it on a dark
+  page. Per cell: cream, then the shape in its color (`square` fills the cell, `triangle`
+  is the half with its right angle at `corner`), a black line of `line` centered on the
+  shape's edge and on the cell's; a `reference` is a full square with a dot of
+  `dot_radius`, cream, or black on the cream one. Do not mirror it or change its colors
+  for a dark theme.
+- **Reading.** A figure reads at any turn, so a frame needs no rotation; mirrored it does
+  not read. Pixels are RGBA or BGRA with a row stride. Give a camera frame a budget in
+  milliseconds: a figure in view takes a few, a view without one uses the budget up. It is
+  checked between attempts, so a call may last somewhat longer. No budget means that a
+  picture made to be slow takes many seconds: off the main thread, and for a stranger's
+  picture with a generous budget. Pictures over 64 million pixels are refused.
+- **Answers.** No figure in the picture is null and no error. A text that has no figure
+  throws `BaukodeFailure` in Kotlin and is `{"ok":false,"code",…}` in C, with the size that
+  would do.
+
+The tests read `Baukode/shared` (vectors and pictures) by its path in the repository. They
+are built with `opt-level = 1`, because they read some four hundred pictures.
+
+## Build and test
+
 Build the Android native libraries and regenerate Kotlin bindings with:
 
 ```sh

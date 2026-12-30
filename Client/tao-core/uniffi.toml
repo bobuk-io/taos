@@ -1,0 +1,4 @@
+[bindings.kotlin]
+package_name = "team.oranges.tao.core"
+cdylib_name = "tao_core"
+android = true

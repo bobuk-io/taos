@@ -18,13 +18,17 @@ messenger.
 | --- | --- |
 | `Server/` | The broker: Rust, axum and SQLite in one binary. |
 | `Bot/` | `tao-silence-bot`, the Python library for bots, with a few example bots. |
+| [`Client/TaoS/`](Client/TaoS/README.md) | The apps for iPhone, iPad and Mac: Swift and SwiftUI. |
+| [`Client/TaoAndroid/`](Client/TaoAndroid/README.md) | The Android app: Kotlin and Compose. |
+| [`Client/TaoWindows/`](Client/TaoWindows/README.md) | The Windows app: C# and WinUI 3. |
+| [`Client/tao-core/`](Client/tao-core/README.md) | Keys, signatures and encryption in Rust, for Android and Windows. |
 | `docs/` | The protocol and the guides. |
 
-The apps for iPhone, Mac, Android and Windows are developed elsewhere for now and will move here step by
-step. The iPhone and iPad app is in [public beta on TestFlight](https://testflight.apple.com/join/P6kbzzF3).
+Each app has a README that says how to build it. The iPhone and iPad app is in [public beta on TestFlight](https://testflight.apple.com/join/P6kbzzF3).
 
 **Know this before you start:** a server of your own cannot send push notifications to the published
-apps. [docs/push.md](docs/push.md) says what that means on each platform and what can be done.
+apps; your own builds of the apps, with your own keys, get them. [docs/push.md](docs/push.md) says what
+that means on each platform.
 
 ## Run a server
 
@@ -63,6 +67,7 @@ A bot is an ordinary encrypted account and registers with an invitation, like a 
 ```bash
 cd Server && cargo test      # the broker
 cd Bot && uv run pytest      # the bot library
+cd Client/tao-core && cargo test
 ```
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the rest; [docs/protocol.md](docs/protocol.md) is the contract
@@ -70,4 +75,5 @@ between the broker, the apps and the bots. Report security problems as [SECURITY
 
 ## Licence
 
-[0BSD](LICENSE): do what you like with it, no conditions.
+[0BSD](LICENSE): do what you like with it, no conditions. Two things here came from others and keep their
+own licence: `Client/TaoS/Vendor/textual` (MIT) and the Gradle wrapper (Apache 2.0).

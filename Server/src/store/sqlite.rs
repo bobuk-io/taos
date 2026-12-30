@@ -760,7 +760,7 @@ impl Broker {
     }
 
     /// Whether `viewer` may see `account_id`'s device ids and presence (docs/protocol.md "Accounts
-    /// and devices are seen only by their own", S-45): the account itself, an accepted subscription
+    /// and devices are seen only by their own"): the account itself, an accepted subscription
     /// between the two, or both in We or in one group.
     pub fn sees_devices_of(&self, viewer: &str, account_id: &str) -> Result<bool, BrokerError> {
         sees_devices_on(&self.connection(), viewer, account_id)

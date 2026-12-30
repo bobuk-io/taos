@@ -1,7 +1,7 @@
 """docs/protocol.md "Device request keys (schema 44)" and "Request canon v3" against a build of the
 real broker beside this library (``cd ../Server && cargo build --release``); skipped without one.
 The bot binds its request key and signs with it; whoever else holds the account's keys can neither
-sign in its name nor replace its key (S-03)."""
+sign in its name nor replace its key."""
 
 from __future__ import annotations
 

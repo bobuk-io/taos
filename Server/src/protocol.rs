@@ -156,7 +156,7 @@ pub struct KeyRotationRequest {
     pub packages: Vec<KeyPackageUpload>,
     /// The account's other active devices the rotation leaves without a package, named on purpose:
     /// every one of them is either here or in `packages` (docs/protocol.md "Key rotation and device
-    /// keys", S-02).
+    /// keys").
     #[serde(default)]
     pub leave_out: Vec<String>,
     /// docs/protocol.md "Device request keys": the rotating device's certificate v2 under the new

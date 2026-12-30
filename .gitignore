@@ -13,3 +13,15 @@ dist/
 !.env.example
 /secrets/
 .DS_Store
+
+# The Apple apps' own ids (Client/TaoS/README.md)
+Client/TaoS/Config/Local.xcconfig
+DerivedData/
+xcuserdata/
+# The Android build
+.gradle/
+.idea/
+.kotlin/
+build/
+local.properties
+Client/TaoAndroid/app/src/main/jniLibs/*/libtao_core.so

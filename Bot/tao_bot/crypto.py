@@ -190,7 +190,7 @@ class AccountKeys:
         )
         # docs/protocol.md "Account Transfer QR": an account that reissued its keys carries its
         # generation, earlier encryption keys and key chain, and its id is the payload's only when the
-        # chain runs from the key the id names to the keys carried (S-01: the id alone is anyone's).
+        # chain runs from the key the id names to the keys carried (the id alone is anyone's).
         generation = account.get("key_generation", 0)
         if type(generation) is not int or generation < 0:
             raise ValueError("transfer payload key_generation is not a count")

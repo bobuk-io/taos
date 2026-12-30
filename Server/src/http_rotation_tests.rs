@@ -331,7 +331,7 @@ fn leaving_out(body: &str, device_ids: &[&str]) -> String {
 
 #[tokio::test]
 async fn a_rotation_names_every_other_active_device_it_gives_no_package() {
-    // S-02: a thief with the account's keys cannot leave the owner's devices behind by sending no
+    // A thief with the account's keys cannot leave the owner's devices behind by sending no
     // packages; every one is given a package or named in leave_out.
     let dir = rotation_dir("leave-out");
     let router = rotation_router(&dir);

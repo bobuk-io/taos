@@ -59,6 +59,85 @@ jobs:
       - run: uv sync --locked --all-groups
       - run: uv run --locked pytest -q
 
+  core:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Client/tao-core
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Client/tao-core
+      - run: cargo test --locked
+      - run: cargo clippy --locked --all-targets -- -D warnings
+
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Client/TaoAndroid
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          rustup target add aarch64-linux-android x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Client/tao-core
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-ndk
+      - name: The NDK of the README
+        run: |
+          version="$(sed -n 's/.*Android NDK `\([0-9.]*\)`.*/\1/p' README.md)"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$version" "platforms;android-35" >/dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$version" >> "$GITHUB_ENV"
+      - run: ./gradlew :buildSrc:test :app:testDebugUnitTest :app:assembleDebug
+      - name: The checked-in Kotlin bindings are the ones the core gives
+        run: git diff --exit-code -- app/src/main/java/team/oranges/tao/core
+
+  # Windows and Mac machines cost a private repository two and ten times the minutes: until this one is
+  # public, these two run only when somebody starts the workflow by hand.
+  windows:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: Client/TaoWindows
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: |
+          rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal
+          rustup default stable-x86_64-pc-windows-gnu
+      - run: ./build.ps1 -BuildOnly
+
+  apple:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: The Mac app's unit tests
+        run: >
+          xcodebuild test -project Client/TaoS/TaoS.xcodeproj -scheme TaoS -destination platform=macOS
+          -only-testing:TaoSTests -derivedDataPath build/mac CODE_SIGNING_ALLOWED=NO SWIFT_EMIT_LOC_STRINGS=YES
+      - name: The iPhone app
+        run: >
+          xcodebuild build -project Client/TaoS/TaoS.xcodeproj -scheme TaoSiOS -configuration Debug
+          -destination 'generic/platform=iOS Simulator' -derivedDataPath build/ios
+          CODE_SIGNING_ALLOWED=NO SWIFT_EMIT_LOC_STRINGS=YES
+      - run: scripts/apple-strings-check.py build/mac build/ios
+
   image:
     runs-on: ubuntu-latest
     needs: [broker, bot]

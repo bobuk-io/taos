@@ -1,6 +1,6 @@
 //! The app builds an invitation's landing page offers (docs/protocol.md "Invites", "Downloads").
 //!
-//! TAO_DOWNLOADS_DIR is a directory laid out the way scripts/publish-download.sh writes it:
+//! TAO_DOWNLOADS_DIR is a directory laid out like this:
 //! `<platform>/info.json` and the one file it names, for the platforms `mac`, `windows` and
 //! `android`. The broker only reads it. A platform is one of those three names and nothing else, the
 //! file's name comes only from its `info.json` and must be a plain name inside that platform's

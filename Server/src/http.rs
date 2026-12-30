@@ -664,7 +664,7 @@ fn router_with_keepalive(
         // a permissive CORS policy is safe here: every route is individually signed (or single-use
         // ticketed), so there is no ambient authority for CORS to protect.
         .layer(DefaultBodyLimit::max(DEFAULT_BODY_LIMIT))
-        // docs/protocol.md "Limits": the credential checked before the body is read (S-39), a
+        // docs/protocol.md "Limits": the credential checked before the body is read, a
         // deadline for each request and a turn for each big body. A layer added later runs
         // earlier, so a request is authenticated before it waits for a turn.
         .layer(axum::middleware::from_fn_with_state(
@@ -4134,7 +4134,7 @@ fn verify_admin_request(state: &AppState, headers: &HeaderMap) -> Result<(), Api
         .unwrap_or("");
 
     // The comparison comes first: the right token always passes and starts the count over, so
-    // wrong tokens from anybody cannot lock the operator out (S-38). Only wrong ones wait.
+    // wrong tokens from anybody cannot lock the operator out. Only wrong ones wait.
     if constant_time_eq(provided.as_bytes(), expected.as_bytes()) {
         state.admin_tokens.passed(now);
         return Ok(());

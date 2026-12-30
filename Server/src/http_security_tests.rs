@@ -1460,7 +1460,7 @@ fn no_default_address_anywhere_in_the_broker() {
     }
 }
 
-// ---- Deleting messages: whose messages a deletion reaches (S-12, S-44) ----
+// ---- Deleting messages: whose messages a deletion reaches ----
 
 /// One We message's copies for every member, each with its deletion keys.
 fn we_copies(
@@ -1486,7 +1486,7 @@ fn we_copies(
 
 #[tokio::test]
 async fn a_we_reply_cannot_borrow_another_members_message_id() {
-    // S-12: Mallory replies in her own thread under the client_message_id of Alice's message,
+    // Mallory replies in her own thread under the client_message_id of Alice's message,
     // then deletes her root. Alice's message stays.
     let dir = security_dir("we-borrowed-id");
     let path = dir.join("broker.sqlite3");
@@ -1627,7 +1627,7 @@ async fn a_root_author_still_deletes_every_reply_in_their_we_thread() {
 
 #[tokio::test]
 async fn an_outsider_cannot_delete_someone_elses_self_sync_copies() {
-    // S-44: Mallory, Alice's contact, learned the id of Alice's message to Bob and names Alice or
+    // Mallory, Alice's contact, learned the id of Alice's message to Bob and names Alice or
     // Bob as her peer. Alice's self-sync copies of her chat with Bob stay.
     let dir = security_dir("self-sync-outsider");
     let path = dir.join("broker.sqlite3");
@@ -1682,7 +1682,7 @@ async fn an_outsider_cannot_delete_someone_elses_self_sync_copies() {
     );
 }
 
-// ---- Calls: short room tokens and rooms that close (S-46) ----
+// ---- Calls: short room tokens and rooms that close ----
 
 /// A LiveKit server that only records `RoomService/DeleteRoom`: the bearer token and the body.
 async fn fake_livekit() -> (String, tokio::sync::mpsc::UnboundedReceiver<(String, Value)>) {
@@ -1834,7 +1834,7 @@ fn the_livekit_server_api_is_the_room_urls_http_origin() {
     assert_eq!(config("https://calls.example.com").api_base(), "https://calls.example.com");
 }
 
-// ---- Who sees an account's devices and presence (S-45) ----
+// ---- Who sees an account's devices and presence ----
 
 #[tokio::test]
 async fn devices_and_presence_are_seen_only_by_the_account_its_contacts_and_co_members() {

@@ -1,6 +1,6 @@
 // docs/protocol.md "Device request keys" and "Request canon v3" (schema 44) over HTTP: devices bind
 // their own request keys, and a device holding the account's keys can no longer act in a sibling's
-// name (S-03). Included into `http::tests`, so it shares that module's helpers (and those of
+// name. Included into `http::tests`, so it shares that module's helpers (and those of
 // http_rotation_tests.rs).
 
 /// The host every v3 request here is sent to: no `public_url`, so the broker checks `x-tao-host`
@@ -351,7 +351,7 @@ async fn certificates_that_do_not_hold_are_refused() {
     std::fs::remove_dir_all(dir).unwrap();
 }
 
-/// S-03: alice's old iPad holds the account's keys and was erased; alice's phone has bound its
+/// Alice's old iPad holds the account's keys and was erased; alice's phone has bound its
 /// request key. The iPad can neither act in the phone's name nor replace the phone's key nor take
 /// the phone's package.
 #[tokio::test]

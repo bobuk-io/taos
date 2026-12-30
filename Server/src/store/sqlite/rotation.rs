@@ -128,7 +128,7 @@ const LEAVE_OUT_MAX: usize = 100;
 
 /// Every other active device of the account (not erased, no wipe order) gets a package or is named
 /// in `leave_out`: a rotation never leaves a device behind by silence (docs/protocol.md "Key
-/// rotation and device keys", S-02). An id in `leave_out` the account has no active device under is
+/// rotation and device keys"). An id in `leave_out` the account has no active device under is
 /// ignored; one that names the signer, a device with a package, or comes twice is refused.
 fn ensure_every_device_listed_on(
     connection: &Connection,

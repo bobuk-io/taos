@@ -452,8 +452,8 @@ def next_we_document(
 
 
 def is_group_hand_over(document: GroupDocument, previous: GroupDocument) -> bool:
-    """Whether ``document`` hands ``previous`` over to a new admin (docs/group-chats.md §4.1, "Передача
-    группы"): exactly the next revision, chained to ``previous``'s hash, of the same group or We, naming
+    """Whether ``document`` hands ``previous`` over to a new admin (docs/group-chats.md §4.1, "Handing
+    a group over"): exactly the next revision, chained to ``previous``'s hash, of the same group or We, naming
     another admin, with the same title, archive and bot (or the bot dropped) and none but ``previous``'s
     people. It moves the group to the new admin and nobody in. No crypto: see
     ``verify_group_hand_over``."""

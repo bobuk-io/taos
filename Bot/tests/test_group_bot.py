@@ -177,7 +177,7 @@ async def test_without_chat_revision_the_author_must_be_a_member_when_the_broker
 
 @run_async
 async def test_a_copy_from_a_member_who_has_left_since_is_dropped_whatever_the_broker_says() -> None:
-    """docs/protocol.md "The chat's revision in a payload", owner's decision 3.4-1: a copy that
+    """docs/protocol.md "The chat's revision in a payload": a copy that
     names a revision its author is no longer in after the bot applied a later one is dropped,
     however early the broker says it was stored."""
     bot = Bot(label="Wika")

@@ -217,7 +217,7 @@ def build() -> dict[str, Any]:
     def we_variant(**changes: Any) -> GroupDocument:
         return signed(keys["admin"], replace(we2, **changes))
 
-    # Handing a group over to a new admin (docs/group-chats.md §4.1, "Передача группы"): the next
+    # Handing a group over to a new admin (docs/group-chats.md §4.1, "Handing a group over"): the next
     # revision names the new admin and is signed by the previous one, moving nobody in.
     def hand_over(before: GroupDocument, by: str = "admin", **changes: Any) -> GroupDocument:
         document = replace(
@@ -609,7 +609,7 @@ def build() -> dict[str, Any]:
         },
     ]
 
-    # docs/protocol.md "The chat's revision in a payload" (S-17): the verdict on a copy by the
+    # docs/protocol.md "The chat's revision in a payload": the verdict on a copy by the
     # revision its payload names, against the chain the receiving device holds.
     required_from = T0 + 1_000_000
 

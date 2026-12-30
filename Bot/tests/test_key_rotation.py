@@ -264,7 +264,7 @@ def test_a_transfer_carries_the_generation_and_the_earlier_keys() -> None:
 
 
 def _forged_transfer(keys: AccountKeys, generation: int, chain: list | None, now: int = 1_800_000_000) -> str:
-    """A transfer payload of the vectors' reissued account, as anyone could write one (S-01)."""
+    """A transfer payload of the vectors' reissued account, as anyone could write one."""
     account: dict[str, Any] = {
         "version": "v1",
         "signing_private_key": keys.signing_private_key_b64,

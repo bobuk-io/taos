@@ -36,7 +36,7 @@ const DELETION_KEY_MAX_LENGTH: usize = 128;
 /// A copy the signer neither sent nor received is the peer's own self-sync copy (peer to peer), and
 /// is taken only when the peer sent the signer an envelope under the same key: the key names a
 /// message of this chat, not one of the peer's chats with somebody else whose id the signer
-/// learned (docs/review-2026-12/security-audit.md S-44).
+/// learned.
 const DIRECT_BY_KEY: &str = "SELECT message_id, server_sequence FROM encrypted_messages AS copy
     WHERE (copy.client_message_id = ?1 OR copy.target_client_message_id = ?1)
       AND copy.chat_id IS NULL

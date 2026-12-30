@@ -1,5 +1,5 @@
 """The order of updates to one message (docs/protocol.md "Reactions, Edits, Read Receipts, and
-Streaming", S-16) on the shared vectors ``tests/update_order_vectors.json``: a reference
+Streaming") on the shared vectors ``tests/update_order_vectors.json``: a reference
 implementation of the receiver's rules, which the clients follow (both Apple clients run an
 embedded copy, ``TaoUpdateOrderVectors`` in ``TaoGroupVectors.swift``; Android reads this file)."""
 

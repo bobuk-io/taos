@@ -1264,7 +1264,7 @@ mod tests {
         assert_eq!(upserted.profile_display_name.as_deref(), Some("Bob"));
         assert_eq!(upserted.roster_display_name.as_deref(), Some("Echo"));
         assert_eq!(upserted.kind, "bot");
-        // A roster entry alone is no relationship: no subscription, no device ids (S-45).
+        // A roster entry alone is no relationship: no subscription, no device ids.
         assert_eq!(upserted.active_device_ids, Vec::<String>::new());
 
         let roster = broker

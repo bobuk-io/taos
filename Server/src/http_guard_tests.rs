@@ -1,4 +1,4 @@
-// docs/protocol.md "Limits" over HTTP (S-39, S-42): credentials before bodies, raw uploads that
+// docs/protocol.md "Limits" over HTTP: credentials before bodies, raw uploads that
 // stream to disk, the AI gateway's caps. Included into `http::tests`, so it shares that module's
 // helpers (and `http_security_tests.rs`'s).
 

@@ -442,7 +442,7 @@ async fn eleven_wrong_tokens_in_a_minute_stop_wrong_tokens_but_never_the_right_o
 
 #[tokio::test]
 async fn the_right_token_passes_after_twenty_wrong_ones_and_starts_the_count_over() {
-    // S-38: anybody's wrong tokens cannot lock the operator out.
+    // Anybody's wrong tokens cannot lock the operator out.
     let f = frozen_setup("admin-token-right-one").await;
     let route = "/v1/server-admin/reports";
     let wrong = || with_token("GET", route, "wrong-token-wrong-token-wrong-token", "");

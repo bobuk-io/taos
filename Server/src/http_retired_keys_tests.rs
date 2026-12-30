@@ -1,4 +1,4 @@
-// docs/protocol.md "Retired keys" (December 2026, S-14) over HTTP: the broker takes an envelope under
+// docs/protocol.md "Retired keys" (December 2026) over HTTP: the broker takes an envelope under
 // a retired key for 24 hours after it stored the rotation, by its own clock; a client that took the
 // new keys sends the same envelope signed again, and the broker answers it as a retry. Included into
 // `http::tests` after `http_rotation_tests.rs`, so it shares their helpers.

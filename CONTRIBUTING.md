@@ -25,6 +25,15 @@ uv run pytest
 
 Tests against a real broker are skipped until there is a build of it (`cargo build` in `Server`).
 
+The apps have their own instructions: [Apple](Client/TaoS/README.md), [Android](Client/TaoAndroid/README.md),
+[Windows](Client/TaoWindows/README.md). The Rust core under the Android and Windows ones:
+
+```bash
+cd Client/tao-core
+cargo test --locked
+cargo clippy --locked --all-targets -- -D warnings
+```
+
 Run a broker for yourself with an empty database in the current directory:
 
 ```bash
@@ -40,7 +49,9 @@ TAO_ADMIN_TOKEN=$(openssl rand -hex 32) cargo run
 - A database change is a new file in `Server/sql/migrations/` and a new number in
   `Server/sql/runtime/set_user_version.sql`. Existing migrations are never edited.
 - Fixing a bug comes with a test that fails without the fix.
-- Text people see is in English, Russian and Ukrainian.
+- Text people see is in English, Russian and Ukrainian, in every app.
+- The same rule is often written three times, in Swift, Rust and Python. The test vectors
+  (`Bot/tests/*_vectors.json` and their copies in the apps) keep the three together: change them together.
 - Code, comments and commit messages are in English. The code is not formatted with `rustfmt`; follow the
   file you are in.
 

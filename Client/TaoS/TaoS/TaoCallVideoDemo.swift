@@ -85,17 +85,23 @@ enum TaoSyntheticPicture {
             bytesPerRow: CVPixelBufferGetBytesPerRow(buffer), space: CGColorSpaceCreateDeviceRGB(),
             bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
         ) else { return nil }
-        let (red, blue) = (0.25 + 0.5 * (1 - hue), 0.2 + 0.6 * hue)
+        let red: CGFloat = 0.25 + 0.5 * (1 - hue)
+        let blue: CGFloat = 0.2 + 0.6 * hue
         context.setFillColor(CGColor(red: red, green: 0.42, blue: blue, alpha: 1))
         context.fill(CGRect(origin: .zero, size: size))
-        let unit = min(size.width, size.height)
-        let sway = sin(Double(step) / 20) * unit * 0.02
-        context.setFillColor(CGColor(red: 0.93, green: 0.86, blue: 0.78, alpha: 1))
-        context.fillEllipse(in: CGRect(x: size.width / 2 - unit * 0.17 + sway, y: size.height * 0.42, width: unit * 0.34, height: unit * 0.4))
-        context.setFillColor(CGColor(red: 0.2, green: 0.23, blue: 0.3, alpha: 1))
-        context.fillEllipse(in: CGRect(x: size.width / 2 - unit * 0.36 + sway, y: -unit * 0.3, width: unit * 0.72, height: unit * 0.68))
-        context.setFillColor(CGColor(red: 1, green: 0.8, blue: 0.2, alpha: 1))
-        context.fillEllipse(in: CGRect(x: unit * 0.08, y: size.height - unit * 0.24, width: unit * 0.14, height: unit * 0.14))
+        // Each oval by its own typed numbers: as one expression a slower Mac's compiler gives up on it.
+        let unit: CGFloat = min(size.width, size.height)
+        let middle: CGFloat = size.width / 2 + CGFloat(sin(Double(step) / 20)) * unit * 0.02
+        func oval(_ color: CGColor, x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat) {
+            context.setFillColor(color)
+            context.fillEllipse(in: CGRect(x: x, y: y, width: width * unit, height: height * unit))
+        }
+        oval(CGColor(red: 0.93, green: 0.86, blue: 0.78, alpha: 1),
+             x: middle - unit * 0.17, y: size.height * 0.42, width: 0.34, height: 0.4)
+        oval(CGColor(red: 0.2, green: 0.23, blue: 0.3, alpha: 1),
+             x: middle - unit * 0.36, y: -unit * 0.3, width: 0.72, height: 0.68)
+        oval(CGColor(red: 1, green: 0.8, blue: 0.2, alpha: 1),
+             x: unit * 0.08, y: size.height - unit * 0.24, width: 0.14, height: 0.14)
         return buffer
     }
 }

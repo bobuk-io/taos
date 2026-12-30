@@ -1343,8 +1343,8 @@ one's own running share.
 ## Link previews
 
 A link preview (docs/protocol.md "Link Previews") is made by the device that shows the
-message, from the link in its text.macOS, iOS and Android make them and play YouTube
-in the app. **Windows has neither for now** : it shows
+message, from the link in its text. macOS, iOS and Android make them and play YouTube
+in the app. **Windows has neither for now**: it shows
 links as before, opens YouTube links outside, and skips `tao-silence-settings` as an unknown
 kind — it keeps no account settings.
 
@@ -1749,7 +1749,7 @@ paste, nothing is sent behind the person's back:
 A share that arrives while Send to is up takes its place. Only one share waits at
 a time: a newer one replaces an older one.
 
-**iPhone and iPad** send from the share sheet itself, without opening TaoS . The chats the person writes to most stand in the sheet's row of people; a tap opens a
+**iPhone and iPad** send from the share sheet itself, without opening TaoS. The chats the person writes to most stand in the sheet's row of people; a tap opens a
 small window ([client-ui.md](client-ui.md) §4.4.1.1) with a caption and **Send**. TaoS's own icon opens the
 same window with a list of chats first. The three steps above are the way of **Continue in TaoS**: what
 the extension may not decide goes to the app, straight into the composer of the chosen chat.
@@ -1988,7 +1988,7 @@ member list"), with the group code: the We document is a group document with the
   A member the broker names but the document does not gets nothing, and is not owed
   a copy when the broker says it is missing. A device that has applied no document
   yet (a fresh install, a transfer, a list never signed) on a broker that lists
-  `we-signed` does not know who is in We : it seals **nothing** — messages,
+  `we-signed` does not know who is in We: it seals **nothing** — messages,
   reactions, edits and tombstones alike — and the send waits in the outbox with "We's
   member list is not signed yet; the message waits." (`we_membership_unknown`), read
   again at the next try (each send reads We first while no document is applied).
@@ -2418,7 +2418,7 @@ The shared parts are in `TaoCallAgent.swift`.
 
 ### Calls on Android
 
-Voice and video calls, by the rules of "Calls" and "Video":
+Voice and video calls, by the rules of "Calls" and "Video calls":
 the same states, outcomes, timeouts and call lines. One `TaoCallEngine` for the process, under `TaoCallCenter`; each
 account's repository is attached to it as a host, and a call belongs to the account it was placed from or came to.
 
@@ -3060,8 +3060,8 @@ remote wipe clears them itself ("Remote wipe"). Then the first run.
 
 Everything one account keeps on a device is its **space**: its keys, store key, files,
 settings, device id, push tag, and what the client knows of its server (clock offset,
-capabilities, revisions). macOS and iOS have the spaces and up to five accounts ("Several
-accounts" below) since December 2026; the other two clients follow. Themes,
+capabilities, revisions). Every client has the spaces and up to five accounts ("Several
+accounts" below) since December 2026. Themes,
 text size, sounds and the app lock are the device's.
 
 **In code** (`TaoAccountRegistry.swift`, `TaoAccountScope.swift`, `TaoAppScope.swift`). A
@@ -3362,7 +3362,7 @@ Windows have no app lock.
   `BIOMETRIC_WEAK | DEVICE_CREDENTIAL` on API 28–29. The lock view asks at once when it
   appears in the foreground; a cancelled or failed prompt leaves the view with its
   button.
-- **When it locks** — as Signal's screen lock does : at every cold start with an account on the device (below), and when the app
+- **When it locks** — as Signal's screen lock does: at every cold start with an account on the device (below), and when the app
   comes back after **more than 60 seconds away** — but **not within the interval after a
   successful unlock** (below). "Away" starts when the app goes to the background — iOS: a scene enters
   `.background` (not `.inactive`, so Control Center, a system alert, the Face ID prompt

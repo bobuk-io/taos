@@ -13266,9 +13266,15 @@ enum TaoIOSSelfTest {
             // docs/client.md "We", the twin of the Mac's TaoWeTests.
             Check(name: "we-chat", body: { try checkWeChat(model) }),
             // docs/group-chats.md §6.7, the twin of the Mac's TaoGroupModelTests.
-            Check(name: "groups", body: { try await checkGroups(model) }),
+            // Their copies name no `chat_revision` (an older sender), which counted until
+            // 28 December 2026: the old rule judges them. TaoChatRevisionTests (Mac) has the new one.
+            Check(name: "groups", body: {
+                try await TaoGroups.$chatRevisionRequiredFromOverride.withValue(Int.max) { try await checkGroups(model) }
+            }),
             // docs/client.md "We's signed member list", the twin of the Mac's TaoWeSignedTests.
-            Check(name: "we-signed", body: { try await checkWeSigned(model) }),
+            Check(name: "we-signed", body: {
+                try await TaoGroups.$chatRevisionRequiredFromOverride.withValue(Int.max) { try await checkWeSigned(model) }
+            }),
             // docs/client.md "Deleting Messages", the twin of the Mac's deletion tests.
             Check(name: "message-deletion", body: { try checkMessageDeletion(model) }),
             // docs/protocol.md "Locations" and "Payload kinds a client does not know", the twin of the

@@ -62,7 +62,7 @@
 8. **Green on paper, sparingly.** Use one forest-green accent, one warm paper tone behind conversations, one ensō mark (drawn in code) in onboarding and empty states plus a 6 % watermark in Walkie-Talkie, and New York serif only for the three welcome headlines. Everything else uses San Francisco and system colours.
 9. **Same words, same icons, same order.** A menu item, a settings section and a placeholder keep their name, SF Symbol and position on Mac, iPad and iPhone (e.g. Settings › Advanced › Connection & Activity and Settings › Advanced › Storage on both; "Voice message" on both). Platform idioms change the *door*, never the *room*. The one deliberate exception is the persistent connection word, where each platform keeps its shipped string: iOS "Connected" (I-LIST-07) and macOS "Online" (M-LIST-06).
 10. **Per-chat memory.** A draft, an edit in progress, a staged photo and an unread position belong to *that* chat and never leak into another conversation.
-11. **Stable while typing.** No redesign element may republish unchanged model state while the user types. This is, where the iOS keyboard kept disappearing.
+11. **Stable while typing.** No redesign element may republish unchanged model state while the user types. Without this rule the iOS keyboard kept disappearing.
 
 ---
 
@@ -1802,7 +1802,7 @@ the account" is the behaviour; strings verbatim):
 - **Alerts.** Without the microphone, a call being placed says so with **Open Settings**; without the camera, **Voice call** too.
 - **Settings › Notifications.** Without push, a line says that calls ring only while TaoS is open. From Android 14 the person can take the
   full screen away from calls; then a row opens the system's switch.
-- **Call line:** as in §4.19.1, and "📹" with the words for video of docs/client.md "Video".
+- **Call line:** as in §4.19.1, and "📹" with the words for video of docs/client.md "Video calls".
 
 ### 4.20 Media viewer & file preview (G-23, G-24)
 
@@ -1840,7 +1840,7 @@ The YouTube player is not part of the media viewer: it has its own screen (§4.9
 | `!isClientOnline` with `clientReconnectDelaySeconds != nil` (Mac only) | — | — | "Reconnecting in 4s" (live) | ● "Reconnecting in 4s" (orange, live countdown, kept) |
 | `!isClientOnline` (iOS, fixed 3 s retry; Mac without a countdown) | ● red; a11y "Offline", text "Offline" (kept word) | "Offline" (no spinner) | "Offline" | ● "Offline" (red, kept) |
 
-The lamp and the footer are always visible. The iOS lamp is new kept on iOS) and replaces the old bottom status bar with its developer strings (UX-02); the latest status text moved one tap away, to the first row of Connection & Activity (I-LIST-07 **Changed**), and stays in the lamp's VoiceOver value.
+The lamp and the footer are always visible. The iOS lamp is new and replaces the old bottom status bar with its developer strings (UX-02); the latest status text moved one tap away, to the first row of Connection & Activity (I-LIST-07 **Changed**), and stays in the lamp's VoiceOver value.
 
 **Activity log.** `model.activity` (`Tao[IOS]ActivityLog`, a separate `ObservableObject` per model, ring buffer of the last 100 entries with timestamps) is fed from `status`'s `didSet` — so **repeated identical strings are recorded too** — and from `pushNotificationStatus`'s `didSet` with the prefix "Push: ". It is shown in Settings › Advanced › Connection & Activity on both platforms, newest first, selectable, with **Copy All**. Every string in the catalogue below reaches it.
 
@@ -2496,7 +2496,7 @@ Menu items are enabled through `@FocusedValue(\.taoChatContext)`, published by t
 
 Every gesture has a visible or VoiceOver twin (principle 6); the recording toggle for VoiceOver, Switch Control and Voice Control is the mic's accessibility action (§4.10).
 
-#### 5.2.2 Keyboard handling invariants)
+#### 5.2.2 Keyboard handling (invariants)
 
 - The composer is the existing UIKit bridge with all its stability rules (text written only when different, height clamp applied async with a 0.5 pt threshold, never resigns in `updateUIView`) and exactly the four edits listed in §4.10. Its `text` binding reads and writes the model's per-contact composer state (G-05), and **writes are equality-gated** (an identical text is never republished).
 - Software Return = newline; the Send button sends (**Changed**). Hardware keyboard: Return sends, ⇧Return inserts a newline, Esc cancels an edit (in a thread with an empty composer, Esc closes the thread sheet). No other key commands are added (no `.commands`, no ⌘-shortcuts on iPad; I-COMP-05 "no shortcuts" otherwise kept).
@@ -2588,7 +2588,7 @@ Every gesture has a visible or VoiceOver twin (principle 6); the recording toggl
 
 1. **Local only.** There is no protocol or server change. The model logic of the button parsers, onboarding steps and startup order is untouched.
 2. **Codable compatibility.** Every new persisted field is **Optional** and decoded with `decodeIfPresent`, on `TaoIOSStartupSnapshot`, `TaoIOSContact`, `TaoIOSChatMessage` and attachments (iOS), and on `TaoClientSnapshot`, `TaoClientStartupSnapshot` and the message snapshot types (macOS). A `keyNotFound` would fail the whole iOS startup decode and fall into the fresh-install branch (new deviceID, empty roster).
-3. **Keyboard stability, I-APP-04 / I-COMP-05 PRESERVE).** Every new `@Published` value is **assigned only when it differs** (`if new != current { current = new }` at the assignment site — the existing `markClientOnline` practice; no helper is added). This applies to `composerStates`, `threadComposerStates`, `pinnedChatIDs`, `unreadSeparators`, `typingContactIDs`, `syncPhase`, `feedback`, `profileDisplayName`, `profileAvatar`, `recordingStartedAt`, `isToggledRecording`, the iOS navigation state (`tab`, `selectedChatID`, `chatPath`, `contactsPath`, `settingsPath`, `inspector`, `navigationEvent`) and the iOS bot-presence set. Nothing new republishes on an unchanged poll cycle. Derived orderings (`chatListContacts`) are computed, not published. Existing publishers are not touched (e.g. the Mac `onlineContactAccountIDs` stays as it is; see G-37 in §9).
+3. **Keyboard stability (I-APP-04 / I-COMP-05 PRESERVE).** Every new `@Published` value is **assigned only when it differs** (`if new != current { current = new }` at the assignment site — the existing `markClientOnline` practice; no helper is added). This applies to `composerStates`, `threadComposerStates`, `pinnedChatIDs`, `unreadSeparators`, `typingContactIDs`, `syncPhase`, `feedback`, `profileDisplayName`, `profileAvatar`, `recordingStartedAt`, `isToggledRecording`, the iOS navigation state (`tab`, `selectedChatID`, `chatPath`, `contactsPath`, `settingsPath`, `inspector`, `navigationEvent`) and the iOS bot-presence set. Nothing new republishes on an unchanged poll cycle. Derived orderings (`chatListContacts`) are computed, not published. Existing publishers are not touched (e.g. the Mac `onlineContactAccountIDs` stays as it is; see G-37 in §9).
 4. **High-frequency state lives on separate `ObservableObject`s** owned by the model and observed only by the views that need it: `playback` (10 Hz progress) and `activity` (the log). Neither touches the main model's `objectWillChange`.
 5. **Naming.** macOS uses `Tao*`, iOS uses `TaoIOS*`; the shared file uses `TaoUI*`; `Tao[IOS]X` in this spec means one type per target. The two models stay separate. Pinned chats are always "chat pinned" (`pinnedChatIDs`, `isChatPinned`, `setChatPinned`) and never reuse the message-pin API names `pin(for:)`, `pins(for:)`, `togglePin(messageID:)`.
 6. **`status` stays.** Every existing `status = …` assignment keeps writing `status` (diagnostics). Only user-initiated paths *additionally* go through `report(…)` (G-17, §4.21 rule).

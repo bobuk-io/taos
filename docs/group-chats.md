@@ -797,7 +797,7 @@ action, the same words and symbols on every platform.
   avatar, the title, "Group · N members"; the buttons Pin Chat and Mark Unread; the row "Managed by
   {admin}"; the section "Members" with avatar, name, short id, the Bot badge and the bot's caption. A
   tap on a row opens the **member card**: name, account id, safety code, "Mark as Verified", the
-  banner of a changed key, "Message" if it is a contact. Then Media / Files / Voice and "Leave
+  banner of a changed key, "Message" if it is a contact. Then Media / Files / Voice (not on Windows) and "Leave
   Group…". The selected chat does not change while the card is open.
 - **Banners.** A member's key changed: a banner over the timeline (not instead of the composer), and
   sending to that member is paused. Another admin manages the group (§4.1, rule 3): a banner instead

@@ -1,0 +1,24 @@
+// Who publishes this build. The values below are placeholders that build and run in the simulator; put your
+// own into Config/Local.xcconfig, which stays out of the repository:
+//
+//   TAO_BUNDLE_ID = com.example.TaoS
+//   TAO_TEAM_ID = ABCDE12345
+//
+// The iPhone app, its extensions, the App Group and the Keychain group are all named after TAO_BUNDLE_ID.
+// Changing it makes another app: installs made with the old one keep their data and do not become the new one.
+
+TAO_BUNDLE_ID = org.example.TaoS
+TAO_TEAM_ID =
+
+// The Mac app's updates (TaoAppUpdater.swift): the public half of your own Sparkle key.
+TAO_SPARKLE_PUBLIC_KEY =
+
+// Only for whoever published builds with a built-in server before November 2026: its host
+// (TaoServerAddress.legacyDefault).
+TAO_LEGACY_SERVER_HOST =
+
+#include? "Local.xcconfig"
+
+TAO_IOS_BUNDLE_ID = $(TAO_BUNDLE_ID).iOS
+TAO_APP_GROUP = group.$(TAO_IOS_BUNDLE_ID)
+TAO_KEYCHAIN_GROUP = $(TAO_IOS_BUNDLE_ID).shared

@@ -1,0 +1,78 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "comment": "camera_usage: why TaoS asks for the camera",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TaoS uses the camera for video calls, for photos and videos in messages, and to scan codes."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TaoS использует камеру для видеозвонков, фото и видео в сообщениях и сканирования кодов."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TaoS використовує камеру для відеодзвінків, фото й відео в повідомленнях та сканування кодів."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "comment": "Why TaoS asks for the microphone",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TaoS uses the microphone for calls, and records voice messages when you hold the microphone button."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TaoS использует микрофон для звонков и записывает голосовые сообщения, пока вы удерживаете кнопку микрофона."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TaoS використовує мікрофон для дзвінків і записує голосові повідомлення, поки ви утримуєте кнопку мікрофона."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "comment": "Why TaoS asks for speech recognition",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TaoS transcribes audio messages to attach readable descriptions."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TaoS локально расшифровывает голосовые сообщения в текст для удобного чтения."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TaoS локально розпізнає голосові повідомлення у текст для зручного читання."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

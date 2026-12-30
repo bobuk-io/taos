@@ -1,0 +1,393 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Done": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово"
+          }
+        }
+      }
+    },
+    "TaoS could not read what was shared.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TaoS не смог прочитать то, чем поделились."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TaoS не зміг прочитати те, чим поділилися."
+          }
+        }
+      }
+    },
+    "There is nothing here TaoS can send.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Здесь нет ничего, что TaoS может отправить."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тут немає нічого, що TaoS може надіслати."
+          }
+        }
+      }
+    },
+    "Ready in TaoS": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово в TaoS"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово в TaoS"
+          }
+        }
+      }
+    },
+    "There is no account in TaoS on this iPhone.": {
+      "comment": "Share extension",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В TaoS на этом iPhone нет аккаунта."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У TaoS на цьому iPhone немає акаунта."
+          }
+        }
+      }
+    },
+    "This has to be sent from TaoS.": {
+      "comment": "Share extension",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это нужно отправить из TaoS."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це потрібно надіслати з TaoS."
+          }
+        }
+      }
+    },
+    "Unlock TaoS to send.": {
+      "comment": "Share extension",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разблокируйте TaoS, чтобы отправить."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розблокуйте TaoS, щоб надіслати."
+          }
+        }
+      }
+    },
+    "Unlock": {
+      "comment": "Share extension",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разблокировать"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розблокувати"
+          }
+        }
+      }
+    },
+    "Sent": {
+      "comment": "Share extension",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправлено"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надіслано"
+          }
+        }
+      }
+    },
+    "Sending…": {
+      "comment": "Share extension",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправка…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надсилання…"
+          }
+        }
+      }
+    },
+    "Send": {
+      "comment": "Share extension",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправить"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надіслати"
+          }
+        }
+      }
+    },
+    "Send to": {
+      "comment": "Share extension",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кому отправить"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кому надіслати"
+          }
+        }
+      }
+    },
+    "Search": {
+      "comment": "Share extension",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поиск"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пошук"
+          }
+        }
+      }
+    },
+    "Account": {
+      "comment": "Share extension",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аккаунт"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Акаунт"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "comment": "Share extension",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отмена"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скасувати"
+          }
+        }
+      }
+    },
+    "Add a caption": {
+      "comment": "Share extension",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить подпись"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати підпис"
+          }
+        }
+      }
+    },
+    "Continue in TaoS": {
+      "comment": "Share extension",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить в TaoS"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продовжити в TaoS"
+          }
+        }
+      }
+    },
+    "No connection. TaoS will send this when you next open it with a connection.": {
+      "comment": "Share extension",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет сети. TaoS отправит это, когда вы откроете его при наличии сети."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немає мережі. TaoS надішле це, коли ви відкриєте його за наявності мережі."
+          }
+        }
+      }
+    },
+    "This account is switched off.": {
+      "comment": "Share extension",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот аккаунт отключён."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей акаунт вимкнено."
+          }
+        }
+      }
+    },
+    "The keys of %@ have changed. Open TaoS to check them.": {
+      "comment": "Share extension",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключи изменились: %@. Откройте TaoS, чтобы их проверить."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключі змінилися: %@. Відкрийте TaoS, щоб їх перевірити."
+          }
+        }
+      }
+    },
+    "This is too big to send from here.": {
+      "comment": "Share extension",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это слишком большой объём, чтобы отправить отсюда."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це завеликий обсяг, щоб надіслати звідси."
+          }
+        }
+      }
+    },
+    "What you shared has not been sent yet. Open TaoS to finish.": {
+      "comment": "Share extension",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "То, чем вы поделились, ещё не отправлено. Откройте TaoS, чтобы завершить."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Те, чим ви поділилися, ще не надіслано. Відкрийте TaoS, щоб завершити."
+          }
+        }
+      }
+    },
+    "Open TaoS to finish sending it.": {
+      "comment": "Share extension",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте TaoS, чтобы завершить отправку."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрийте TaoS, щоб завершити надсилання."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

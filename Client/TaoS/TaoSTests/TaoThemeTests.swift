@@ -252,37 +252,13 @@ extension TaoThemeHouseTests {
     @MainActor @Test func aHostedViewRepaintsWhenTheThemeChanges() async throws {
         let store = TaoThemeStore.shared
         defer { store.setTheme(TaoTheme.houseID) }
-        let host = NSHostingView(rootView: TaoThemeProbeView())
-        host.appearance = NSAppearance(named: .aqua)
-        host.frame = NSRect(x: 0, y: 0, width: 40, height: 40)
-        let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
-        window.contentView = host
+        let probe = TaoHostedThemeProbe()
 
-        func centre() async throws -> TaoRGB {
-            for _ in 0..<5 {
-                try await Task.sleep(nanoseconds: 50_000_000)
-                host.layoutSubtreeIfNeeded()
-            }
-            let rep = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-            host.cacheDisplay(in: host.bounds, to: rep)
-            let color = try #require(rep.colorAt(x: rep.pixelsWide / 2, y: rep.pixelsHigh / 2)?.usingColorSpace(.sRGB))
-            return TaoRGB(
-                red: Int((color.redComponent * 255).rounded()),
-                green: Int((color.greenComponent * 255).rounded()),
-                blue: Int((color.blueComponent * 255).rounded())
-            )
-        }
-
-        func near(_ a: TaoRGB, _ hex: String) -> Bool {
-            guard let b = TaoRGB(hex: hex) else { return false }
-            return abs(a.red - b.red) <= 2 && abs(a.green - b.green) <= 2 && abs(a.blue - b.blue) <= 2
-        }
-
-        #expect(near(try await centre(), "#f6f4ef"))
+        try await probe.expect("#f6f4ef")
         store.setTheme("catppuccin")
-        #expect(near(try await centre(), "#eff1f5"))
+        try await probe.expect("#eff1f5")
         store.setTheme(TaoTheme.houseID)
-        #expect(near(try await centre(), "#f6f4ef"))
+        try await probe.expect("#f6f4ef")
     }
 }
 
@@ -710,42 +686,90 @@ extension TaoThemeHouseTests {
             store.setCustomColoursOn(false)
             store.setTheme(TaoTheme.houseID)
         }
-        let host = NSHostingView(rootView: TaoThemeProbeView())
-        host.appearance = NSAppearance(named: .aqua)
-        host.frame = NSRect(x: 0, y: 0, width: 40, height: 40)
-        let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
-        window.contentView = host
+        let probe = TaoHostedThemeProbe()
 
-        func centre() async throws -> TaoRGB {
-            for _ in 0..<5 {
-                try await Task.sleep(nanoseconds: 50_000_000)
-                host.layoutSubtreeIfNeeded()
+        store.setTheme("catppuccin")
+        store.setCustomColoursOn(true)
+        store.setCustomColour(.bg, TaoRGB(hex: "#d0e0f0")!, dark: false)
+        try await probe.expect("#d0e0f0")
+        store.setCustomColour(.bg, TaoRGB(hex: "#e0d0c0")!, dark: false)
+        try await probe.expect("#e0d0c0")
+        store.setCustomColoursOn(false)
+        try await probe.expect("#eff1f5")
+    }
+}
+
+/// `TaoThemeProbeView` in a window, beside the wanted colour painted the same way: the display's profile
+/// moves both alike, by an amount that differs between Macs.
+@MainActor private final class TaoHostedThemeProbe {
+    @Observable final class Wanted { var color = Color.black }
+
+    /// Only this view reads the wanted colour, so changing it does not repaint the probe.
+    struct Reference: View {
+        let wanted: Wanted
+        var body: some View { Rectangle().fill(wanted.color) }
+    }
+
+    struct Pair: View {
+        let wanted: Wanted
+        var body: some View {
+            HStack(spacing: 0) {
+                TaoThemeProbeView()
+                Reference(wanted: wanted)
             }
-            let rep = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-            host.cacheDisplay(in: host.bounds, to: rep)
-            let color = try #require(rep.colorAt(x: rep.pixelsWide / 2, y: rep.pixelsHigh / 2)?.usingColorSpace(.sRGB))
+        }
+    }
+
+    private let wanted = Wanted()
+    /// The colour before this one: light themes are close, so the reference has to have moved.
+    private var last: (hex: String, painted: TaoRGB)?
+    private let host: NSHostingView<Pair>
+    private let window: NSWindow
+
+    init() {
+        host = NSHostingView(rootView: Pair(wanted: wanted))
+        host.appearance = NSAppearance(named: .aqua)
+        host.frame = NSRect(x: 0, y: 0, width: 80, height: 40)
+        window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = host
+    }
+
+    /// Waits for the view to be painted in `hex`; a busy Mac takes longer than one pass.
+    func expect(_ hex: String, sourceLocation: SourceLocation = #_sourceLocation) async throws {
+        let rgb = try #require(TaoRGB(hex: hex), sourceLocation: sourceLocation)
+        wanted.color = Color(nsColor: NSColor(
+            srgbRed: CGFloat(rgb.red) / 255, green: CGFloat(rgb.green) / 255, blue: CGFloat(rgb.blue) / 255, alpha: 1))
+        // The reference must have reached its own colour too: two stale halves would also agree.
+        func isPainted(_ pair: (seen: TaoRGB, wanted: TaoRGB)) -> Bool {
+            Self.near(pair.seen, pair.wanted, by: 1) && Self.near(pair.wanted, rgb, by: 12)
+                && (hex == last?.hex || pair.wanted != last?.painted)
+        }
+        var pair = try colours()
+        for _ in 0..<200 where !isPainted(pair) {
+            try await Task.sleep(nanoseconds: 50_000_000)
+            pair = try colours()
+        }
+        #expect(isPainted(pair), "\(pair.seen), not \(pair.wanted) (\(hex))", sourceLocation: sourceLocation)
+        last = (hex, pair.wanted)
+    }
+
+    private func colours() throws -> (seen: TaoRGB, wanted: TaoRGB) {
+        host.layoutSubtreeIfNeeded()
+        let rep = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: rep)
+        func colour(_ x: Int) throws -> TaoRGB {
+            let color = try #require(rep.colorAt(x: x, y: rep.pixelsHigh / 2)?.usingColorSpace(.sRGB))
             return TaoRGB(
                 red: Int((color.redComponent * 255).rounded()),
                 green: Int((color.greenComponent * 255).rounded()),
                 blue: Int((color.blueComponent * 255).rounded())
             )
         }
-        // The window's colour management moves pastel colours by a few units; the colours compared
-        // here are far apart.
-        func near(_ a: TaoRGB, _ hex: String) -> Bool {
-            guard let b = TaoRGB(hex: hex) else { return false }
-            return abs(a.red - b.red) <= 8 && abs(a.green - b.green) <= 8 && abs(a.blue - b.blue) <= 8
-        }
+        return (try colour(rep.pixelsWide / 4), try colour(rep.pixelsWide * 3 / 4))
+    }
 
-        store.setTheme("catppuccin")
-        store.setCustomColoursOn(true)
-        store.setCustomColour(.bg, TaoRGB(hex: "#d0e0f0")!, dark: false)
-        let first = try await centre()
-        #expect(near(first, "#d0e0f0"), "\(first)")
-        store.setCustomColour(.bg, TaoRGB(hex: "#e0d0c0")!, dark: false)
-        let second = try await centre()
-        #expect(near(second, "#e0d0c0"), "\(second)")
-        store.setCustomColoursOn(false)
-        #expect(near(try await centre(), "#eff1f5"))
+    private static func near(_ a: TaoRGB, _ b: TaoRGB, by limit: Int) -> Bool {
+        abs(a.red - b.red) <= limit && abs(a.green - b.green) <= limit && abs(a.blue - b.blue) <= limit
     }
 }

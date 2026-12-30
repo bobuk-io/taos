@@ -131,6 +131,11 @@ jobs:
         run: >
           xcodebuild test -project Client/TaoS/TaoS.xcodeproj -scheme TaoS -destination platform=macOS
           -IDEBuildingContinueBuildingAfterErrors=YES -only-testing:TaoSTests -derivedDataPath build/mac CODE_SIGNING_ALLOWED=NO SWIFT_EMIT_LOC_STRINGS=YES
+      - name: Why the tests failed
+        if: failure()
+        run: >
+          for result in build/mac/Logs/Test/*.xcresult; do
+          xcrun xcresulttool get test-results summary --path "$result" | jq '.testFailures'; done
       - name: The iPhone app
         run: >
           xcodebuild build -project Client/TaoS/TaoS.xcodeproj -scheme TaoSiOS -configuration Debug

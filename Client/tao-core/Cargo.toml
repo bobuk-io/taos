@@ -2,7 +2,7 @@
 name = "tao-core"
 version = "0.1.0"
 description = "Keys, signatures and encryption of the TaoS apps, shared by Android and Windows"
-license = "0BSD"
+license = "MIT"
 repository = "https://github.com/bobuk-io/taos"
 edition = "2024"
 publish = false

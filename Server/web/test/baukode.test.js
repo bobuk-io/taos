@@ -68,3 +68,9 @@ test('what has no short form is refused: the page shows its QR code then', () =>
     [`https://${'x'.repeat(64)}`, 'abc'], ['https://chat.example.org', ''], ['https://chat.example.org', 'a b'], ['https://chat.example.org', 'x'.repeat(65)],
   ]) assert.throws(() => inline.encode(server, code), Error, `${server} ${code}`);
 });
+
+test('the landing page has the encoder of Baukode/src', () => {
+  const read = (file) => fs.readFileSync(path.join(__dirname, '../../..', file), 'utf8');
+  assert.equal(read('Server/web/baukode.js'), ['codec', 'content', 'draw'].map((name) => read(`Baukode/src/${name}.js`)).join(''),
+    'cat Baukode/src/{codec,content,draw}.js > Server/web/baukode.js');
+});

@@ -77,5 +77,6 @@ between the broker, the apps and the bots. Report security problems as [SECURITY
 
 ## Licence
 
-[0BSD](LICENSE): do what you like with it, no conditions. Two things here came from others and keep their
-own licence: `Client/TaoS/Vendor/textual` (MIT) and the Gradle wrapper (Apache 2.0).
+[MIT](LICENSE): do what you like with it, and keep the notice. These came from others and keep their own
+licence: `Client/TaoS/Vendor/textual` (MIT), the Gradle wrapper (Apache 2.0) and the fonts of the broker's pages in
+`Server/web/fonts` (SIL Open Font License 1.1).

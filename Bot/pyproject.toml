@@ -7,6 +7,7 @@ name = "tao-silence-bot"
 version = "0.1.0"
 description = "Python bot/client helpers for the TaoS protocol."
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.12"
 # Ranges for whoever installs the library; uv.lock keeps our own tests and runs on exact versions.
 dependencies = [

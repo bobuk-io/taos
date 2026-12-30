@@ -29,6 +29,9 @@ node bench/make-shared.js                      # writes shared/ again (ImageMagi
 The first four run in node and in a browser and need nothing else: they are what a port follows.
 Which TaoS links they stand for and how a client treats what it read: `docs/protocol.md` "Baukode".
 
+The broker's landing page has the first three in one file: after a change, run
+`cat Baukode/src/{codec,content,draw}.js > Server/web/baukode.js` in the root (a test compares them).
+
 ## Use
 
 ```js

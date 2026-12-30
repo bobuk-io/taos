@@ -63,4 +63,4 @@ TAO_ADMIN_TOKEN=$(openssl rand -hex 32) cargo run
 - Code, comments and commit messages are in English. The code is not formatted with `rustfmt`; follow the
   file you are in.
 
-What you contribute is under the same licence as the project, [0BSD](LICENSE).
+What you contribute is under the same licence as the project, [MIT](LICENSE).

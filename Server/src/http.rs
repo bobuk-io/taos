@@ -107,6 +107,21 @@ const SHOT_BOT_BUTTONS: &[u8] = include_bytes!("../web/screenshots/bot-buttons.w
 const SHOT_QR_IDENTITY: &[u8] = include_bytes!("../web/screenshots/qr-identity.webp");
 const SHOT_WORKSPACE_GROUP_DARK: &[u8] =
     include_bytes!("../web/screenshots/workspace-group-dark.webp");
+/// The Baukode encoder of the landing page: Baukode/src/{codec,content,draw}.js in one file, which
+/// Server/web/test/baukode.test.js checks.
+const BAUKODE_JS: &str = include_str!("../web/baukode.js");
+/// The pages' fonts (Server/web/fonts), so that they ask no other server for anything.
+const FONT_FILES: &[(&str, &[u8])] = &[
+    ("rubik-cyrillic.woff2", include_bytes!("../web/fonts/rubik-cyrillic.woff2")),
+    ("rubik-latin.woff2", include_bytes!("../web/fonts/rubik-latin.woff2")),
+    ("ibm-plex-mono-regular-cyrillic.woff2", include_bytes!("../web/fonts/ibm-plex-mono-regular-cyrillic.woff2")),
+    ("ibm-plex-mono-regular-latin.woff2", include_bytes!("../web/fonts/ibm-plex-mono-regular-latin.woff2")),
+    ("ibm-plex-mono-medium-cyrillic.woff2", include_bytes!("../web/fonts/ibm-plex-mono-medium-cyrillic.woff2")),
+    ("ibm-plex-mono-medium-latin.woff2", include_bytes!("../web/fonts/ibm-plex-mono-medium-latin.woff2")),
+    ("ibm-plex-mono-semibold-cyrillic.woff2", include_bytes!("../web/fonts/ibm-plex-mono-semibold-cyrillic.woff2")),
+    ("ibm-plex-mono-semibold-latin.woff2", include_bytes!("../web/fonts/ibm-plex-mono-semibold-latin.woff2")),
+    ("fonts.css", include_bytes!("../web/fonts/fonts.css")),
+];
 /// The server stats page template served at `/info/stats`. Values are HTML-escaped before
 /// placeholder substitution.
 const SERVER_INFO_HTML: &str = include_str!("../web/server-info.html");
@@ -366,6 +381,8 @@ fn router_with_keepalive(
         .route("/bots", get(bots_page))
         .route("/docs/bots", get(bots_page))
         .route("/assets/screenshots/{name}", get(screenshot_asset))
+        .route("/assets/fonts/{name}", get(font_asset))
+        .route("/assets/baukode.js", get(baukode_script))
         .route("/health", get(health))
         .route("/info/stats", get(server_info_page))
         .route("/app", get(web_app))
@@ -825,6 +842,34 @@ async fn support_page(State(state): State<AppState>) -> Html<String> {
 
 async fn bots_page() -> Html<&'static str> {
     Html(BOTS_HTML)
+}
+
+async fn font_asset(Path(name): Path<String>) -> Result<Response, ApiError> {
+    let Some((name, bytes)) = FONT_FILES.iter().find(|(file, _)| *file == name) else {
+        return Err(ApiError {
+            status: StatusCode::NOT_FOUND,
+            message: "not found".to_string(),
+            extra: None,
+        });
+    };
+    let kind = if name.ends_with(".css") { "text/css; charset=utf-8" } else { "font/woff2" };
+    Ok(page_asset(kind, bytes))
+}
+
+async fn baukode_script() -> Response {
+    page_asset("text/javascript; charset=utf-8", BAUKODE_JS.as_bytes())
+}
+
+fn page_asset(kind: &'static str, bytes: &'static [u8]) -> Response {
+    (
+        [
+            (header::CONTENT_TYPE, kind),
+            (header::CACHE_CONTROL, "public, max-age=86400"),
+            (HeaderName::from_static("x-content-type-options"), "nosniff"),
+        ],
+        bytes,
+    )
+        .into_response()
 }
 
 async fn screenshot_asset(Path(name): Path<String>) -> Result<Response, ApiError> {
@@ -13219,6 +13264,38 @@ mod tests {
             assert!(html.contains(needle), "{path} missing {needle}");
             assert!(!html.contains("{{support_block_"));
             assert!(!html.contains("{{install_block}}"));
+        }
+
+        // The pages load nothing from another server, and what they load from here is there.
+        let mut assets = std::collections::BTreeSet::new();
+        let quoted = |text: &str, before: &str| -> Vec<String> {
+            text.split(before).skip(1).filter_map(|rest| rest.split(['"', '\'']).next()).map(str::to_string).collect()
+        };
+        for html in [super::LANDING_HTML, super::PRIVACY_HTML, super::TERMS_HTML, super::SUPPORT_HTML, super::BOTS_HTML] {
+            for tag in html.split('<').filter(|tag| ["link ", "script ", "img "].iter().any(|name| tag.starts_with(name))) {
+                for url in quoted(tag, "href=\"").into_iter().chain(quoted(tag, "src=\"")).filter(|url| !url.is_empty()) {
+                    assert!(url.starts_with("/assets/"), "{url}");
+                    assets.insert(url);
+                }
+            }
+        }
+        let css = include_str!("../web/fonts/fonts.css");
+        assets.extend(quoted(css, "url('"));
+        assert!(assets.len() > super::FONT_FILES.len());
+        for path in assets {
+            let response = router
+                .clone()
+                .oneshot(Request::get(&path).body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            assert_eq!(response.status(), StatusCode::OK, "{path}");
+            let kind = match path.rsplit('.').next().unwrap() {
+                "css" => "text/css; charset=utf-8",
+                "js" => "text/javascript; charset=utf-8",
+                "woff2" => "font/woff2",
+                _ => "image/webp",
+            };
+            assert_eq!(response.headers()[axum::http::header::CONTENT_TYPE], kind, "{path}");
         }
 
         // Embedded screenshots are served as WebP; unknown names answer 404 JSON.

@@ -1,0 +1,124 @@
+{
+  "derivation": "docs/protocol.md \"Account transfer v2\". X25519 private keys are raw 32-byte scalars (seed(s) = bytes (s+i) mod 256); base64url without padding everywhere. open `sealed` with the join key and read the payload at check_at as a transfer payload",
+  "server": "https://chat.example.org",
+  "transfer_id": "dHJhbnNmZXItaWQtMDE",
+  "secret": "oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8",
+  "offer_private_key": "QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8",
+  "offer_public_key": "eaYx7t4b-cmPEgMs3q3Q56B5OY_HhriMyEbsia-FpRo",
+  "join_private_key": "YGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn8",
+  "join_public_key": "Z13VdO13iTELPS52gfN5C0ZsdzsVIf7PNld5WDcepS8",
+  "link": "taos://link-device?v=2&server=https%3A%2F%2Fchat.example.org&t=dHJhbnNmZXItaWQtMDE&s=oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8&k=eaYx7t4b-cmPEgMs3q3Q56B5OY_HhriMyEbsia-FpRo",
+  "label": "MacBook Алисы",
+  "join_canon": "tao-silence:transfer-join:v2\ntransfer-id:dHJhbnNmZXItaWQtMDE\npublic-key:Z13VdO13iTELPS52gfN5C0ZsdzsVIf7PNld5WDcepS8\nlabel:MacBook Алисы",
+  "proof": "BE6pdMcVH0vLEkFe_LkcARA_QJfFfqNTdGvijabb8gg",
+  "fetch_token": "wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t8",
+  "fetch_token_hash": "81171c18266142622b330b901decbf2c78270252338bc9e10634d84ea84650f5",
+  "shared_secret": "1vuTlRGyOBvIWZtLjtxZaIKUUN_XqHrr54pwPNBM1U4",
+  "code": "090718",
+  "payload_key": "GXpR7DAlpw8V8I0vuqRCNVsNXuH-uEj7sqbYSC285TQ",
+  "nonce": "4OHi4-Tl5ufo6err",
+  "aad": "tao-silence:transfer:v2\ntransfer-id:dHJhbnNmZXItaWQtMDE",
+  "plaintext": "eyJhY2NvdW50Ijp7ImVuY3J5cHRpb25fcHJpdmF0ZV9rZXkiOiJaV1puYUdscWEyeHRibTl3Y1hKemRIVjJkM2g1ZW50OGZYNV9nSUdDZzRRIiwic2lnbmluZ19wcml2YXRlX2tleSI6IkFRSURCQVVHQndnSkNnc01EUTRQRUJFU0V4UVZGaGNZR1JvYkhCMGVIeUEiLCJ2ZXJzaW9uIjoidjEifSwiYWNjb3VudF9pZCI6Ik83TWp4ZzNzRUNtQ2hQM1JCeUxOSjdrVDhRbGdJZ096WWpScXcxZmFUTVciLCJjcmVhdGVkX2F0IjoxNzkzMDAwMDAwLCJkZXZpY2VfaWQiOiJhbGljZS1uZXctcGhvbmUiLCJraW5kIjoidGFvLWFjY291bnQtdHJhbnNmZXIiLCJsYWJlbCI6IkFsaWNlJ3MgaVBob25lIiwic2VydmVyX3VybCI6Imh0dHBzOi8vY2hhdC5leGFtcGxlLm9yZyIsInZlcnNpb24iOiJ2MSJ9",
+  "sealed": "4OHi4-Tl5ufo6erre0TOKou7U1oqvOfXm1_RT-pkqcAaF_gYJ5fmKfAyewYLA-46BICSGu-CC7SY01nYIdmWuDjEMDRVB1ZTnu9MOKXtP4BrSl9jAXoGEglEfqZNpRa7uA3wpOCgHrL3DLyrfYLPhvLcfLg4RAtFI5NnJU8wwnjpBXjMwYQ0uKLkAudiKpvFKcBWZIYrAxJ3pKbksZq_g-x1YajvgYCYS66fR9BRcqwAbi1skt5HmRMjm1tJ8QXhi1OHqhJ13JQTRQy9ND4DwmtFFxYEj0qGGywF0llCDgMjPebiyPDjCTztZr1f9iKPK-sHtG_fdLraaZEnZoAcIVggdUvKJolz5Rw0u2TEN13J9QWjgEoAYQz9AX62T7LMmqnuWPfd96JYwrUDDCjC8OtkIRZkPIBJEkFx72Az1cdcelyZa1FfJ-DCeawTRhp4-B23t7gM6zHyQ8jiU2OBcGZdd-mslkJoU86erKglo0mdkubtBbAyolI8_HrTY8IKBh2K3njILScnyvACTNXZ1X6SoV9mRxlB7xvVH5sK2wTC8Q",
+  "check_at": 1793000000,
+  "links": {
+    "valid": [
+      {
+        "link": "taos://link-device?v=2&server=https%3A%2F%2Fchat.example.org&t=dHJhbnNmZXItaWQtMDE&s=oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8&k=eaYx7t4b-cmPEgMs3q3Q56B5OY_HhriMyEbsia-FpRo",
+        "why": "as written"
+      },
+      {
+        "link": "taos://link-device?k=eaYx7t4b-cmPEgMs3q3Q56B5OY_HhriMyEbsia-FpRo&s=oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8&t=dHJhbnNmZXItaWQtMDE&server=https://chat.example.org&v=2&x=ignored",
+        "why": "another order, the server not percent-encoded, an unknown parameter"
+      }
+    ],
+    "invalid": [
+      {
+        "link": "taos://link-device?v=1&server=https%3A%2F%2Fchat.example.org&t=dHJhbnNmZXItaWQtMDE&s=oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8&k=eaYx7t4b-cmPEgMs3q3Q56B5OY_HhriMyEbsia-FpRo",
+        "why": "not version 2"
+      },
+      {
+        "link": "taos://link-device?server=https%3A%2F%2Fchat.example.org&t=dHJhbnNmZXItaWQtMDE&s=oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8&k=eaYx7t4b-cmPEgMs3q3Q56B5OY_HhriMyEbsia-FpRo",
+        "why": "no version"
+      },
+      {
+        "link": "taos://link-device?v=2&server=https%3A%2F%2Fchat.example.org&t=dHJhbnNmZXItaWQtMDE&k=eaYx7t4b-cmPEgMs3q3Q56B5OY_HhriMyEbsia-FpRo",
+        "why": "no secret"
+      },
+      {
+        "link": "taos://link-device?v=2&server=https%3A%2F%2Fchat.example.org&t=dHJhbnNmZXItaWQtMDE&s=oKGio6SlpqeoqaqrrK2urw&k=eaYx7t4b-cmPEgMs3q3Q56B5OY_HhriMyEbsia-FpRo",
+        "why": "the secret is not 32 bytes"
+      },
+      {
+        "link": "taos://link-device?v=2&server=https%3A%2F%2Fchat.example.org&t=dHJhbnNmZXItaWQtMDE&s=oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8&k=eaYx7t4b-cmPEgMs3q3Q56B5OY_HhriMyEbsia-FpQ",
+        "why": "the offer key is not 32 bytes"
+      },
+      {
+        "link": "taos://link-device?v=2&server=https%3A%2F%2Fchat.example.org&t=&s=oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8&k=eaYx7t4b-cmPEgMs3q3Q56B5OY_HhriMyEbsia-FpRo",
+        "why": "an empty transfer id"
+      },
+      {
+        "link": "taos://link-device?v=2&server=https%3A%2F%2Fchat.example.org&t=has+space&s=oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8&k=eaYx7t4b-cmPEgMs3q3Q56B5OY_HhriMyEbsia-FpRo",
+        "why": "the transfer id is not base64url"
+      },
+      {
+        "link": "taos://link-device?v=2&t=dHJhbnNmZXItaWQtMDE&s=oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8&k=eaYx7t4b-cmPEgMs3q3Q56B5OY_HhriMyEbsia-FpRo",
+        "why": "no server"
+      },
+      {
+        "link": "taos://link-device?v=2&server=https%3A%2F%2Fchat.example.org%2Ftaos&t=dHJhbnNmZXItaWQtMDE&s=oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8&k=eaYx7t4b-cmPEgMs3q3Q56B5OY_HhriMyEbsia-FpRo",
+        "why": "the server has a path"
+      },
+      {
+        "link": "taos://link-device?v=2&server=http%3A%2F%2Fchat.example.org&t=dHJhbnNmZXItaWQtMDE&s=oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8&k=eaYx7t4b-cmPEgMs3q3Q56B5OY_HhriMyEbsia-FpRo",
+        "why": "http:// on a host that is not local"
+      },
+      {
+        "link": "taos://transfer-account?v=2&server=https%3A%2F%2Fchat.example.org&t=dHJhbnNmZXItaWQtMDE&s=oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8&k=eaYx7t4b-cmPEgMs3q3Q56B5OY_HhriMyEbsia-FpRo",
+        "why": "another link"
+      }
+    ]
+  },
+  "bad_proofs": [
+    {
+      "public_key": "Z13VdO13iTELPS52gfN5C0ZsdzsVIf7PNld5WDcepS8",
+      "label": "MacBook",
+      "proof": "BE6pdMcVH0vLEkFe_LkcARA_QJfFfqNTdGvijabb8gg",
+      "why": "the label was changed on the way"
+    },
+    {
+      "public_key": "ST6C_HRGSlkmiBdiPSBTxeuOLMSpiLT-4XnsawENUx0",
+      "label": "MacBook Алисы",
+      "proof": "BE6pdMcVH0vLEkFe_LkcARA_QJfFfqNTdGvijabb8gg",
+      "why": "the public key was swapped on the way"
+    },
+    {
+      "public_key": "Z13VdO13iTELPS52gfN5C0ZsdzsVIf7PNld5WDcepS8",
+      "label": "MacBook Алисы",
+      "proof": "w_3lRUY6rWc4EkkY_mps5HwmAg1Fa7rWxR1HCcc6s9s",
+      "why": "made without the secret"
+    }
+  ],
+  "bad_sealed": [
+    {
+      "transfer_id": "dHJhbnNmZXItaWQtMDE",
+      "sealed": "4OHi4-Tl5ufo6erre0TOKou7U1oqvOfXm1_RT-pkqcAaF_gYJ5fmKfAyewYLA-46BICSGu-CC7SY01nYIdmWuDjEMDRVB1ZTnu9MOKXtP4BrSl9jAXoGEglEfqZNpRa7uA3wpOCgHrL3DLyrfYLPhvLcfLg4RAtFI5NnJU8wwnjpBXjMwYQ0uKLkAudiKpvFKcBWZIYrAxJ3pKbksZq_g-x1YajvgYCYS66fR9BRcqwAbi1skt5HmRMjm1tJ8QXhi1OHqhJ13JQTRQy9ND4DwmtFFxYEj0qGGywF0llCDgMjPebiyPDjCTztZr1f9iKPK-sHtG_fdLraaZEnZoAcIVggdUvKJolz5Rw0u2TEN13J9QWjgEoAYQz9AX62T7LMmqnuWPfd96JYwrUDDCjC8OtkIRZkPIBJEkFx72Az1cdcelyZa1FfJ-DCeawTRhp4-B23t7gM6zHyQ8jiU2OBcGZdd-mslkJoU86erKglo0mdkubtBbAyolI8_HrTY8IKBh2K3njILScnyvACTNXZ1X6SoV9mRxlB7xvVH5sK2wTC8A",
+      "why": "one bit changed"
+    },
+    {
+      "transfer_id": "b3RoZXItdHJhbnNmZXI",
+      "sealed": "4OHi4-Tl5ufo6erre0TOKou7U1oqvOfXm1_RT-pkqcAaF_gYJ5fmKfAyewYLA-46BICSGu-CC7SY01nYIdmWuDjEMDRVB1ZTnu9MOKXtP4BrSl9jAXoGEglEfqZNpRa7uA3wpOCgHrL3DLyrfYLPhvLcfLg4RAtFI5NnJU8wwnjpBXjMwYQ0uKLkAudiKpvFKcBWZIYrAxJ3pKbksZq_g-x1YajvgYCYS66fR9BRcqwAbi1skt5HmRMjm1tJ8QXhi1OHqhJ13JQTRQy9ND4DwmtFFxYEj0qGGywF0llCDgMjPebiyPDjCTztZr1f9iKPK-sHtG_fdLraaZEnZoAcIVggdUvKJolz5Rw0u2TEN13J9QWjgEoAYQz9AX62T7LMmqnuWPfd96JYwrUDDCjC8OtkIRZkPIBJEkFx72Az1cdcelyZa1FfJ-DCeawTRhp4-B23t7gM6zHyQ8jiU2OBcGZdd-mslkJoU86erKglo0mdkubtBbAyolI8_HrTY8IKBh2K3njILScnyvACTNXZ1X6SoV9mRxlB7xvVH5sK2wTC8Q",
+      "why": "another transfer's id in the AAD"
+    },
+    {
+      "transfer_id": "dHJhbnNmZXItaWQtMDE",
+      "sealed": "4OHi4-Tl5ufo6errjcDl8ldstrWnWa-V3BAawjSFSVKQQXd1Ra224F4IaUfEIzHo-ftYt8Pj6oB5ddcLUuernKZ5LX382FOiWyfCKZcbEbqba6Xl2y9sOyLAhiAScdjbA-gfG0elFvT2zBSLsO4qkjadRNgJ3_EZO8wPo3q9Buw6I1L1EzGAwXuCWdf0iTnVCVHzb0evfClcN018ZiDwuk5Gu7pbPqdKTfEpL_v9Y_eLh_Am5ErGuYlySyVpx9tEROw63uD_k7DEzYu1Opxo9AKiAevviy6IdZqxjal3Qpy7glhrJSckuzb0J-LszxudiLrdHgirx7bSbcYS3vKzuNYYrxASoEQioAIsJ6tnTqJo2j-GvIV6SL8rCF9Wj-YqwrjZufg_PunY7EK6PJO3dDZLbTc5XU0Ppq1oMZCrlvB4PiA4b2fnJoZkLLXp2YfTB2XocRod9Prpjo5VbcmqIHKEKn89HktdEFD974VgX6x6_mUUvvmMGnfPb1drWzMbRtzSOGUUYZuvxx9a26qn19eWIpMi0T9n2r6j9E0HeXSXVQ",
+      "why": "sealed to another join key"
+    },
+    {
+      "transfer_id": "dHJhbnNmZXItaWQtMDE",
+      "sealed": "4OHi4-Tl5uc",
+      "why": "shorter than a nonce and a tag"
+    }
+  ]
+}

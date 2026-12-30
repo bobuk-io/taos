@@ -1,0 +1,1732 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TaoS — Private End-to-End Encrypted Messenger</title>
+  <meta name="description" content="TaoS is a private end-to-end encrypted messenger for your close circle and bots on invite-only servers. No phone number, no ads, zero tracking.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --plaster: #f0ece6;
+      --paper: #faf8f4;
+      --black: #0d0d0d;
+      --muted: #3f3d39;
+      --red: #e03a1e;
+      --ochre: #e8b516;
+      --blue: #1a4bb8;
+      --white: #ffffff;
+      --display: "Rubik", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+
+    body {
+      margin: 0;
+      background: var(--plaster);
+      color: var(--black);
+      font-family: var(--display);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+    /* Shell with Right Vertical Museum-Label Rail */
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 52px;
+      min-height: 100vh;
+      max-width: 1420px;
+      margin: 0 auto;
+      border-left: 2px solid var(--black);
+      border-right: 2px solid var(--black);
+      background: var(--plaster);
+    }
+
+    .vertical-rail {
+      border-left: 2px solid var(--black);
+      background: var(--black);
+      color: var(--plaster);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0;
+    }
+    .v-text {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      display: flex;
+      gap: 22px;
+    }
+    .v-text a { color: var(--plaster); }
+    .v-text a:hover { color: var(--ochre); text-decoration: none; }
+    .v-dot { width: 14px; height: 14px; background: var(--red); border-radius: 50%; }
+
+    .main-col { min-width: 0; }
+
+    /* Top Strip */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--black);
+      background: var(--plaster);
+    }
+    .brand-cell {
+      padding: 15px 24px;
+      background: var(--red);
+      color: var(--white);
+      font-weight: 900;
+      font-size: 22px;
+      letter-spacing: 0.04em;
+      border-right: 2px solid var(--black);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-cell:hover { text-decoration: none; background: #c52f16; }
+
+    .top-nav {
+      flex: 1;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      overflow-x: auto;
+    }
+    .top-nav a { white-space: nowrap; }
+    .top-nav a:hover { color: var(--blue); text-decoration: none; }
+
+    .lang {
+      display: inline-flex;
+      border-left: 2px solid var(--black);
+    }
+    .lang button {
+      border: 0;
+      background: var(--plaster);
+      color: var(--black);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 12px 14px;
+      cursor: pointer;
+    }
+    .lang button + button { border-left: 2px solid var(--black); }
+    .lang button[aria-pressed="true"] { background: var(--ochre); }
+
+    /* Buttons */
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .btn, .btn-blk {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 22px;
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border: 2px solid var(--black);
+      cursor: pointer;
+    }
+    .btn:hover, .btn-blk:hover { background: var(--blue); border-color: var(--blue); color: var(--white); text-decoration: none; }
+    .btn-out {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 20px;
+      background: var(--white);
+      color: var(--black);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border: 2px solid var(--black);
+      cursor: pointer;
+    }
+    .btn-out:hover { background: var(--ochre); text-decoration: none; }
+    .btn-red {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 20px;
+      background: var(--red);
+      color: var(--white);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border: 2px solid var(--black);
+      cursor: pointer;
+    }
+    .btn-red:hover { background: var(--black); color: var(--white); text-decoration: none; }
+
+    /* 01. Hero: Interlocking Constructivist Grid */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+      border-bottom: 2px solid var(--black);
+    }
+    .hero-copy {
+      padding: 44px 36px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+      min-width: 0;
+    }
+    .tag-chip {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: var(--ochre);
+      color: var(--black);
+      display: inline-block;
+      padding: 4px 10px;
+      border: 2px solid var(--black);
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-weight: 900;
+      font-size: clamp(34px, 4.8vw, 60px);
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      margin: 0 0 18px;
+      text-transform: uppercase;
+    }
+    .lead {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 500;
+      color: var(--muted);
+      max-width: 52ch;
+    }
+
+    /* Hero Right: Generative Ed25519 Key Sigil Studio */
+    .sigil-panel {
+      border-left: 2px solid var(--black);
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .sigil-top {
+      padding: 14px 20px;
+      border-bottom: 2px solid var(--black);
+      background: var(--blue);
+      color: var(--white);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .sigil-stage {
+      padding: 26px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      flex: 1;
+      justify-content: center;
+    }
+    .sigil-svg {
+      border: 2px solid var(--black);
+      background: var(--plaster);
+      display: block;
+    }
+    .key-readout {
+      width: 100%;
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 10px 12px;
+      border: 2px solid var(--black);
+      background: var(--plaster);
+      word-break: break-all;
+    }
+    .sigil-actions { border-top: 2px solid var(--black); }
+    .regen-btn {
+      width: 100%;
+      border: 0;
+      background: var(--ochre);
+      color: var(--black);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 14px 18px;
+      cursor: pointer;
+    }
+    .regen-btn:hover { background: var(--red); color: var(--white); }
+
+    /* Section Header Bar */
+    .sec-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 36px;
+      background: var(--black);
+      color: var(--plaster);
+      border-bottom: 2px solid var(--black);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .sec-bar .accent-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: var(--ochre);
+      margin-right: 10px;
+    }
+
+    /* 02. Real Native Screenshots Exhibition */
+    .screens-intro {
+      padding: 32px 36px 28px;
+      border-bottom: 2px solid var(--black);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 28px;
+      align-items: end;
+      background: var(--paper);
+    }
+    .screens-intro h2 {
+      margin: 0;
+      font-weight: 900;
+      font-size: clamp(26px, 3.4vw, 40px);
+      line-height: 1.02;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+    }
+    .screens-intro p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15.5px;
+      font-weight: 500;
+    }
+
+    .phone-gallery {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: 2px solid var(--black);
+    }
+    .phone-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--plaster);
+      min-width: 0;
+    }
+    .phone-card + .phone-card { border-left: 2px solid var(--black); }
+
+    .phone-head {
+      padding: 10px 14px;
+      border-bottom: 2px solid var(--black);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .phone-head.h-ochre { background: var(--ochre); color: var(--black); }
+    .phone-head.h-blue { background: var(--blue); color: var(--white); }
+    .phone-head.h-red { background: var(--red); color: var(--white); }
+    .phone-head.h-black { background: var(--black); color: var(--plaster); }
+
+    .shot-trigger {
+      border: 0;
+      background: var(--white);
+      padding: 18px 18px 14px;
+      cursor: zoom-in;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 2px solid var(--black);
+      transition: background 140ms ease;
+    }
+    .shot-trigger:hover { background: #e7e2d9; }
+    .device-bezel {
+      width: 100%;
+      max-width: 236px;
+      border: 2px solid var(--black);
+      border-radius: 26px;
+      overflow: hidden;
+      background: var(--black);
+      box-shadow: 6px 6px 0 var(--black);
+    }
+    .device-bezel img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .phone-caption {
+      padding: 16px 18px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .phone-caption h3 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      line-height: 1.15;
+    }
+    .phone-caption p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Wide 3-Column Dark Workspace Plate */
+    .workspace-plate {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      border-bottom: 2px solid var(--black);
+      background: var(--white);
+    }
+    .ws-media {
+      padding: 28px;
+      background: #191919;
+      border-right: 2px solid var(--black);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ws-trigger {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: zoom-in;
+      width: 100%;
+    }
+    .ws-frame {
+      border: 2px solid var(--plaster);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 8px 8px 0 var(--ochre);
+    }
+    .ws-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .ws-info {
+      padding: 32px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      background: var(--plaster);
+    }
+    .ws-info h3 {
+      margin: 8px 0 10px;
+      font-size: 24px;
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1.08;
+    }
+    .ws-info > div > p {
+      margin: 0;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 15px;
+    }
+    .ws-points {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 2px solid var(--black);
+    }
+    .ws-points li {
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(13, 13, 13, 0.22);
+      font-size: 13.5px;
+      font-weight: 500;
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 8px;
+    }
+    .ws-points li:last-child { border-bottom: 0; }
+    .ws-points .idx { font-family: var(--mono); font-weight: 600; color: var(--red); }
+
+    /* 03. Sumi & Pine Signature Colour System */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      border-bottom: 2px solid var(--black);
+      background: var(--paper);
+    }
+    .palette-story {
+      padding: 38px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+      min-width: 0;
+    }
+    .palette-story h2 {
+      margin: 0 0 14px;
+      font-weight: 900;
+      font-size: clamp(26px, 3.4vw, 40px);
+      line-height: 1.02;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+    }
+    .palette-story .story-p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.56;
+    }
+    .palette-story .story-p:last-of-type { margin-bottom: 0; }
+    .palette-specimen {
+      border-left: 2px solid var(--black);
+      background: var(--plaster);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .spec-head {
+      padding: 12px 20px;
+      border-bottom: 2px solid var(--black);
+      background: #1E332A;
+      color: #FAFBF9;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .spec-mode-group {
+      display: inline-flex;
+      border: 2px solid #FAFBF9;
+    }
+    .spec-mode-btn {
+      border: 0;
+      background: transparent;
+      color: #FAFBF9;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    .spec-mode-btn + .spec-mode-btn { border-left: 2px solid #FAFBF9; }
+    .spec-mode-btn[aria-pressed="true"] {
+      background: #FAFBF9;
+      color: #1E332A;
+    }
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      border-bottom: 2px solid var(--black);
+    }
+    .swatch {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 10px;
+      min-height: 126px;
+      font-family: var(--mono);
+      min-width: 0;
+    }
+    .swatch + .swatch { border-left: 2px solid var(--black); }
+    .sw-name {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      line-height: 1.25;
+    }
+    .sw-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 10px;
+      opacity: 0.88;
+    }
+    .sw-hex { font-weight: 600; font-size: 11px; }
+    .mini-stage {
+      padding: 22px 22px 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      background: #F6F4EF;
+      color: #191B1A;
+      transition: background 180ms ease, color 180ms ease;
+    }
+    .mini-stage.is-dark {
+      background: #111312;
+      color: #EEF0EC;
+    }
+    .mini-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(25, 27, 26, 0.14);
+      color: #5D625E;
+    }
+    .mini-stage.is-dark .mini-bar {
+      border-bottom-color: rgba(238, 240, 236, 0.14);
+      color: #98A09A;
+    }
+    .mini-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #248A4D;
+      margin-right: 6px;
+    }
+    .mini-stage.is-dark .mini-dot { background: #39C96E; }
+    .mini-bubble {
+      max-width: 86%;
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 13.5px;
+      line-height: 1.42;
+      font-weight: 500;
+    }
+    .mini-bubble.in {
+      align-self: flex-start;
+      background: #FFFFFF;
+      color: #191B1A;
+      border: 1px solid rgba(25, 27, 26, 0.12);
+      border-bottom-left-radius: 5px;
+    }
+    .mini-stage.is-dark .mini-bubble.in {
+      background: #1B1E1C;
+      color: #EEF0EC;
+      border-color: rgba(238, 240, 236, 0.12);
+    }
+    .mini-bubble.out {
+      align-self: flex-end;
+      background: #1E332A;
+      color: #FFFFFF;
+      border-bottom-right-radius: 5px;
+    }
+    .mini-stage.is-dark .mini-bubble.out {
+      background: #1F3A30;
+    }
+    .mini-chip {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(25, 27, 26, 0.06);
+      color: #C23B26;
+    }
+    .mini-stage.is-dark .mini-chip {
+      background: rgba(255, 255, 255, 0.08);
+      color: #F27D68;
+    }
+    .mini-link {
+      color: #1F4F3C;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      font-weight: 600;
+    }
+    .mini-stage.is-dark .mini-link { color: #89C4A8; }
+    .mini-time {
+      display: block;
+      margin-top: 5px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      text-align: right;
+      color: #5D625E;
+    }
+    .mini-stage.is-dark .mini-time { color: #98A09A; }
+    .mini-bubble.out .mini-time { color: #C4D4CC; }
+    .mini-stage.is-dark .mini-bubble.out .mini-time { color: #B5C9BF; }
+    .mini-composer {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(25, 27, 26, 0.14);
+      font-size: 12.5px;
+      color: #5D625E;
+    }
+    .mini-stage.is-dark .mini-composer {
+      background: rgba(27, 30, 28, 0.85);
+      border-color: rgba(238, 240, 236, 0.16);
+      color: #98A09A;
+    }
+    .mini-send {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #234B3A;
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .mini-stage.is-dark .mini-send { background: #2C5E49; }
+
+    /* 04. 4 Bauhaus Color-Block Quadrants */
+    .quad-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      border-bottom: 2px solid var(--black);
+    }
+    .quad {
+      padding: 36px 34px;
+      min-width: 0;
+    }
+    .quad:nth-child(even) { border-left: 2px solid var(--black); }
+    .quad:nth-child(n+3) { border-top: 2px solid var(--black); }
+    .quad.q-red { background: var(--red); color: var(--white); }
+    .quad.q-ochre { background: var(--ochre); color: var(--black); }
+    .quad.q-blue { background: var(--blue); color: var(--white); }
+    .quad.q-black { background: var(--black); color: var(--plaster); }
+    .q-idx {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.88;
+      margin-bottom: 12px;
+    }
+    .quad h2 {
+      font-weight: 900;
+      font-size: 25px;
+      line-height: 1.08;
+      margin: 0 0 10px;
+      text-transform: uppercase;
+    }
+    .quad p { margin: 0; font-size: 15px; font-weight: 500; opacity: 0.94; }
+
+    /* 04. Bots & HTTP API Band */
+    .bots-band {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      border-bottom: 2px solid var(--black);
+      background: var(--paper);
+    }
+    .bots-left {
+      padding: 38px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+      min-width: 0;
+    }
+    .bots-left h2 {
+      margin: 0 0 12px;
+      font-weight: 900;
+      font-size: clamp(26px, 3.2vw, 38px);
+      line-height: 1.04;
+      text-transform: uppercase;
+    }
+    .bots-left p {
+      margin: 0;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 15.5px;
+    }
+    .bots-code {
+      border-left: 2px solid var(--black);
+      background: var(--black);
+      color: var(--plaster);
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      min-width: 0;
+    }
+    .code-pane {
+      padding: 20px 24px;
+      min-width: 0;
+    }
+    .code-pane + .code-pane { border-top: 2px solid rgba(240, 236, 230, 0.2); }
+    .code-head {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ochre);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .code-pane pre {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+      color: #f6f4ef;
+    }
+
+    /* 05. Invite Sequence + Install Band */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 2px solid var(--black);
+      background: var(--plaster);
+    }
+    .step-cell {
+      padding: 32px 30px;
+      min-width: 0;
+    }
+    .step-cell + .step-cell { border-left: 2px solid var(--black); }
+    .step-num {
+      display: inline-block;
+      padding: 3px 9px;
+      border: 2px solid var(--black);
+      background: var(--white);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .step-cell h3 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1.12;
+    }
+    .step-cell p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .install-band {
+      padding: 38px 36px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      background: var(--ochre);
+      border-bottom: 2px solid var(--black);
+    }
+    .install-band h2 {
+      margin: 0 0 6px;
+      font-weight: 900;
+      font-size: clamp(24px, 3.2vw, 36px);
+      text-transform: uppercase;
+      line-height: 1.05;
+    }
+    .install-band p { margin: 0; font-weight: 500; max-width: 54ch; }
+    .plat-chips { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .plat-badge {
+      padding: 11px 15px;
+      border: 2px solid var(--black);
+      background: var(--white);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    footer {
+      padding: 20px 36px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--plaster);
+    }
+    footer nav { display: flex; flex-wrap: wrap; gap: 18px; text-transform: uppercase; }
+
+    /* Lightbox Dialog */
+    dialog.lightbox {
+      border: 3px solid var(--black);
+      background: var(--black);
+      color: var(--plaster);
+      padding: 0;
+      max-width: min(92vw, 1080px);
+      max-height: 92vh;
+      box-shadow: 12px 12px 0 var(--red);
+    }
+    dialog.lightbox::backdrop { background: rgba(13, 13, 13, 0.82); }
+    .lb-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 16px;
+      background: var(--ochre);
+      color: var(--black);
+      border-bottom: 2px solid var(--black);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .lb-close {
+      border: 2px solid var(--black);
+      background: var(--white);
+      color: var(--black);
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    .lb-body {
+      padding: 16px;
+      display: grid;
+      place-items: center;
+      overflow: auto;
+      max-height: calc(92vh - 52px);
+    }
+    .lb-body img {
+      max-width: 100%;
+      max-height: calc(92vh - 88px);
+      height: auto;
+      display: block;
+    }
+
+    @media (max-width: 1080px) {
+      .phone-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .phone-card:nth-child(odd) { border-left: 0; }
+      .phone-card:nth-child(n+3) { border-top: 2px solid var(--black); }
+      .workspace-plate, .palette-grid, .bots-band { grid-template-columns: 1fr; }
+      .ws-media { border-right: 0; border-bottom: 2px solid var(--black); }
+      .palette-specimen { border-left: 0; border-top: 2px solid var(--black); }
+      .bots-code { border-left: 0; border-top: 2px solid var(--black); }
+    }
+
+    @media (max-width: 920px) {
+      .shell { grid-template-columns: 1fr; border-left: 0; border-right: 0; }
+      .vertical-rail { display: none; }
+      .top-nav { order: 3; width: 100%; border-top: 2px solid var(--black); padding: 10px 18px; }
+      .hero-grid, .screens-intro, .quad-grid, .steps-grid { grid-template-columns: 1fr; }
+      .sigil-panel { border-left: 0; border-top: 2px solid var(--black); }
+      .quad:nth-child(even) { border-left: 0; border-top: 2px solid var(--black); }
+      .step-cell + .step-cell { border-left: 0; border-top: 2px solid var(--black); }
+      .hero-copy, .sec-bar, .screens-intro, .ws-info, .palette-story, .quad, .bots-left, .step-cell, .install-band, footer {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .phone-gallery { grid-template-columns: 1fr; }
+      .phone-card + .phone-card { border-left: 0; border-top: 2px solid var(--black); }
+      .swatch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .swatch + .swatch { border-left: 0; }
+      .swatch:nth-child(even) { border-left: 2px solid var(--black); }
+      .swatch:nth-child(n+3) { border-top: 2px solid var(--black); }
+      .swatch:last-child { grid-column: 1 / -1; border-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="main-col">
+      <header>
+        <a class="brand-cell" href="/">TAOS</a>
+        <nav class="top-nav" aria-label="Primary">
+          <a href="#screens" data-i18n="navScreens">Screens</a>
+          <a href="#palette" data-i18n="navPalette">Sumi &amp; Pine</a>
+          <a href="#rules" data-i18n="navRules">Architecture</a>
+          <a href="/bots" data-i18n="navBots">Bot API &amp; SDK</a>
+          <a href="#join" data-i18n="navJoin">How to Join</a>
+          <a href="/support" data-i18n="navSupport">Support</a>
+        </nav>
+        <div class="lang" role="group" aria-label="Language">
+          <button type="button" data-lang="en">EN</button>
+          <button type="button" data-lang="ru">RU</button>
+          <button type="button" data-lang="uk">UK</button>
+        </div>
+      </header>
+
+      <main>
+        <!-- 01. HERO + ON-DEVICE KEY SIGIL -->
+        <section class="hero-grid" id="key">
+          <div class="hero-copy">
+            <div>
+              <span class="tag-chip" data-i18n="badge">INVITE-ONLY · END-TO-END ENCRYPTED</span>
+              <h1 data-i18n="h1">Identity is a key, not a SIM card.</h1>
+              <p class="lead" data-i18n="lead">TaoS is a quiet, private messenger for family, friends, and trusted bots on invite-only servers. Messages, attachments, voice notes, and calls stay encrypted between your devices — no phone number, no ads, zero tracking.</p>
+            </div>
+            <div class="cta-row">
+              {{install_block}}
+              <a class="btn-out" href="#screens" data-i18n="ctaScreens">View Screenshots</a>
+              <a class="btn-red" href="/bots" data-i18n="ctaBots">Bot Docs &amp; HTTP API →</a>
+            </div>
+          </div>
+
+          <div class="sigil-panel" aria-label="Interactive On-Device Key Generator">
+            <div class="sigil-top">
+              <span data-i18n="sigTitle">ON-DEVICE KEY GENERATOR</span>
+              <span>ED25519 · X25519</span>
+            </div>
+            <div class="sigil-stage">
+              <svg id="sigilSvg" class="sigil-svg" width="156" height="156" viewBox="0 0 168 168" aria-hidden="true"></svg>
+              <div class="key-readout" id="keyReadout" aria-live="polite"></div>
+            </div>
+            <div class="sigil-actions">
+              <button type="button" class="regen-btn" id="regenBtn" data-i18n="regenBtn">↻ Generate fresh key pair</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02. REAL SCREENSHOTS EXHIBITION -->
+        <div class="sec-bar" id="screens">
+          <span><span class="accent-dot"></span><span data-i18n="secScreens">02 // NATIVE CLIENT EXHIBITION · REAL SCREENSHOTS</span></span>
+          <span>IOS · MACOS · ANDROID</span>
+        </div>
+
+        <div class="screens-intro">
+          <h2 data-i18n="scrH2">Built like a calm everyday messenger.</h2>
+          <p data-i18n="scrP">Real screenshots from the native TaoS client: pinned chats, voice notes with on-device transcription, inline bot keyboards with transparent server-read labels, and QR identity without phone numbers. Click any screen to enlarge.</p>
+        </div>
+
+        <section class="phone-gallery" aria-label="iPhone Client Screenshots">
+          <article class="phone-card">
+            <div class="phone-head h-ochre"><span>[S1] ROSTER</span><span>LIGHT</span></div>
+            <button type="button" class="shot-trigger" data-zoom="/assets/screenshots/chats-list.webp" data-caption="s1Title">
+              <span class="device-bezel">
+                <img src="/assets/screenshots/chats-list.webp" width="390" height="848" decoding="async" alt="TaoS Chats list showing Saved Messages, We, pinned contacts, groups, and bots">
+              </span>
+            </button>
+            <div class="phone-caption">
+              <h3 data-i18n="s1Title">People, Groups &amp; Bots</h3>
+              <p data-i18n="s1Body">Pinned conversations, Saved Messages vault, shared server room, circle avatars for people, and squircles for bots.</p>
+            </div>
+          </article>
+
+          <article class="phone-card">
+            <div class="phone-head h-blue"><span>[S2] TIMELINE</span><span>E2EE</span></div>
+            <button type="button" class="shot-trigger" data-zoom="/assets/screenshots/chat-media-voice.webp" data-caption="s2Title">
+              <span class="device-bezel">
+                <img src="/assets/screenshots/chat-media-voice.webp" width="390" height="848" decoding="async" alt="TaoS encrypted conversation with voice note transcript, photo attachment, and unread divider">
+              </span>
+            </button>
+            <div class="phone-caption">
+              <h3 data-i18n="s2Title">Voice Notes &amp; Media</h3>
+              <p data-i18n="s2Body">Encrypted photos, files, threads, walkie-talkie voice, and speech transcription directly on your device.</p>
+            </div>
+          </article>
+
+          <article class="phone-card">
+            <div class="phone-head h-red"><span>[S3] BOT UI</span><span>BUTTONS</span></div>
+            <button type="button" class="shot-trigger" data-zoom="/assets/screenshots/bot-buttons.webp" data-caption="s3Title">
+              <span class="device-bezel">
+                <img src="/assets/screenshots/bot-buttons.webp" width="390" height="848" decoding="async" alt="TaoS bot chat showing explicit server-read banner and interactive inline buttons">
+              </span>
+            </button>
+            <div class="phone-caption">
+              <h3 data-i18n="s3Title">Bots &amp; Inline Actions</h3>
+              <p data-i18n="s3Body">Interactive keyboards and sandboxed Mini Apps, with an unmistakable banner whenever a bot is server-trusted.</p>
+            </div>
+          </article>
+
+          <article class="phone-card">
+            <div class="phone-head h-black"><span>[S4] IDENTITY</span><span>QR CODE</span></div>
+            <button type="button" class="shot-trigger" data-zoom="/assets/screenshots/qr-identity.webp" data-caption="s4Title">
+              <span class="device-bezel">
+                <img src="/assets/screenshots/qr-identity.webp" width="390" height="848" decoding="async" alt="TaoS contact QR code sheet for adding contacts without a phone number">
+              </span>
+            </button>
+            <div class="phone-caption">
+              <h3 data-i18n="s4Title">QR Contacts, Zero SIM</h3>
+              <p data-i18n="s4Body">Share your contact QR or link in person, verify 60-digit safety codes, and block or report abuse in two taps.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="workspace-plate" aria-label="Multi-column macOS desktop workspace">
+          <div class="ws-media">
+            <button type="button" class="ws-trigger" data-zoom="/assets/screenshots/workspace-group-dark.webp" data-caption="wsTitle">
+              <div class="ws-frame">
+                <img src="/assets/screenshots/workspace-group-dark.webp" width="780" height="488" decoding="async" alt="TaoS three-column macOS desktop client workspace showing sidebar, Family group chat, and Group Info inspector">
+              </div>
+            </button>
+          </div>
+          <div class="ws-info">
+            <div>
+              <span class="tag-chip" data-i18n="wsTag">MACOS DESKTOP · THREE COLUMNS</span>
+              <h3 data-i18n="wsTitle">Three-Column Desktop Client Workspace</h3>
+              <p data-i18n="wsBody">On macOS, TaoS runs as a native desktop client with three simultaneous columns: chat list, active group conversation, and Group/Contact Info or Threads.</p>
+            </div>
+            <ul class="ws-points">
+              <li><span class="idx">01</span><span data-i18n="wsP1">End-to-end encrypted group chats with member verification and safety codes.</span></li>
+              <li><span class="idx">02</span><span data-i18n="wsP2">Clear composer notice whenever an @mentioned bot can read a message on the server.</span></li>
+              <li><span class="idx">03</span><span data-i18n="wsP3">Native macOS window with keyboard shortcuts, quick replies, and LiveKit encrypted calls.</span></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 03. COLOUR SYSTEM · SUMI & PINE -->
+        <div class="sec-bar" id="palette">
+          <span><span class="accent-dot"></span><span data-i18n="secPalette">03 // COLOUR SYSTEM · SUMI &amp; PINE</span></span>
+          <span>WASHI · OBSIDIAN · WCAG AAA</span>
+        </div>
+
+        <section class="palette-grid" aria-label="Sumi and Pine colour theme">
+          <div class="palette-story">
+            <div>
+              <span class="tag-chip" data-i18n="palBadge">SIGNATURE HOUSE THEME</span>
+              <h2 data-i18n="palH2">Sumi &amp; Pine: ink, rice paper, and quiet evergreen.</h2>
+              <p class="story-p" data-i18n="palP1">The default TaoS palette is named after two materials pulled straight from the app icon. Sumi (墨) is traditional Japanese carbon ink — the dark ensō brushstroke resting on warm washi rice paper (#F6F4EF). Pine is the deep evergreen needle (#1E332A / #234B3A) at the core of the mark, paired with a single spark of hanko vermilion (#C23B26) — like a red stamp sealing a finished letter.</p>
+              <p class="story-p" data-i18n="palP2">Most messengers flood outgoing bubbles with loud brand paint. Sumi &amp; Pine separates the bubble from the interactive accent: your messages stay in calm, near-black Sumi-Pine while links, unread badges, and the send button use Deep Pine. Markdown tables, code blocks, link previews, voice transcripts, and live maps read effortlessly at 11:1–17:1 contrast, and Dark Mode drops muddy green cast for crisp obsidian (#111312) built for Liquid Glass.</p>
+            </div>
+            <ul class="ws-points">
+              <li><span class="idx">01</span><span data-i18n="palPt1">Bubble vs. Accent split: outgoing Sumi-Pine (#1E332A / #1F3A30) never competes with Deep Pine interactive controls (#234B3A / #2C5E49).</span></li>
+              <li><span class="idx">02</span><span data-i18n="palPt2">Hanko vermilion (#C23B26 / #F27D68) appears only where attention belongs: copy chips, drafts, and destructive actions.</span></li>
+              <li><span class="idx">03</span><span data-i18n="palPt3">Bright green is freed exclusively for live presence and encrypted voice calls — plus 14 bundled themes and custom colours in Settings.</span></li>
+            </ul>
+          </div>
+
+          <div class="palette-specimen">
+            <div class="spec-head">
+              <span data-i18n="palSpecTitle">SUMI &amp; PINE · SPECIMEN</span>
+              <div class="spec-mode-group" role="group" aria-label="Theme preview mode">
+                <button type="button" class="spec-mode-btn" data-pal-mode="light" aria-pressed="true" data-i18n="palDay">Day · Washi</button>
+                <button type="button" class="spec-mode-btn" data-pal-mode="dark" aria-pressed="false" data-i18n="palNight">Night · Obsidian</button>
+              </div>
+            </div>
+
+            <div class="swatch-grid" id="palSwatches">
+              <div class="swatch" data-sw="canvas" style="background:#F6F4EF;color:#191B1A;">
+                <span class="sw-name" data-i18n="swCanvas">Washi</span>
+                <span class="sw-meta"><span class="sw-hex">#F6F4EF</span><span data-i18n="swCanvasRole">Canvas</span></span>
+              </div>
+              <div class="swatch" data-sw="ink" style="background:#191B1A;color:#F6F4EF;">
+                <span class="sw-name" data-i18n="swInk">Sumi Ink</span>
+                <span class="sw-meta"><span class="sw-hex">#191B1A</span><span>17.3:1 AAA</span></span>
+              </div>
+              <div class="swatch" data-sw="bubble" style="background:#1E332A;color:#FAFBF9;">
+                <span class="sw-name" data-i18n="swBubble">Sumi-Pine</span>
+                <span class="sw-meta"><span class="sw-hex">#1E332A</span><span>13.6:1 AAA</span></span>
+              </div>
+              <div class="swatch" data-sw="accent" style="background:#234B3A;color:#FFFFFF;">
+                <span class="sw-name" data-i18n="swAccent">Deep Pine</span>
+                <span class="sw-meta"><span class="sw-hex">#234B3A</span><span>9.8:1 AAA</span></span>
+              </div>
+              <div class="swatch" data-sw="hanko" style="background:#C23B26;color:#FFFFFF;">
+                <span class="sw-name" data-i18n="swHanko">Hanko</span>
+                <span class="sw-meta"><span class="sw-hex">#C23B26</span><span>5.3:1 AA</span></span>
+              </div>
+            </div>
+
+            <div class="mini-stage" id="palStage">
+              <div class="mini-bar">
+                <span><span class="mini-dot"></span><span data-i18n="palPeer">Family · E2EE</span></span>
+                <span id="palModeTag">WASHI · DAY</span>
+              </div>
+              <div class="mini-bubble in">
+                <span data-i18n="palMsgIn1">Here is the invite token</span> <span class="mini-chip">taos1:DVp3…wU</span> — <span class="mini-link" data-i18n="palMsgLink">open guide</span>
+                <span class="mini-time">18:41</span>
+              </div>
+              <div class="mini-bubble out">
+                <span data-i18n="palMsgOut">Calm on paper, sharp in the dark. Zero visual noise.</span>
+                <span class="mini-time">18:42 ✓✓</span>
+              </div>
+              <div class="mini-composer">
+                <span data-i18n="palCompose">Message…</span>
+                <span class="mini-send" aria-hidden="true">↑</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04. ARCHITECTURAL QUADRANTS -->
+        <div class="sec-bar" id="rules">
+          <span><span class="accent-dot"></span><span data-i18n="secRules">04 // PROTOCOL GUARANTEES</span></span>
+          <span>ENVELOPE V2 · SQLITE BROKER</span>
+        </div>
+
+        <section class="quad-grid" aria-label="Core Principles">
+          <article class="quad q-red">
+            <div class="q-idx">01 // ZERO TRACKING</div>
+            <h2 data-i18n="q1h">No phone number, no ad SDKs</h2>
+            <p data-i18n="q1p">No SIM card, no automatic address-book upload, and no third-party analytics. Permanently delete your account, devices, and keys in one step inside Settings.</p>
+          </article>
+          <article class="quad q-ochre">
+            <div class="q-idx">02 // CALLS &amp; LOCAL VOICE</div>
+            <h2 data-i18n="q2h">Encrypted calls &amp; offline search</h2>
+            <p data-i18n="q2p">End-to-end encrypted voice calls on macOS and iOS, Saved Messages with configurable cache limits, and full history search indexed locally on your device.</p>
+          </article>
+          <article class="quad q-blue">
+            <div class="q-idx">03 // INVITE-ONLY CIRCLES</div>
+            <h2 data-i18n="q3h">Closed servers, zero cold spam</h2>
+            <p data-i18n="q3p">Every TaoS server is strictly invite-only via sealed taos1: tokens or QR codes. Add secondary devices anytime via Settings → Account → Transfer to Another Device.</p>
+          </article>
+          <article class="quad q-black">
+            <div class="q-idx">04 // HONEST BOT BOUNDARY</div>
+            <h2 data-i18n="q4h">Humans E2EE, Bots transparent</h2>
+            <p data-i18n="q4p">Human-to-human chats are always end-to-end encrypted. Server-trusted Bot API bots hold keys under a server master key to power automations and sandboxed Mini Apps.</p>
+          </article>
+        </section>
+
+        <!-- 05. BOTS & RAW HTTP API PREVIEW -->
+        <div class="sec-bar" id="bots">
+          <span><span class="accent-dot"></span><span data-i18n="secBots">05 // DEVELOPERS · PYTHON SDK &amp; RAW HTTP BOT API</span></span>
+          <span>/V1/BOT-API/*</span>
+        </div>
+
+        <section class="bots-band">
+          <div class="bots-left">
+            <div>
+              <span class="tag-chip" data-i18n="botBadge">TWO WAYS TO BUILD</span>
+              <h2 data-i18n="botH2">Write a bot in 6 lines of Python — or plain HTTP.</h2>
+              <p data-i18n="botP">Use the official tao_bot Python library (in server-trusted Token Mode or full E2EE Key-File Mode), or call the JSON /v1/bot-api/* endpoints directly from Go, Rust, Node.js, or curl without any SDK.</p>
+            </div>
+            <div class="cta-row">
+              <a class="btn-blk" href="/bots" data-i18n="botCta">Open Bot SDK &amp; URL Reference →</a>
+            </div>
+          </div>
+
+          <div class="bots-code">
+            <div class="code-pane">
+              <div class="code-head"><span>PYTHON · TAO_BOT</span><span>6 LINES</span></div>
+              <pre><code>from tao_bot import Bot, Chat
+
+bot = Bot(label="Echo Bot")  # or token="..."
+
+@bot.message
+def echo(chat: Chat):
+    return chat.reply(f"Echo: {chat.text}")
+
+bot.run()</code></pre>
+            </div>
+            <div class="code-pane">
+              <div class="code-head"><span>ANY LANGUAGE · RAW HTTP</span><span>BEARER TOKEN</span></div>
+              <pre><code>GET  /v1/bot-api/updates?wait=25
+POST /v1/bot-api/messages        {recipient_account_id, plaintext_b64}
+POST /v1/bot-api/updates/ack     {message_ids}
+POST /v1/bot-api/mini-apps       {recipient_account_id, title, html}</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 06. HOW TO JOIN & CLIENTS -->
+        <div class="sec-bar" id="join">
+          <span><span class="accent-dot"></span><span data-i18n="secJoin">06 // ONBOARDING &amp; CLIENTS</span></span>
+          <span>INVITE TOKEN TAOS1:</span>
+        </div>
+
+        <section class="steps-grid" aria-label="How to join">
+          <div class="step-cell">
+            <span class="step-num">STEP 01</span>
+            <h3 data-i18n="st1h">Get an Invite QR or Token</h3>
+            <p data-i18n="st1p">Ask your server administrator for a sealed invitation token (taos1:…) or invitation QR code.</p>
+          </div>
+          <div class="step-cell">
+            <span class="step-num">STEP 02</span>
+            <h3 data-i18n="st2h">Install &amp; Scan on Welcome</h3>
+            <p data-i18n="st2p">Open TaoS on iOS, macOS, or Android, tap “I Have an Invitation”, and scan or paste the code. Your keys are generated on device.</p>
+          </div>
+          <div class="step-cell">
+            <span class="step-num">STEP 03</span>
+            <h3 data-i18n="st3h">Link Devices or Delete Anytime</h3>
+            <p data-i18n="st3p">Transfer to another device via QR in Settings → Account, or permanently delete your account and keys in one tap.</p>
+          </div>
+        </section>
+
+        <section class="install-band">
+          <div>
+            <h2 data-i18n="dlH2">Ready for your circle.</h2>
+            <p data-i18n="dlP">Native apps for Apple and Android platforms with shared protocol, safety tools, and zero telemetry.</p>
+          </div>
+          <div class="plat-chips">
+            {{install_block}}
+            <span class="plat-badge">iOS · SwiftUI</span>
+            <span class="plat-badge">macOS · SwiftUI</span>
+            <span class="plat-badge">Android · Compose + Rust</span>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <span>© TaoS</span>
+        <nav aria-label="Legal and documentation">
+          <a href="/bots" data-i18n="footBots">Bot API &amp; SDK</a>
+          <a href="/support" data-i18n="footSupport">Support</a>
+          <a href="/support#account-deletion" data-i18n="footDelete">Account Deletion</a>
+          <a href="/privacy" data-i18n="footPrivacy">Privacy Policy</a>
+          <a href="/terms" data-i18n="footTerms">Terms of Service</a>
+        </nav>
+      </footer>
+    </div>
+
+    <aside class="vertical-rail" aria-label="Section index">
+      <div class="v-dot" aria-hidden="true"></div>
+      <nav class="v-text" aria-label="Quick jump">
+        <a href="#key">01 · KEY</a>
+        <a href="#screens">02 · SCREENS</a>
+        <a href="#palette">03 · PALETTE</a>
+        <a href="#rules">04 · RULES</a>
+        <a href="#bots">05 · BOTS</a>
+        <a href="#join">06 · JOIN</a>
+      </nav>
+      <div class="v-text" aria-hidden="true">TAOS // E2EE</div>
+    </aside>
+  </div>
+
+  <dialog class="lightbox" id="lightbox">
+    <div class="lb-head">
+      <span id="lbTitle">TaoS Screenshot</span>
+      <button type="button" class="lb-close" id="lbClose">ESC / ×</button>
+    </div>
+    <div class="lb-body">
+      <img id="lbImg" src="" alt="">
+    </div>
+  </dialog>
+
+  <script>
+    const copy = {
+      en: {
+        title: 'TaoS — Private End-to-End Encrypted Messenger',
+        navScreens: 'Screens', navPalette: 'Sumi & Pine', navRules: 'Architecture', navBots: 'Bot API & SDK', navJoin: 'How to Join', navSupport: 'Support',
+        badge: 'INVITE-ONLY · END-TO-END ENCRYPTED',
+        h1: 'Identity is a key, not a SIM card.',
+        lead: 'TaoS is a quiet, private messenger for family, friends, and trusted bots on invite-only servers. Messages, attachments, voice notes, and calls stay encrypted between your devices — no phone number, no ads, zero tracking.',
+        download: 'Download TaoS',
+        ctaScreens: 'View Screenshots',
+        ctaBots: 'Bot Docs & HTTP API →',
+        sigTitle: 'ON-DEVICE KEY GENERATOR',
+        regenBtn: '↻ Generate fresh key pair',
+        secScreens: '02 // NATIVE CLIENT EXHIBITION · REAL SCREENSHOTS',
+        scrH2: 'Built like a calm everyday messenger.',
+        scrP: 'Real screenshots from the native TaoS client: pinned chats, voice notes with on-device transcription, inline bot keyboards with transparent server-read labels, and QR identity without phone numbers. Click any screen to enlarge.',
+        s1Title: 'People, Groups & Bots',
+        s1Body: 'Pinned conversations, Saved Messages vault, shared server room, circle avatars for people, and squircles for bots.',
+        s2Title: 'Voice Notes & Media',
+        s2Body: 'Encrypted photos, files, threads, walkie-talkie voice, and speech transcription directly on your device.',
+        s3Title: 'Bots & Inline Actions',
+        s3Body: 'Interactive keyboards and sandboxed Mini Apps, with an unmistakable banner whenever a bot is server-trusted.',
+        s4Title: 'QR Contacts, Zero SIM',
+        s4Body: 'Share your contact QR or link in person, verify 60-digit safety codes, and block or report abuse in two taps.',
+        wsTag: 'MACOS DESKTOP · THREE COLUMNS',
+        wsTitle: 'Three-Column Desktop Client Workspace',
+        wsBody: 'On macOS, TaoS runs as a native desktop client with three simultaneous columns: chat list, active group conversation, and Group/Contact Info or Threads.',
+        wsP1: 'End-to-end encrypted group chats with member verification and safety codes.',
+        wsP2: 'Clear composer notice whenever an @mentioned bot can read a message on the server.',
+        wsP3: 'Native macOS window with keyboard shortcuts, quick replies, and LiveKit encrypted calls.',
+        secPalette: '03 // COLOUR SYSTEM · SUMI & PINE',
+        palBadge: 'SIGNATURE HOUSE THEME',
+        palH2: 'Sumi & Pine: ink, rice paper, and quiet evergreen.',
+        palP1: 'The default TaoS palette is named after two materials pulled straight from the app icon. Sumi (墨) is traditional Japanese carbon ink — the dark ensō brushstroke resting on warm washi rice paper (#F6F4EF). Pine is the deep evergreen needle (#1E332A / #234B3A) at the core of the mark, paired with a single spark of hanko vermilion (#C23B26) — like a red stamp sealing a finished letter.',
+        palP2: 'Most messengers flood outgoing bubbles with loud brand paint. Sumi & Pine separates the bubble from the interactive accent: your messages stay in calm, near-black Sumi-Pine while links, unread badges, and the send button use Deep Pine. Markdown tables, code blocks, link previews, voice transcripts, and live maps read effortlessly at 11:1–17:1 contrast, and Dark Mode drops muddy green cast for crisp obsidian (#111312) built for Liquid Glass.',
+        palPt1: 'Bubble vs. Accent split: outgoing Sumi-Pine (#1E332A / #1F3A30) never competes with Deep Pine interactive controls (#234B3A / #2C5E49).',
+        palPt2: 'Hanko vermilion (#C23B26 / #F27D68) appears only where attention belongs: copy chips, drafts, and destructive actions.',
+        palPt3: 'Bright green is freed exclusively for live presence and encrypted voice calls — plus 14 bundled themes and custom colours in Settings.',
+        palSpecTitle: 'SUMI & PINE · SPECIMEN',
+        palDay: 'Day · Washi',
+        palNight: 'Night · Obsidian',
+        swCanvas: 'Washi',
+        swCanvasDark: 'Obsidian',
+        swCanvasRole: 'Canvas',
+        swInk: 'Sumi Ink',
+        swInkDark: 'Washi Ink',
+        swBubble: 'Sumi-Pine',
+        swAccent: 'Deep Pine',
+        swAccentDark: 'Pine Mist',
+        swHanko: 'Hanko',
+        palPeer: 'Family · E2EE',
+        palMsgIn1: 'Here is the invite token',
+        palMsgLink: 'open guide',
+        palMsgOut: 'Calm on paper, sharp in the dark. Zero visual noise.',
+        palCompose: 'Message…',
+        secRules: '04 // PROTOCOL GUARANTEES',
+        q1h: 'No phone number, no ad SDKs',
+        q1p: 'No SIM card, no automatic address-book upload, and no third-party analytics. Permanently delete your account, devices, and keys in one step inside Settings.',
+        q2h: 'Encrypted calls & offline search',
+        q2p: 'End-to-end encrypted voice calls on macOS and iOS, Saved Messages with configurable cache limits, and full history search indexed locally on your device.',
+        q3h: 'Closed servers, zero cold spam',
+        q3p: 'Every TaoS server is strictly invite-only via sealed taos1: tokens or QR codes. Add secondary devices anytime via Settings → Account → Transfer to Another Device.',
+        q4h: 'Humans E2EE, Bots transparent',
+        q4p: 'Human-to-human chats are always end-to-end encrypted. Server-trusted Bot API bots hold keys under a server master key to power automations and sandboxed Mini Apps.',
+        secBots: '05 // DEVELOPERS · PYTHON SDK & RAW HTTP BOT API',
+        botBadge: 'TWO WAYS TO BUILD',
+        botH2: 'Write a bot in 6 lines of Python — or plain HTTP.',
+        botP: 'Use the official tao_bot Python library (in server-trusted Token Mode or full E2EE Key-File Mode), or call the JSON /v1/bot-api/* endpoints directly from Go, Rust, Node.js, or curl without any SDK.',
+        botCta: 'Open Bot SDK & URL Reference →',
+        secJoin: '06 // ONBOARDING & CLIENTS',
+        st1h: 'Get an Invite QR or Token',
+        st1p: 'Ask your server administrator for a sealed invitation token (taos1:…) or invitation QR code.',
+        st2h: 'Install & Scan on Welcome',
+        st2p: 'Open TaoS on iOS, macOS, or Android, tap “I Have an Invitation”, and scan or paste the code. Your keys are generated on device.',
+        st3h: 'Link Devices or Delete Anytime',
+        st3p: 'Transfer to another device via QR in Settings → Account, or permanently delete your account and keys in one tap.',
+        dlH2: 'Ready for your circle.',
+        dlP: 'Native apps for Apple and Android platforms with shared protocol, safety tools, and zero telemetry.',
+        footBots: 'Bot API & SDK', footSupport: 'Support', footDelete: 'Account Deletion', footPrivacy: 'Privacy Policy', footTerms: 'Terms of Service'
+      },
+      ru: {
+        title: 'TaoS — приватный мессенджер со сквозным шифрованием',
+        navScreens: 'Скриншоты', navPalette: 'Sumi & Pine', navRules: 'Архитектура', navBots: 'Боты и API', navJoin: 'Как войти', navSupport: 'Поддержка',
+        badge: 'ПО ПРИГЛАШЕНИЯМ · СКВОЗНОЕ ШИФРОВАНИЕ',
+        h1: 'Личность — это ключ, а не сим-карта.',
+        lead: 'TaoS — тихий приватный мессенджер для семьи, друзей и доверенных ботов на закрытых серверах. Сообщения, вложения, голосовые и звонки шифруются на ваших устройствах — без номера телефона, рекламы и слежки.',
+        download: 'Скачать TaoS',
+        ctaScreens: 'Смотреть скриншоты',
+        ctaBots: 'Документация ботов и URL →',
+        sigTitle: 'ГЕНЕРАТОР КЛЮЧА НА УСТРОЙСТВЕ',
+        regenBtn: '↻ Сгенерировать новую пару ключей',
+        secScreens: '02 // ЭКСПОЗИЦИЯ НАТИВНЫХ КЛИЕНТОВ · РЕАЛЬНЫЕ СКРИНШОТЫ',
+        scrH2: 'Спокойный мессенджер на каждый день.',
+        scrP: 'Реальные экраны нативного клиента TaoS: закреплённые чаты, голосовые с расшифровкой на устройстве, интерактивные кнопки ботов с честной пометкой чтения сервером и QR-контакты без номера телефона. Нажмите на экран для увеличения.',
+        s1Title: 'Люди, группы и боты',
+        s1Body: 'Закреплённые диалоги, Избранное, общий чат сервера, круглые аватары людей и скруглённые квадраты ботов.',
+        s2Title: 'Голосовые и медиа',
+        s2Body: 'Зашифрованные фото, файлы, треды, режим рации и локальное распознавание речи прямо на устройстве.',
+        s3Title: 'Боты и кнопки',
+        s3Body: 'Интерактивные кнопки и изолированные Mini Apps с явной плашкой, когда бот работает через сервер.',
+        s4Title: 'QR вместо телефона',
+        s4Body: 'Добавляйте близких по QR-коду, сверяйте 60-значный код безопасности, блокируйте и отправляйте жалобы в два касания.',
+        wsTag: 'ДЕСКТОПНЫЙ MACOS · ТРИ КОЛОНКИ',
+        wsTitle: 'Трёхколоночный десктопный клиент на macOS',
+        wsBody: 'На macOS TaoS работает как полноценный нативный десктопный клиент с тремя одновременными колонками: список чатов, активная переписка группы и инспектор участников или тредов.',
+        wsP1: 'Групповые чаты со сквозным шифрованием, ролями и проверкой ключей участников.',
+        wsP2: 'Наглядное предупреждение в поле ввода при обращении к серверному боту через @.',
+        wsP3: 'Нативное окно macOS с клавиатурными шорткатами, быстрым ответом и звонками LiveKit.',
+        secPalette: '03 // ЦВЕТОВАЯ СИСТЕМА · SUMI & PINE',
+        palBadge: 'ФИРМЕННАЯ ТЕМА ПО УМОЛЧАНИЮ',
+        palH2: 'Sumi & Pine: тушь, рисовая бумага и хвойная тишина.',
+        palP1: 'Базовая палитра TaoS названа в честь двух материалов с самой иконки приложения. Sumi (墨) — традиционная японская сажевая тушь, которой нарисован мазок энсо на тёплой рисовой бумаге васи (#F6F4EF). Pine — глубокая хвоя (#1E332A / #234B3A) из центра знака, дополненная одной тёплой искрой киновари ханко (#C23B26) — как красная печать в конце письма.',
+        palP2: 'Обычные мессенджеры заливают исходящие сообщения ярким акцентным цветом. Sumi & Pine намеренно разделяет пузырь и интерактивный акцент: ваши сообщения лежат в спокойном почти-чёрном хвойном оттенке Sumi-Pine, а кнопки отправки, ссылки и счётчики используют Deep Pine. Таблицы Markdown, блоки кода, превью ссылок, расшифровки голосовых и карты читаются с контрастом 11:1–17:1 без усталости глаз, а в тёмной теме грязноватая зелень уступает место чистому обсидиану (#111312) под Liquid Glass.',
+        palPt1: 'Разделение пузыря и акцента: исходящий Sumi-Pine (#1E332A / #1F3A30) не спорит с интерактивным Deep Pine (#234B3A / #2C5E49).',
+        palPt2: 'Киноварь ханко (#C23B26 / #F27D68) появляется точечно — только на чипах копирования, черновиках и опасных действиях.',
+        palPt3: 'Ярко-зелёный освобождён исключительно для статуса «онлайн» и зашифрованных звонков — а в настройках доступны ещё 14 тем и свои цвета.',
+        palSpecTitle: 'SUMI & PINE · ОБРАЗЕЦ ПАЛИТРЫ',
+        palDay: 'День · Васи',
+        palNight: 'Ночь · Обсидиан',
+        swCanvas: 'Васи',
+        swCanvasDark: 'Обсидиан',
+        swCanvasRole: 'Фон',
+        swInk: 'Тушь Sumi',
+        swInkDark: 'Светлая тушь',
+        swBubble: 'Sumi-Pine',
+        swAccent: 'Deep Pine',
+        swAccentDark: 'Хвойный туман',
+        swHanko: 'Ханко',
+        palPeer: 'Семья · E2EE',
+        palMsgIn1: 'Вот токен приглашения',
+        palMsgLink: 'открыть гид',
+        palMsgOut: 'Спокойно днём на бумаге, чётко ночью в обсидиане. Ноль визуального шума.',
+        palCompose: 'Сообщение…',
+        secRules: '04 // ГАРАНТИИ ПРОТОКОЛА',
+        q1h: 'Без телефона и рекламных SDK',
+        q1p: 'Ни SIM-карты, ни выгрузки адресной книги, ни сторонней аналитики. Навсегда удалить аккаунт, устройства и ключи можно в один шаг прямо в настройках.',
+        q2h: 'Звонки и оффлайн-поиск',
+        q2p: 'Зашифрованные голосовые звонки на macOS и iOS, Избранное с контролем кэша и мгновенный локальный поиск по истории на устройстве.',
+        q3h: 'Закрытые серверы без спама',
+        q3p: 'Все серверы TaoS работают строго по зашифрованным токенам taos1: или QR-приглашениям. Второе устройство подключается через Настройки → Аккаунт → Перенести.',
+        q4h: 'Люди — E2EE, боты — прозрачно',
+        q4p: 'Чаты между людьми всегда защищены сквозным шифрованием. Серверные боты на Bot API хранят ключи под мастер-ключом ради автоматизации и изолированных Mini Apps.',
+        secBots: '05 // РАЗРАБОТЧИКАМ · БИБЛИОТЕКА TAO_BOT И ПРЯМЫЕ HTTP URL',
+        botBadge: 'ДВА СПОСОБА РАЗРАБОТКИ',
+        botH2: 'Бот в 6 строк на Python — или на чистом HTTP.',
+        botP: 'Используйте библиотеку tao_bot (в токен-режиме или в полном E2EE-режиме со своими ключами) либо вызывайте JSON-маршруты /v1/bot-api/* напрямую из Go, Rust, Node.js или curl без библиотек.',
+        botCta: 'Открыть документацию ботов и URL →',
+        secJoin: '06 // ПОДКЛЮЧЕНИЕ И КЛИЕНТЫ',
+        st1h: 'Получите QR или токен',
+        st1p: 'Попросите у администратора сервера зашифрованный токен приглашения (taos1:…) или QR-код.',
+        st2h: 'Отсканируйте на старте',
+        st2p: 'Откройте TaoS на iOS, macOS или Android, нажмите «У меня есть приглашение» и отсканируйте код — ключи создадутся локально.',
+        st3h: 'Переносите или удаляйте в 1 шаг',
+        st3p: 'Подключайте новые устройства по QR в Настройках → Аккаунт или удаляйте аккаунт навсегда одной кнопкой.',
+        dlH2: 'Готов для вашего круга.',
+        dlP: 'Нативные клиенты для Apple и Android с единым протоколом, инструментами безопасности и нулевой телеметрией.',
+        footBots: 'Боты и HTTP API', footSupport: 'Поддержка', footDelete: 'Удаление аккаунта', footPrivacy: 'Политика конфиденциальности', footTerms: 'Условия использования'
+      },
+      uk: {
+        title: 'TaoS — приватний месенджер із наскрізним шифруванням',
+        navScreens: 'Скріншоти', navPalette: 'Sumi & Pine', navRules: 'Архітектура', navBots: 'Боти та API', navJoin: 'Як увійти', navSupport: 'Підтримка',
+        badge: 'ЗА ЗАПРОШЕННЯМ · НАСКРІЗНЕ ШИФРУВАННЯ',
+        h1: 'Особистість — це ключ, а не SIM-картка.',
+        lead: 'TaoS — тихий приватний месенджер для родини, друзів і довірених ботів на закритих серверах. Повідомлення, вкладення, голосові та дзвінки шифруються на ваших пристроях — без номера телефону, реклами й стеження.',
+        download: 'Завантажити TaoS',
+        ctaScreens: 'Дивитися скріншоти',
+        ctaBots: 'Документація ботів та URL →',
+        sigTitle: 'ГЕНЕРАТОР КЛЮЧА НА ПРИСТРОЇ',
+        regenBtn: '↻ Згенерувати нову пару ключів',
+        secScreens: '02 // ЕКСПОЗИЦІЯ НАТИВНИХ КЛІЄНТІВ · РЕАЛЬНІ СКРІНШОТИ',
+        scrH2: 'Спокійний месенджер на щодень.',
+        scrP: 'Реальні екрани нативного клієнта TaoS: закріплені чати, голосові з розпізнаванням на пристрої, інтерактивні кнопки ботів із чесною позначкою читання сервером і QR-контакти без номера телефону. Натисніть для збільшення.',
+        s1Title: 'Люди, групи та боти',
+        s1Body: 'Закріплені розмови, Збережене, спільний чат сервера, круглі аватари людей і скруглені квадрати ботів.',
+        s2Title: 'Голосові та медіа',
+        s2Body: 'Зашифровані фото, файли, треди, режим рації та локальне розпізнавання мовлення прямо на пристрої.',
+        s3Title: 'Боти та кнопки',
+        s3Body: 'Інтерактивні кнопки й ізольовані Mini Apps із помітною плашкою, коли бот працює через сервер.',
+        s4Title: 'QR замість телефону',
+        s4Body: 'Додавайте близьких за QR-кодом, звіряйте 60-значний код безпеки, блокуйте та надсилайте скарги у два дотики.',
+        wsTag: 'ДЕСКТОПНИЙ MACOS · ТРИ КОЛОНКИ',
+        wsTitle: 'Триколонковий десктопний клієнт на macOS',
+        wsBody: 'На macOS TaoS працює як повноцінний нативний десктопний клієнт із трьома одночасними колонками: список чатів, активне листування групи та інспектор учасників або тредів.',
+        wsP1: 'Групові чати з наскрізним шифруванням, ролями та перевіркою ключів учасників.',
+        wsP2: 'Чітке попередження в полі вводу під час звернення до серверного бота через @.',
+        wsP3: 'Нативне вікно macOS із клавіатурними скороченнями, швидкою відповіддю та дзвінками LiveKit.',
+        secPalette: '03 // КОЛІРНА СИСТЕМА · SUMI & PINE',
+        palBadge: 'ФІРМОВА ТЕМА ЗА ЗАМОВЧУВАННЯМ',
+        palH2: 'Sumi & Pine: туш, рисовий папір і хвойна тиша.',
+        palP1: 'Базова палітра TaoS названа на честь двох матеріалів прямо з іконки застосунку. Sumi (墨) — традиційна японська сажова туш, якою проведено мазок енсо на теплому рисовому папері васі (#F6F4EF). Pine — глибока хвоя (#1E332A / #234B3A) із серця знака, доповнена єдиною теплою іскрою кіноварі ханко (#C23B26) — як червона печатка наприкінці листа.',
+        palP2: 'Більшість месенджерів заливають вихідні бульбашки яскравим брендовим кольором. Sumi & Pine навмисно розділяє бульбашку й інтерактивний акцент: ваші повідомлення залишаються у спокійному майже-чорному хвойному Sumi-Pine, тоді як кнопка надсилання, посилання й лічильники використовують Deep Pine. Таблиці Markdown, блоки коду, прев’ю посилань, розшифровки голосових і мапи читаються з контрастом 11:1–17:1 без втоми очей, а в темній темі чистий обсидіан (#111312) дає простір Liquid Glass.',
+        palPt1: 'Розділення бульбашки й акценту: вихідний Sumi-Pine (#1E332A / #1F3A30) не сперечається з інтерактивним Deep Pine (#234B3A / #2C5E49).',
+        palPt2: 'Кіновар ханко (#C23B26 / #F27D68) з’являється точково — лише на чипах копіювання, чернетках і небезпечних діях.',
+        palPt3: 'Яскраво-зелений звільнено виключно для статусу «онлайн» і зашифрованих дзвінків — а в налаштуваннях є ще 14 тем і власні кольори.',
+        palSpecTitle: 'SUMI & PINE · ЗРАЗОК ПАЛІТРИ',
+        palDay: 'День · Васі',
+        palNight: 'Ніч · Обсидіан',
+        swCanvas: 'Васі',
+        swCanvasDark: 'Обсидіан',
+        swCanvasRole: 'Тло',
+        swInk: 'Туш Sumi',
+        swInkDark: 'Світла туш',
+        swBubble: 'Sumi-Pine',
+        swAccent: 'Deep Pine',
+        swAccentDark: 'Хвойний туман',
+        swHanko: 'Ханко',
+        palPeer: 'Родина · E2EE',
+        palMsgIn1: 'Ось токен запрошення',
+        palMsgLink: 'відкрити гід',
+        palMsgOut: 'Спокійно вдень на папері, чітко вночі в обсидіані. Нуль візуального шуму.',
+        palCompose: 'Повідомлення…',
+        secRules: '04 // ГАРАНТІЇ ПРОТОКОЛУ',
+        q1h: 'Без телефону й рекламних SDK',
+        q1p: 'Жодної SIM-картки, вивантаження контактів чи сторонньої аналітики. Назавжди видалити акаунт, пристрої та ключі можна в один крок у налаштуваннях.',
+        q2h: 'Дзвінки та офлайн-пошук',
+        q2p: 'Зашифровані голосові дзвінки на macOS та iOS, Збережене з лімітом кешу та миттєвий локальний пошук по історії на пристрої.',
+        q3h: 'Закриті сервери без спаму',
+        q3p: 'Усі сервери TaoS працюють суворо за зашифрованими токенами taos1: або QR-запрошеннями. Другий пристрій підключається через Налаштування → Акаунт → Перенести.',
+        q4h: 'Люди — E2EE, боти — прозоро',
+        q4p: 'Чати між людьми завжди захищені наскрізним шифруванням. Серверні боти на Bot API зберігають ключі під майстер-ключем заради автоматизації та Mini Apps.',
+        secBots: '05 // РОЗРОБНИКАМ · БІБЛІОТЕКА TAO_BOT І ПРЯМІ HTTP URL',
+        botBadge: 'ДВА СПОСОБИ РОЗРОБКИ',
+        botH2: 'Бот у 6 рядків на Python — або на чистому HTTP.',
+        botP: 'Використовуйте бібліотеку tao_bot (у токен-режимі або повному E2EE-режимі) чи викликайте JSON-маршрути /v1/bot-api/* напряму з Go, Rust, Node.js або curl без бібліотек.',
+        botCta: 'Відкрити документацію ботів та URL →',
+        secJoin: '06 // ПІДКЛЮЧЕННЯ ТА КЛІЄНТИ',
+        st1h: 'Отримайте QR або токен',
+        st1p: 'Попросіть в адміністратора сервера зашифрований токен запрошення (taos1:…) або QR-код.',
+        st2h: 'Відскануйте на старті',
+        st2p: 'Відкрийте TaoS на iOS, macOS або Android, натисніть «У мене є запрошення» та відскануйте код — ключі створяться локально.',
+        st3h: 'Переносьте або видаляйте в 1 крок',
+        st3p: 'Підключайте нові пристрої за QR у Налаштуваннях → Акаунт або видаляйте акаунт назавжди однією кнопкою.',
+        dlH2: 'Готовий для вашого кола.',
+        dlP: 'Нативні клієнти для Apple та Android зі спільним протоколом, інструментами безпеки та нульовою телеметрією.',
+        footBots: 'Боти та HTTP API', footSupport: 'Підтримка', footDelete: 'Видалення акаунта', footPrivacy: 'Політика конфіденційності', footTerms: 'Умови використання'
+      }
+    };
+
+    const colors = ['#e03a1e', '#e8b516', '#1a4bb8', '#0d0d0d', '#f0ece6'];
+    const base62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+    let seed = 7319;
+    let currentLang = 'en';
+
+    function nextRand() {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed;
+    }
+
+    function renderSigil() {
+      let id = '';
+      for (let i = 0; i < 22; i++) id += base62[nextRand() % base62.length];
+      let shapes = '';
+      const step = 56;
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const x = c * step, y = r * step;
+          const col = colors[nextRand() % colors.length];
+          const kind = nextRand() % 4;
+          if (kind === 0) {
+            shapes += `<rect x="${x}" y="${y}" width="${step}" height="${step}" fill="${col}" stroke="#0d0d0d" stroke-width="2"/>`;
+          } else if (kind === 1) {
+            shapes += `<rect x="${x}" y="${y}" width="${step}" height="${step}" fill="#f0ece6" stroke="#0d0d0d" stroke-width="2"/>`;
+            shapes += `<circle cx="${x + 28}" cy="${y + 28}" r="20" fill="${col}" stroke="#0d0d0d" stroke-width="2"/>`;
+          } else if (kind === 2) {
+            shapes += `<rect x="${x}" y="${y}" width="${step}" height="${step}" fill="#ffffff" stroke="#0d0d0d" stroke-width="2"/>`;
+            shapes += `<polygon points="${x},${y + step} ${x + step},${y} ${x + step},${y + step}" fill="${col}" stroke="#0d0d0d" stroke-width="2"/>`;
+          } else {
+            shapes += `<rect x="${x}" y="${y}" width="${step}" height="${step}" fill="${col}" stroke="#0d0d0d" stroke-width="2"/>`;
+            shapes += `<circle cx="${x + 28}" cy="${y + 28}" r="10" fill="#f0ece6"/>`;
+          }
+        }
+      }
+      document.getElementById('sigilSvg').innerHTML = shapes;
+      document.getElementById('keyReadout').innerHTML =
+        `<strong>account_id:</strong> ${id}<br><strong>private_key:</strong> device-only (never uploaded)`;
+    }
+
+    const pickLang = () => {
+      const q = new URLSearchParams(location.search).get('lang');
+      if (q && copy[q]) return q;
+      try {
+        const saved = localStorage.getItem('taos-web-lang');
+        if (saved && copy[saved]) return saved;
+      } catch (_) {}
+      const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+      return list.map(l => String(l || '').toLowerCase().slice(0, 2)).find(l => copy[l]) || 'en';
+    };
+
+    let palMode = 'light';
+    const palSpecs = {
+      light: {
+        tag: 'WASHI · DAY',
+        canvas: { bg: '#F6F4EF', fg: '#191B1A', hex: '#F6F4EF', nameKey: 'swCanvas', subKey: 'swCanvasRole' },
+        ink:    { bg: '#191B1A', fg: '#F6F4EF', hex: '#191B1A', nameKey: 'swInk',    sub: '17.3:1 AAA' },
+        bubble: { bg: '#1E332A', fg: '#FAFBF9', hex: '#1E332A', nameKey: 'swBubble', sub: '13.6:1 AAA' },
+        accent: { bg: '#234B3A', fg: '#FFFFFF', hex: '#234B3A', nameKey: 'swAccent', sub: '9.8:1 AAA' },
+        hanko:  { bg: '#C23B26', fg: '#FFFFFF', hex: '#C23B26', nameKey: 'swHanko',  sub: '5.3:1 AA' }
+      },
+      dark: {
+        tag: 'OBSIDIAN · NIGHT',
+        canvas: { bg: '#111312', fg: '#EEF0EC', hex: '#111312', nameKey: 'swCanvasDark', subKey: 'swCanvasRole' },
+        ink:    { bg: '#EEF0EC', fg: '#111312', hex: '#EEF0EC', nameKey: 'swInkDark',    sub: '14.4:1 AAA' },
+        bubble: { bg: '#1F3A30', fg: '#F2F5F3', hex: '#1F3A30', nameKey: 'swBubble',     sub: '12.2:1 AAA' },
+        accent: { bg: '#89C4A8', fg: '#111312', hex: '#89C4A8', nameKey: 'swAccentDark', sub: '9.2:1 AAA' },
+        hanko:  { bg: '#F27D68', fg: '#111312', hex: '#F27D68', nameKey: 'swHanko',      sub: '6.3:1 AA' }
+      }
+    };
+
+    const renderPaletteSpecimen = () => {
+      const spec = palSpecs[palMode] || palSpecs.light;
+      const t = copy[currentLang] || copy.en;
+      const stage = document.getElementById('palStage');
+      if (stage) stage.classList.toggle('is-dark', palMode === 'dark');
+      const modeTag = document.getElementById('palModeTag');
+      if (modeTag) modeTag.textContent = spec.tag;
+      for (const btn of document.querySelectorAll('[data-pal-mode]')) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.palMode === palMode));
+      }
+      for (const sw of document.querySelectorAll('#palSwatches .swatch')) {
+        const key = sw.dataset.sw;
+        const item = spec[key];
+        if (!item) continue;
+        sw.style.background = item.bg;
+        sw.style.color = item.fg;
+        const nameEl = sw.querySelector('.sw-name');
+        const hexEl = sw.querySelector('.sw-hex');
+        const subEl = sw.querySelector('.sw-meta span:last-child');
+        if (nameEl && t[item.nameKey]) nameEl.textContent = t[item.nameKey];
+        if (hexEl) hexEl.textContent = item.hex;
+        if (subEl) subEl.textContent = item.subKey ? (t[item.subKey] || '') : item.sub;
+      }
+    };
+
+    for (const btn of document.querySelectorAll('[data-pal-mode]')) {
+      btn.addEventListener('click', () => {
+        palMode = btn.dataset.palMode;
+        renderPaletteSpecimen();
+      });
+    }
+
+    const applyLang = (lang) => {
+      currentLang = copy[lang] ? lang : 'en';
+      const t = copy[currentLang];
+      document.documentElement.lang = currentLang;
+      document.title = t.title;
+      for (const el of document.querySelectorAll('[data-i18n]')) {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      }
+      for (const btn of document.querySelectorAll('.lang button')) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.lang === currentLang));
+      }
+      renderPaletteSpecimen();
+      try { localStorage.setItem('taos-web-lang', currentLang); } catch (_) {}
+    };
+
+    document.getElementById('regenBtn').addEventListener('click', renderSigil);
+    for (const btn of document.querySelectorAll('.lang button')) {
+      btn.addEventListener('click', () => applyLang(btn.dataset.lang));
+    }
+
+    // Lightbox for screenshots
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lbImg');
+    const lbTitle = document.getElementById('lbTitle');
+    document.querySelectorAll('[data-zoom]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const src = btn.getAttribute('data-zoom');
+        const capKey = btn.getAttribute('data-caption');
+        const title = (copy[currentLang] && copy[currentLang][capKey]) || 'TaoS';
+        lbImg.src = src;
+        lbImg.alt = title;
+        lbTitle.textContent = title;
+        if (typeof lb.showModal === 'function') lb.showModal();
+      });
+    });
+    document.getElementById('lbClose').addEventListener('click', () => lb.close());
+    lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+
+    applyLang(pickLang());
+    renderSigil();
+  </script>
+</body>
+</html>

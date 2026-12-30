@@ -1,0 +1,208 @@
+{
+ "_doc": "TaoS notification sounds (docs/protocol.md \"Notification sounds\"). Apple apps ship tao-<id>.caf, Android res/raw/tao_<id with _>.wav; masters in docs/design-proposals/notification-sounds/sounds/<id>.wav.",
+ "circles": {
+  "member": "family",
+  "outer": "friends"
+ },
+ "bot_default": "rise",
+ "sounds": [
+  {
+   "id": "family",
+   "for": "people",
+   "name": {
+    "en": "Family",
+    "ru": "Семья",
+    "uk": "Сім’я"
+   },
+   "notes": "(A)G – (D)C",
+   "seconds": 0.84
+  },
+  {
+   "id": "friends",
+   "for": "people",
+   "name": {
+    "en": "Friends",
+    "ru": "Друзья",
+    "uk": "Друзі"
+   },
+   "notes": "C⁷ – G – (D)C",
+   "seconds": 0.93
+  },
+  {
+   "id": "rise",
+   "for": "bot",
+   "name": {
+    "en": "Rise",
+    "ru": "Подъём",
+    "uk": "Підйом"
+   },
+   "notes": "C – G",
+   "seconds": 0.5
+  },
+  {
+   "id": "ladder",
+   "for": "bot",
+   "name": {
+    "en": "Ladder",
+    "ru": "Лесенка",
+    "uk": "Драбинка"
+   },
+   "notes": "C – E – G",
+   "seconds": 0.54
+  },
+  {
+   "id": "high-ladder",
+   "for": "bot",
+   "name": {
+    "en": "High ladder",
+    "ru": "Высокая лесенка",
+    "uk": "Висока драбинка"
+   },
+   "notes": "G – A – C",
+   "seconds": 0.45
+  },
+  {
+   "id": "repeat-step",
+   "for": "bot",
+   "name": {
+    "en": "Repeat and step",
+    "ru": "Повтор и шаг",
+    "uk": "Повтор і крок"
+   },
+   "notes": "E – E – G",
+   "seconds": 0.54
+  },
+  {
+   "id": "question",
+   "for": "bot",
+   "name": {
+    "en": "Question",
+    "ru": "Вопрос",
+    "uk": "Питання"
+   },
+   "notes": "A – E",
+   "seconds": 0.5
+  },
+  {
+   "id": "swing",
+   "for": "bot",
+   "name": {
+    "en": "Swing",
+    "ru": "Качели",
+    "uk": "Гойдалка"
+   },
+   "notes": "G – C – G",
+   "seconds": 0.51
+  },
+  {
+   "id": "long-short",
+   "for": "bot",
+   "name": {
+    "en": "Long, then short",
+    "ru": "Долгий — короткие",
+    "uk": "Довгий — короткі"
+   },
+   "notes": "C … E G",
+   "seconds": 0.65
+  },
+  {
+   "id": "short-long",
+   "for": "bot",
+   "name": {
+    "en": "Short, then long",
+    "ru": "Короткие — долгий",
+    "uk": "Короткі — довгий"
+   },
+   "notes": "E G … C",
+   "seconds": 0.53
+  },
+  {
+   "id": "low-fish",
+   "for": "bot",
+   "name": {
+    "en": "Low fish",
+    "ru": "Низкая рыба",
+    "uk": "Низька риба"
+   },
+   "notes": "G₅ – C",
+   "seconds": 0.68
+  },
+  {
+   "id": "run",
+   "for": "bot",
+   "name": {
+    "en": "Run",
+    "ru": "Пробежка",
+    "uk": "Пробіжка"
+   },
+   "notes": "C D E G",
+   "seconds": 0.55
+  },
+  {
+   "id": "down-to-d",
+   "for": "bot",
+   "name": {
+    "en": "Down to D",
+    "ru": "Спуск к ре",
+    "uk": "Спуск до ре"
+   },
+   "notes": "A G E D",
+   "seconds": 0.62
+  },
+  {
+   "id": "fifth-up",
+   "for": "bot",
+   "name": {
+    "en": "Fifth up",
+    "ru": "Квинта вверх",
+    "uk": "Квінта вгору"
+   },
+   "notes": "D – A",
+   "seconds": 0.45
+  },
+  {
+   "id": "woodpecker",
+   "for": "bot",
+   "name": {
+    "en": "Woodpecker",
+    "ru": "Дятел",
+    "uk": "Дятел"
+   },
+   "notes": "C⁷ ×3",
+   "seconds": 0.39
+  },
+  {
+   "id": "grace-up",
+   "for": "bot",
+   "name": {
+    "en": "Grace note up",
+    "ru": "Форшлаг вверх",
+    "uk": "Форшлаг угору"
+   },
+   "notes": "(G)C⁷",
+   "seconds": 0.29
+  },
+  {
+   "id": "two-tones",
+   "for": "bot",
+   "name": {
+    "en": "Two tones",
+    "ru": "Два тона",
+    "uk": "Два тони"
+   },
+   "notes": "E – E⁷",
+   "seconds": 0.37
+  },
+  {
+   "id": "e-g-e",
+   "for": "bot",
+   "name": {
+    "en": "E–G–E",
+    "ru": "Ми-соль-ми",
+    "uk": "Мі-соль-мі"
+   },
+   "notes": "E – G – E",
+   "seconds": 0.57
+  }
+ ]
+}

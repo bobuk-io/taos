@@ -1,0 +1,18 @@
+{
+  "accounts": ["created_at"],
+  "devices": ["created_at", "last_seen_at", "dormant_since"],
+  "device_push_tokens": ["updated_at"],
+  "subscriptions": ["updated_at"],
+  "roster_entries": ["created_at", "updated_at", "deleted_at"],
+  "delegations": ["created_at"],
+  "encrypted_messages": ["accepted_at"],
+  "device_deliveries": ["created_at", "acked_at"],
+  "mini_apps": ["created_at"],
+  "mini_app_instances": ["created_at", "pinned_at"],
+  "mini_app_events": ["created_at", "acked_at"],
+  "contact_bundles": ["created_at", "expires_at"],
+  "chat_pins": ["pinned_at"],
+  "chat_banners": ["updated_at"],
+  "bots": ["created_at"],
+  "bot_tokens": ["created_at", "revoked_at"]
+}

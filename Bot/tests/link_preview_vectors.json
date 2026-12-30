@@ -1,0 +1,1048 @@
+{
+  "description": "Link previews and account settings (docs/client.md \"Link previews\", \"Account settings\"; docs/protocol.md \"Link Previews\", \"Account Settings\"). The Swift and Kotlin clients and Bot/tests/test_link_preview_vectors.py run every case. A copy is Bot/tests/link_preview_vectors.json.",
+  "candidates": [
+    {
+      "name": "bare",
+      "text": "Look https://example.org/a?b=1",
+      "url": "https://example.org/a?b=1"
+    },
+    {
+      "name": "trailing period",
+      "text": "See https://example.org/page.",
+      "url": "https://example.org/page"
+    },
+    {
+      "name": "trailing punctuation run",
+      "text": "Really? https://example.org/x?!",
+      "url": "https://example.org/x"
+    },
+    {
+      "name": "quoted",
+      "text": "\"https://example.org/q\"",
+      "url": "https://example.org/q"
+    },
+    {
+      "name": "parenthesised",
+      "text": "(see https://example.org/p)",
+      "url": "https://example.org/p"
+    },
+    {
+      "name": "balanced parenthesis kept",
+      "text": "https://en.wikipedia.org/wiki/Tao_(philosophy) is it",
+      "url": "https://en.wikipedia.org/wiki/Tao_(philosophy)"
+    },
+    {
+      "name": "markdown link",
+      "text": "Read [the post](https://example.org/post) now",
+      "url": "https://example.org/post"
+    },
+    {
+      "name": "markdown link with url text",
+      "text": "[https://a.example.org](https://b.example.org/x)",
+      "url": "https://b.example.org/x"
+    },
+    {
+      "name": "markdown image skipped",
+      "text": "![cat](https://img.example.org/cat.png) and https://example.org/next",
+      "url": "https://example.org/next"
+    },
+    {
+      "name": "only an image",
+      "text": "![cat](https://img.example.org/cat.png)",
+      "url": null
+    },
+    {
+      "name": "inline code skipped",
+      "text": "`https://example.org/code` then https://example.org/real",
+      "url": "https://example.org/real"
+    },
+    {
+      "name": "fenced code skipped",
+      "text": "```\nhttps://example.org/fenced\n```\nhttps://example.org/after",
+      "url": "https://example.org/after"
+    },
+    {
+      "name": "only in code",
+      "text": "```sh\ncurl https://example.org/x\n```",
+      "url": null
+    },
+    {
+      "name": "http passed over",
+      "text": "http://example.org/plain https://example.org/secure",
+      "url": "https://example.org/secure"
+    },
+    {
+      "name": "http only",
+      "text": "http://example.org/plain",
+      "url": null
+    },
+    {
+      "name": "no scheme",
+      "text": "www.example.org",
+      "url": null
+    },
+    {
+      "name": "first of two",
+      "text": "https://one.example.org https://two.example.org",
+      "url": "https://one.example.org"
+    },
+    {
+      "name": "ip literal passed over",
+      "text": "https://192.168.1.1/admin https://example.org",
+      "url": "https://example.org"
+    },
+    {
+      "name": "ipv6 literal",
+      "text": "https://[::1]/x",
+      "url": null
+    },
+    {
+      "name": "localhost",
+      "text": "https://localhost/x",
+      "url": null
+    },
+    {
+      "name": "single label",
+      "text": "https://router/x",
+      "url": null
+    },
+    {
+      "name": "local suffix",
+      "text": "https://nas.local/x",
+      "url": null
+    },
+    {
+      "name": "internal suffix",
+      "text": "https://wiki.corp.internal/x",
+      "url": null
+    },
+    {
+      "name": "lan suffix",
+      "text": "https://printer.lan",
+      "url": null
+    },
+    {
+      "name": "home.arpa suffix",
+      "text": "https://hub.home.arpa/",
+      "url": null
+    },
+    {
+      "name": "suffix case-insensitive",
+      "text": "https://NAS.Local/x",
+      "url": null
+    },
+    {
+      "name": "trailing dot host",
+      "text": "https://example.org./x",
+      "url": "https://example.org./x"
+    },
+    {
+      "name": "user info",
+      "text": "https://user:pw@example.org/x",
+      "url": null
+    },
+    {
+      "name": "port 443 allowed",
+      "text": "https://example.org:443/x",
+      "url": "https://example.org:443/x"
+    },
+    {
+      "name": "other port",
+      "text": "https://example.org:8443/x",
+      "url": null
+    },
+    {
+      "name": "uppercase scheme",
+      "text": "HTTPS://example.org/x",
+      "url": null
+    },
+    {
+      "name": "no link",
+      "text": "Hello there",
+      "url": null
+    },
+    {
+      "name": "cyrillic text around",
+      "text": "Смотри: https://example.org/видео, круто",
+      "url": "https://example.org/видео"
+    },
+    {
+      "name": "angle brackets end it",
+      "text": "<https://example.org/x>",
+      "url": "https://example.org/x"
+    }
+  ],
+  "youtube": [
+    {
+      "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "id": "aqz-KE-bpKQ",
+      "start": null
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ&t=42",
+      "id": "aqz-KE-bpKQ",
+      "start": 42
+    },
+    {
+      "url": "https://www.youtube.com/watch?list=PL1&v=aqz-KE-bpKQ&index=3",
+      "id": "aqz-KE-bpKQ",
+      "start": null
+    },
+    {
+      "url": "https://youtube.com/watch?v=aqz-KE-bpKQ&t=1m30s",
+      "id": "aqz-KE-bpKQ",
+      "start": 90
+    },
+    {
+      "url": "https://m.youtube.com/watch?v=aqz-KE-bpKQ&t=1h2m3s",
+      "id": "aqz-KE-bpKQ",
+      "start": 3723
+    },
+    {
+      "url": "https://youtu.be/aqz-KE-bpKQ?t=24h",
+      "id": "aqz-KE-bpKQ",
+      "start": 86400
+    },
+    {
+      "url": "https://youtu.be/aqz-KE-bpKQ?t=1441m",
+      "id": "aqz-KE-bpKQ",
+      "start": null
+    },
+    {
+      "url": "https://youtu.be/aqz-KE-bpKQ?t=86401",
+      "id": "aqz-KE-bpKQ",
+      "start": null
+    },
+    {
+      "url": "https://youtu.be/aqz-KE-bpKQ?t=9999999999999999h",
+      "id": "aqz-KE-bpKQ",
+      "start": null
+    },
+    {
+      "url": "https://youtu.be/aqz-KE-bpKQ?t=99999999999999999999",
+      "id": "aqz-KE-bpKQ",
+      "start": null
+    },
+    {
+      "url": "https://youtu.be/aqz-KE-bpKQ?t=9223372036854775807s",
+      "id": "aqz-KE-bpKQ",
+      "start": null
+    },
+    {
+      "url": "https://music.youtube.com/watch?v=aqz-KE-bpKQ",
+      "id": "aqz-KE-bpKQ",
+      "start": null
+    },
+    {
+      "url": "https://youtu.be/aqz-KE-bpKQ",
+      "id": "aqz-KE-bpKQ",
+      "start": null
+    },
+    {
+      "url": "https://youtu.be/aqz-KE-bpKQ?t=90s",
+      "id": "aqz-KE-bpKQ",
+      "start": 90
+    },
+    {
+      "url": "https://youtu.be/aqz-KE-bpKQ?si=abc&t=15",
+      "id": "aqz-KE-bpKQ",
+      "start": 15
+    },
+    {
+      "url": "https://www.youtube.com/shorts/aqz-KE-bpKQ",
+      "id": "aqz-KE-bpKQ",
+      "start": null
+    },
+    {
+      "url": "https://www.youtube.com/live/aqz-KE-bpKQ?feature=share",
+      "id": "aqz-KE-bpKQ",
+      "start": null
+    },
+    {
+      "url": "https://www.youtube.com/embed/aqz-KE-bpKQ?start=30",
+      "id": "aqz-KE-bpKQ",
+      "start": 30
+    },
+    {
+      "url": "https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ",
+      "id": "aqz-KE-bpKQ",
+      "start": null
+    },
+    {
+      "url": "http://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "id": "aqz-KE-bpKQ",
+      "start": null
+    },
+    {
+      "url": "https://WWW.YouTube.com/watch?v=aqz-KE-bpKQ",
+      "id": "aqz-KE-bpKQ",
+      "start": null
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ&t=soon",
+      "id": "aqz-KE-bpKQ",
+      "start": null
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ&t=",
+      "id": "aqz-KE-bpKQ",
+      "start": null
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=short",
+      "id": null,
+      "start": null
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQX",
+      "id": null,
+      "start": null
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=aqz-KE+bpKQ",
+      "id": null,
+      "start": null
+    },
+    {
+      "url": "https://www.youtube.com/watch",
+      "id": null,
+      "start": null
+    },
+    {
+      "url": "https://www.youtube.com/@Blender",
+      "id": null,
+      "start": null
+    },
+    {
+      "url": "https://www.youtube.com/playlist?list=PL1",
+      "id": null,
+      "start": null
+    },
+    {
+      "url": "https://www.youtube.com/channel/UC1234567890",
+      "id": null,
+      "start": null
+    },
+    {
+      "url": "https://youtu.be/",
+      "id": null,
+      "start": null
+    },
+    {
+      "url": "https://notyoutube.com/watch?v=aqz-KE-bpKQ",
+      "id": null,
+      "start": null
+    },
+    {
+      "url": "https://youtube.com.evil.example/watch?v=aqz-KE-bpKQ",
+      "id": null,
+      "start": null
+    },
+    {
+      "url": "https://evil.example/https://youtu.be/aqz-KE-bpKQ",
+      "id": null,
+      "start": null
+    },
+    {
+      "url": "ftp://youtu.be/aqz-KE-bpKQ",
+      "id": null,
+      "start": null
+    }
+  ],
+  "html": [
+    {
+      "name": "open graph",
+      "base_url": "https://example.org/post/1",
+      "html": "<html><head><meta property=\"og:title\" content=\"The Title\"><meta property=\"og:description\" content=\"A description.\"><meta property=\"og:site_name\" content=\"Example\"><meta property=\"og:image\" content=\"https://cdn.example.org/i.jpg\"><title>Ignored</title></head><body></body></html>",
+      "expect": {
+        "title": "The Title",
+        "description": "A description.",
+        "site_name": "Example",
+        "image": "https://cdn.example.org/i.jpg"
+      }
+    },
+    {
+      "name": "fallbacks to title and meta description",
+      "base_url": "https://example.org/",
+      "html": "<!doctype html><html><head><title>  Plain   page\n title </title><meta name=\"description\" content=\"Plain description\"></head></html>",
+      "expect": {
+        "title": "Plain page title",
+        "description": "Plain description",
+        "site_name": null,
+        "image": null
+      }
+    },
+    {
+      "name": "twitter tags",
+      "base_url": "https://example.org/",
+      "html": "<head><meta name=\"twitter:title\" content=\"Tw title\"><meta name=\"twitter:description\" content=\"Tw desc\"><meta name=\"twitter:image\" content=\"https://example.org/tw.png\"><title>Doc</title></head>",
+      "expect": {
+        "title": "Tw title",
+        "description": "Tw desc",
+        "site_name": null,
+        "image": "https://example.org/tw.png"
+      }
+    },
+    {
+      "name": "og before twitter whatever the order",
+      "base_url": "https://example.org/",
+      "html": "<head><meta name=\"twitter:title\" content=\"Tw\"><meta property=\"og:title\" content=\"OG\"></head>",
+      "expect": {
+        "title": "OG",
+        "description": null,
+        "site_name": null,
+        "image": null
+      }
+    },
+    {
+      "name": "secure_url first",
+      "base_url": "https://example.org/",
+      "html": "<head><meta property=\"og:image\" content=\"https://example.org/a.jpg\"><meta property=\"og:image:secure_url\" content=\"https://example.org/b.jpg\"></head>",
+      "expect": {
+        "title": null,
+        "description": null,
+        "site_name": null,
+        "image": "https://example.org/b.jpg"
+      }
+    },
+    {
+      "name": "attributes reversed, single quotes, upper case",
+      "base_url": "https://example.org/",
+      "html": "<HEAD><META CONTENT='Reversed' PROPERTY='OG:TITLE'></HEAD>",
+      "expect": {
+        "title": "Reversed",
+        "description": null,
+        "site_name": null,
+        "image": null
+      }
+    },
+    {
+      "name": "og by name attribute",
+      "base_url": "https://example.org/",
+      "html": "<head><meta name=\"og:title\" content=\"By name\"></head>",
+      "expect": {
+        "title": "By name",
+        "description": null,
+        "site_name": null,
+        "image": null
+      }
+    },
+    {
+      "name": "entities",
+      "base_url": "https://example.org/",
+      "html": "<head><meta property=\"og:title\" content=\"Tom &amp; Jerry &lt;3 &quot;q&quot; &#39;s&#x27; &#8212; &nbsp;x &eacute;\"></head>",
+      "expect": {
+        "title": "Tom & Jerry <3 \"q\" 's' — x &eacute;",
+        "description": null,
+        "site_name": null,
+        "image": null
+      }
+    },
+    {
+      "name": "relative image resolved",
+      "base_url": "https://example.org/blog/post",
+      "html": "<head><meta property=\"og:image\" content=\"/img/cover.png\"></head>",
+      "expect": {
+        "title": null,
+        "description": null,
+        "site_name": null,
+        "image": "https://example.org/img/cover.png"
+      }
+    },
+    {
+      "name": "protocol-relative image",
+      "base_url": "https://example.org/",
+      "html": "<head><meta property=\"og:image\" content=\"//cdn.example.org/x.png\"></head>",
+      "expect": {
+        "title": null,
+        "description": null,
+        "site_name": null,
+        "image": "https://cdn.example.org/x.png"
+      }
+    },
+    {
+      "name": "http image dropped",
+      "base_url": "https://example.org/",
+      "html": "<head><meta property=\"og:image\" content=\"http://example.org/x.png\"><title>T</title></head>",
+      "expect": {
+        "title": "T",
+        "description": null,
+        "site_name": null,
+        "image": null
+      }
+    },
+    {
+      "name": "empty content is no value",
+      "base_url": "https://example.org/",
+      "html": "<head><meta property=\"og:title\" content=\"\"><title>Fallback</title></head>",
+      "expect": {
+        "title": "Fallback",
+        "description": null,
+        "site_name": null,
+        "image": null
+      }
+    },
+    {
+      "name": "body ignored",
+      "base_url": "https://example.org/",
+      "html": "<head><title>Head</title></head><body><meta property=\"og:title\" content=\"Body\"></body>",
+      "expect": {
+        "title": "Head",
+        "description": null,
+        "site_name": null,
+        "image": null
+      }
+    },
+    {
+      "name": "nothing",
+      "base_url": "https://example.org/",
+      "html": "<html><body>hi</body></html>",
+      "expect": {
+        "title": null,
+        "description": null,
+        "site_name": null,
+        "image": null
+      }
+    },
+    {
+      "name": "title cut to 200",
+      "base_url": "https://example.org/",
+      "html": "<head><title>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</title></head>",
+      "expect": {
+        "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…",
+        "description": null,
+        "site_name": null,
+        "image": null
+      }
+    },
+    {
+      "name": "cut right-trims before the ellipsis",
+      "base_url": "https://example.org/",
+      "html": "<head><meta property=\"og:site_name\" content=\"сссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссс xyz\"></head>",
+      "expect": {
+        "title": null,
+        "description": null,
+        "site_name": "сссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссссс…",
+        "image": null
+      }
+    },
+    {
+      "name": "exactly at the limit is kept",
+      "base_url": "https://example.org/",
+      "html": "<head><meta property=\"og:site_name\" content=\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"></head>",
+      "expect": {
+        "title": null,
+        "description": null,
+        "site_name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "image": null
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "address": "93.184.215.14",
+      "public": true
+    },
+    {
+      "address": "8.8.8.8",
+      "public": true
+    },
+    {
+      "address": "0.0.0.0",
+      "public": false
+    },
+    {
+      "address": "0.1.2.3",
+      "public": false
+    },
+    {
+      "address": "10.0.0.1",
+      "public": false
+    },
+    {
+      "address": "100.64.0.1",
+      "public": false
+    },
+    {
+      "address": "100.127.255.255",
+      "public": false
+    },
+    {
+      "address": "100.128.0.1",
+      "public": true
+    },
+    {
+      "address": "127.0.0.1",
+      "public": false
+    },
+    {
+      "address": "127.255.0.9",
+      "public": false
+    },
+    {
+      "address": "169.254.169.254",
+      "public": false
+    },
+    {
+      "address": "172.15.255.255",
+      "public": true
+    },
+    {
+      "address": "172.16.0.1",
+      "public": false
+    },
+    {
+      "address": "172.31.255.255",
+      "public": false
+    },
+    {
+      "address": "172.32.0.1",
+      "public": true
+    },
+    {
+      "address": "192.0.0.8",
+      "public": false
+    },
+    {
+      "address": "192.168.1.1",
+      "public": false
+    },
+    {
+      "address": "198.18.0.1",
+      "public": false
+    },
+    {
+      "address": "198.19.255.255",
+      "public": false
+    },
+    {
+      "address": "198.20.0.1",
+      "public": true
+    },
+    {
+      "address": "224.0.0.1",
+      "public": false
+    },
+    {
+      "address": "239.255.255.250",
+      "public": false
+    },
+    {
+      "address": "240.0.0.1",
+      "public": false
+    },
+    {
+      "address": "255.255.255.255",
+      "public": false
+    },
+    {
+      "address": "2606:2800:21f:cb07:6820:80da:af6b:8b2c",
+      "public": true
+    },
+    {
+      "address": "::",
+      "public": false
+    },
+    {
+      "address": "::1",
+      "public": false
+    },
+    {
+      "address": "fc00::1",
+      "public": false
+    },
+    {
+      "address": "fd12:3456::1",
+      "public": false
+    },
+    {
+      "address": "fe80::1",
+      "public": false
+    },
+    {
+      "address": "fec0::1",
+      "public": false
+    },
+    {
+      "address": "ff02::1",
+      "public": false
+    },
+    {
+      "address": "::ffff:127.0.0.1",
+      "public": false
+    },
+    {
+      "address": "::ffff:192.168.0.1",
+      "public": false
+    },
+    {
+      "address": "::ffff:8.8.8.8",
+      "public": true
+    },
+    {
+      "address": "::127.0.0.1",
+      "public": false
+    },
+    {
+      "address": "64:ff9b::a00:1",
+      "public": false
+    },
+    {
+      "address": "64:ff9b::808:808",
+      "public": true
+    },
+    {
+      "address": "2002:c0a8:101::1",
+      "public": false
+    },
+    {
+      "address": "2002:808:808::1",
+      "public": true
+    }
+  ],
+  "consent_hosts": [
+    "consent.youtube.com",
+    "consent.google.com",
+    "consent.yahoo.com",
+    "guce.yahoo.com",
+    "consent.tiktok.com"
+  ],
+  "settings_merge": {
+    "defaults": {
+      "link_previews": true,
+      "youtube_in_app": true
+    },
+    "cases": [
+      {
+        "name": "nothing received",
+        "own_account": "acct-a",
+        "envelopes": [],
+        "expect": {},
+        "effective": {
+          "link_previews": true,
+          "youtube_in_app": true
+        }
+      },
+      {
+        "name": "one change",
+        "own_account": "acct-a",
+        "envelopes": [
+          {
+            "sender_account_id": "acct-a",
+            "sender_device_id": "phone",
+            "settings": {
+              "link_previews": {
+                "value": false,
+                "updated_at": 1000
+              }
+            }
+          }
+        ],
+        "expect": {
+          "link_previews": {
+            "value": false,
+            "updated_at": 1000,
+            "device": "phone"
+          }
+        },
+        "effective": {
+          "link_previews": false,
+          "youtube_in_app": true
+        }
+      },
+      {
+        "name": "newer wins whatever the order",
+        "own_account": "acct-a",
+        "envelopes": [
+          {
+            "sender_account_id": "acct-a",
+            "sender_device_id": "mac",
+            "settings": {
+              "link_previews": {
+                "value": true,
+                "updated_at": 2000
+              }
+            }
+          },
+          {
+            "sender_account_id": "acct-a",
+            "sender_device_id": "phone",
+            "settings": {
+              "link_previews": {
+                "value": false,
+                "updated_at": 1000
+              }
+            }
+          }
+        ],
+        "expect": {
+          "link_previews": {
+            "value": true,
+            "updated_at": 2000,
+            "device": "mac"
+          }
+        },
+        "effective": {
+          "link_previews": true,
+          "youtube_in_app": true
+        }
+      },
+      {
+        "name": "entries merge one by one",
+        "own_account": "acct-a",
+        "envelopes": [
+          {
+            "sender_account_id": "acct-a",
+            "sender_device_id": "phone",
+            "settings": {
+              "link_previews": {
+                "value": false,
+                "updated_at": 3000
+              },
+              "youtube_in_app": {
+                "value": true,
+                "updated_at": 1000
+              }
+            }
+          },
+          {
+            "sender_account_id": "acct-a",
+            "sender_device_id": "mac",
+            "settings": {
+              "link_previews": {
+                "value": true,
+                "updated_at": 1000
+              },
+              "youtube_in_app": {
+                "value": false,
+                "updated_at": 2000
+              }
+            }
+          }
+        ],
+        "expect": {
+          "link_previews": {
+            "value": false,
+            "updated_at": 3000,
+            "device": "phone"
+          },
+          "youtube_in_app": {
+            "value": false,
+            "updated_at": 2000,
+            "device": "mac"
+          }
+        },
+        "effective": {
+          "link_previews": false,
+          "youtube_in_app": false
+        }
+      },
+      {
+        "name": "equal times: the later device id wins",
+        "own_account": "acct-a",
+        "envelopes": [
+          {
+            "sender_account_id": "acct-a",
+            "sender_device_id": "android-1",
+            "settings": {
+              "link_previews": {
+                "value": false,
+                "updated_at": 5000
+              }
+            }
+          },
+          {
+            "sender_account_id": "acct-a",
+            "sender_device_id": "Mac",
+            "settings": {
+              "link_previews": {
+                "value": true,
+                "updated_at": 5000
+              }
+            }
+          },
+          {
+            "sender_account_id": "acct-a",
+            "sender_device_id": "iphone",
+            "settings": {
+              "link_previews": {
+                "value": false,
+                "updated_at": 5000
+              }
+            }
+          }
+        ],
+        "expect": {
+          "link_previews": {
+            "value": false,
+            "updated_at": 5000,
+            "device": "iphone"
+          }
+        },
+        "effective": {
+          "link_previews": false,
+          "youtube_in_app": true
+        }
+      },
+      {
+        "name": "unknown keys kept as they are",
+        "own_account": "acct-a",
+        "envelopes": [
+          {
+            "sender_account_id": "acct-a",
+            "sender_device_id": "phone",
+            "settings": {
+              "future_thing": {
+                "value": {
+                  "level": 3
+                },
+                "updated_at": 700
+              },
+              "link_previews": {
+                "value": true,
+                "updated_at": 600
+              }
+            }
+          }
+        ],
+        "expect": {
+          "future_thing": {
+            "value": {
+              "level": 3
+            },
+            "updated_at": 700,
+            "device": "phone"
+          },
+          "link_previews": {
+            "value": true,
+            "updated_at": 600,
+            "device": "phone"
+          }
+        },
+        "effective": {
+          "link_previews": true,
+          "youtube_in_app": true
+        }
+      },
+      {
+        "name": "malformed entries skipped, the rest applies",
+        "own_account": "acct-a",
+        "envelopes": [
+          {
+            "sender_account_id": "acct-a",
+            "sender_device_id": "phone",
+            "settings": {
+              "link_previews": {
+                "value": "no",
+                "updated_at": 9000
+              },
+              "youtube_in_app": {
+                "value": false
+              },
+              "future_a": {
+                "value": 1,
+                "updated_at": -5
+              },
+              "future_b": {
+                "value": 1,
+                "updated_at": 1.5
+              },
+              "future_c": "flat",
+              "future_d": {
+                "updated_at": 10,
+                "value": null
+              }
+            }
+          },
+          {
+            "sender_account_id": "acct-a",
+            "sender_device_id": "phone",
+            "settings": {
+              "link_previews": {
+                "value": false,
+                "updated_at": 100
+              }
+            }
+          }
+        ],
+        "expect": {
+          "future_d": {
+            "value": null,
+            "updated_at": 10,
+            "device": "phone"
+          },
+          "link_previews": {
+            "value": false,
+            "updated_at": 100,
+            "device": "phone"
+          }
+        },
+        "effective": {
+          "link_previews": false,
+          "youtube_in_app": true
+        }
+      },
+      {
+        "name": "a known key with a null value is malformed",
+        "own_account": "acct-a",
+        "envelopes": [
+          {
+            "sender_account_id": "acct-a",
+            "sender_device_id": "phone",
+            "settings": {
+              "youtube_in_app": {
+                "value": null,
+                "updated_at": 10
+              }
+            }
+          }
+        ],
+        "expect": {},
+        "effective": {
+          "link_previews": true,
+          "youtube_in_app": true
+        }
+      },
+      {
+        "name": "another account's envelope is dropped",
+        "own_account": "acct-a",
+        "envelopes": [
+          {
+            "sender_account_id": "acct-b",
+            "sender_device_id": "phone",
+            "settings": {
+              "link_previews": {
+                "value": false,
+                "updated_at": 1000
+              }
+            }
+          }
+        ],
+        "expect": {},
+        "effective": {
+          "link_previews": true,
+          "youtube_in_app": true
+        }
+      },
+      {
+        "name": "settings not an object is dropped",
+        "own_account": "acct-a",
+        "envelopes": [
+          {
+            "sender_account_id": "acct-a",
+            "sender_device_id": "phone",
+            "settings": [
+              1,
+              2
+            ]
+          }
+        ],
+        "expect": {},
+        "effective": {
+          "link_previews": true,
+          "youtube_in_app": true
+        }
+      }
+    ]
+  }
+}

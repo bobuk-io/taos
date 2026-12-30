@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bot SDK &amp; Raw HTTP API — TaoS</title>
+  <meta name="description" content="Complete developer guide for building TaoS bots with the tao_bot Python library or directly via raw HTTP /v1/bot-api/* URLs without any SDK.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --plaster: #f0ece6;
+      --paper: #faf8f4;
+      --black: #0d0d0d;
+      --muted: #3f3d39;
+      --red: #e03a1e;
+      --ochre: #e8b516;
+      --blue: #1a4bb8;
+      --white: #ffffff;
+      --display: "Rubik", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+
+    body {
+      margin: 0;
+      background: var(--plaster);
+      color: var(--black);
+      font-family: var(--display);
+      font-size: 15.5px;
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+    a:hover { color: var(--red); }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+    .shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      min-height: 100vh;
+      border-left: 2px solid var(--black);
+      border-right: 2px solid var(--black);
+      background: var(--paper);
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--black);
+      background: var(--plaster);
+    }
+    .brand-cell {
+      padding: 15px 24px;
+      background: var(--red);
+      color: var(--white);
+      font-weight: 900;
+      font-size: 22px;
+      letter-spacing: 0.04em;
+      border-right: 2px solid var(--black);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .brand-cell:hover { background: #c52f16; color: var(--white); }
+
+    .top-nav {
+      flex: 1;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      overflow-x: auto;
+    }
+    .top-nav a { color: var(--black); text-decoration: none; white-space: nowrap; }
+    .top-nav a:hover, .top-nav a[aria-current="page"] { color: var(--red); text-decoration: underline; }
+
+    .lang {
+      display: inline-flex;
+      border-left: 2px solid var(--black);
+    }
+    .lang button {
+      border: 0;
+      background: var(--plaster);
+      color: var(--black);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 12px 14px;
+      cursor: pointer;
+    }
+    .lang button + button { border-left: 2px solid var(--black); }
+    .lang button[aria-pressed="true"] { background: var(--ochre); }
+
+    /* Hero Band */
+    .hero-band {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+      border-bottom: 2px solid var(--black);
+      background: var(--black);
+      color: var(--plaster);
+    }
+    .hb-left {
+      padding: 38px 40px;
+      min-width: 0;
+    }
+    .doc-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      background: var(--ochre);
+      color: var(--black);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 4.2vw, 46px);
+      font-weight: 900;
+      line-height: 1.02;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+    }
+    .hb-left p {
+      margin: 0;
+      color: #d7d2c8;
+      max-width: 62ch;
+      font-size: 15.5px;
+    }
+    .hb-right {
+      border-left: 2px solid rgba(240, 236, 230, 0.25);
+      padding: 28px 30px;
+      background: #171717;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      min-width: 0;
+    }
+    .origin-label { color: var(--ochre); font-weight: 600; text-transform: uppercase; }
+    .origin-box {
+      padding: 10px 12px;
+      border: 2px solid var(--ochre);
+      background: var(--black);
+      color: var(--white);
+      word-break: break-all;
+      font-weight: 600;
+    }
+
+    /* Docs Body Grid */
+    .docs-grid {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      flex: 1;
+    }
+
+    .toc {
+      border-right: 2px solid var(--black);
+      background: var(--plaster);
+      padding: 26px 20px;
+      position: sticky;
+      top: 0;
+      align-self: start;
+      max-height: 100vh;
+      overflow-y: auto;
+    }
+    .toc-group {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--red);
+      margin: 18px 0 8px;
+    }
+    .toc-group:first-child { margin-top: 0; }
+    .toc ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .toc a {
+      color: var(--black);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: block;
+      padding: 4px 8px;
+      border-left: 3px solid transparent;
+    }
+    .toc a:hover {
+      background: var(--ochre);
+      border-left-color: var(--black);
+    }
+
+    .content {
+      padding: 36px 44px 64px;
+      min-width: 0;
+    }
+
+    .part-banner {
+      padding: 12px 18px;
+      margin: 44px 0 22px;
+      border: 2px solid var(--black);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .part-banner:first-child { margin-top: 0; }
+    .part-banner.p-ochre { background: var(--ochre); color: var(--black); }
+    .part-banner.p-blue { background: var(--blue); color: var(--white); }
+    .part-banner.p-red { background: var(--red); color: var(--white); }
+
+    section.doc-sec {
+      margin-bottom: 38px;
+      min-width: 0;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 24px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.015em;
+    }
+    h3 {
+      margin: 22px 0 8px;
+      font-size: 17px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    p { margin: 0 0 12px; max-width: 78ch; }
+    ul { margin: 0 0 16px; padding-left: 20px; max-width: 78ch; }
+    li { margin-bottom: 6px; }
+
+    code {
+      font-family: var(--mono);
+      font-size: 13px;
+      background: var(--plaster);
+      padding: 1px 5px;
+      border: 1px solid rgba(13, 13, 13, 0.22);
+    }
+
+    pre {
+      margin: 12px 0 20px;
+      padding: 16px 18px;
+      background: var(--black);
+      color: #f6f4ef;
+      border: 2px solid var(--black);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    pre code {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    .mode-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 16px 0 24px;
+    }
+    .mode-card {
+      border: 2px solid var(--black);
+      background: var(--white);
+      padding: 20px;
+      box-shadow: 5px 5px 0 var(--black);
+    }
+    .mode-card h3 { margin-top: 0; }
+
+    /* Endpoint Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 24px;
+      border: 2px solid var(--black);
+      background: var(--white);
+    }
+    table.ep-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .ep-table th, .ep-table td {
+      border: 1px solid rgba(13, 13, 13, 0.22);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .ep-table thead th {
+      background: var(--black);
+      color: var(--plaster);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .ep-path {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .m {
+      display: inline-block;
+      padding: 2px 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      border: 1.5px solid var(--black);
+      margin-right: 6px;
+    }
+    .m-get { background: var(--plaster); color: var(--black); }
+    .m-post { background: var(--ochre); color: var(--black); }
+    .m-put, .m-patch { background: var(--blue); color: var(--white); }
+    .m-del { background: var(--red); color: var(--white); }
+
+    footer {
+      border-top: 2px solid var(--black);
+      background: var(--plaster);
+      padding: 20px 40px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    footer a { color: var(--black); text-decoration: none; text-transform: uppercase; }
+    footer a:hover { color: var(--red); text-decoration: underline; }
+    .links { display: flex; flex-wrap: wrap; gap: 18px; }
+
+    @media (max-width: 980px) {
+      .shell { border-left: 0; border-right: 0; }
+      .hero-band, .docs-grid, .mode-cards { grid-template-columns: 1fr; }
+      .hb-right { border-left: 0; border-top: 2px solid rgba(240, 236, 230, 0.25); }
+      .toc {
+        position: static;
+        max-height: none;
+        border-right: 0;
+        border-bottom: 2px solid var(--black);
+      }
+      .top-nav { order: 3; width: 100%; border-top: 2px solid var(--black); padding: 10px 18px; }
+      .hb-left, .hb-right, .content, footer { padding-left: 20px; padding-right: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand-cell" href="/">TAOS</a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="/" data-i18n="navHome">Home</a>
+        <a href="/bots" aria-current="page" data-i18n="navBots">Bot API &amp; SDK</a>
+        <a href="/support" data-i18n="navSupport">Support</a>
+        <a href="/privacy" data-i18n="navPrivacy">Privacy Policy</a>
+        <a href="/terms" data-i18n="navTerms">Terms of Service</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="ru">RU</button>
+        <button type="button" data-lang="uk">UK</button>
+      </div>
+    </header>
+
+    <div class="hero-band">
+      <div class="hb-left">
+        <span class="doc-tag" data-i18n="heroTag">DEVELOPER MANUAL // PYTHON SDK &amp; RAW HTTP URLS</span>
+        <h1 data-i18n="heroH1">Building Bots on TaoS</h1>
+        <p data-i18n="heroLead">Bots are first-class contacts in TaoS. Build with the official tao_bot Python library, or talk directly to the broker’s JSON HTTP endpoints from any language without a library.</p>
+      </div>
+      <div class="hb-right">
+        <span class="origin-label" data-i18n="originLabel">Server Base URL</span>
+        <div class="origin-box" id="serverOrigin">http://127.0.0.1:1033</div>
+        <span data-i18n="originNote">All /v1/bot-api/* and /v1/* paths below are relative to this server origin.</span>
+      </div>
+    </div>
+
+    <div class="docs-grid">
+      <aside class="toc" aria-label="Table of contents">
+        <div class="toc-group" data-i18n="tocOverview">Overview</div>
+        <ul>
+          <li><a href="#modes" data-i18n="tocModes">Two Bot Modes</a></li>
+        </ul>
+        <div class="toc-group" data-i18n="tocPart1">Part I · Python Library</div>
+        <ul>
+          <li><a href="#py-quickstart" data-i18n="tocPyQuick">Quickstart &amp; CLI</a></li>
+          <li><a href="#py-handlers" data-i18n="tocPyHandlers">Decorators &amp; Chat API</a></li>
+          <li><a href="#py-miniapps" data-i18n="tocPyMini">Buttons &amp; Mini Apps</a></li>
+        </ul>
+        <div class="toc-group" data-i18n="tocPart2">Part II · Raw HTTP (No SDK)</div>
+        <ul>
+          <li><a href="#http-auth" data-i18n="tocHttpAuth">Provisioning &amp; Auth</a></li>
+          <li><a href="#http-messages" data-i18n="tocHttpMsg">Updates &amp; Messages URLs</a></li>
+          <li><a href="#http-payloads" data-i18n="tocHttpPayloads">Plaintext JSON Schema</a></li>
+          <li><a href="#http-files" data-i18n="tocHttpFiles">Files, Mini Apps &amp; Calls URLs</a></li>
+          <li><a href="#http-loop" data-i18n="tocHttpLoop">Zero-Dependency Loop</a></li>
+          <li><a href="#http-e2ee" data-i18n="tocHttpE2ee">E2EE Signed Bot URLs</a></li>
+        </ul>
+      </aside>
+
+      <main class="content">
+        <!-- OVERVIEW: TWO MODES -->
+        <section class="doc-sec" id="modes">
+          <h2 data-i18n="modesH2">Two Trust &amp; Runtime Modes</h2>
+          <p data-i18n="modesP">On the wire, every bot is a normal TaoS account with an account_id that people add to their contacts or groups. You choose who holds the bot’s cryptographic keys:</p>
+
+          <div class="mode-cards">
+            <div class="mode-card">
+              <h3 data-i18n="m1Title">1. Token Mode (Server-Trusted · /v1/bot-api/*)</h3>
+              <p data-i18n="m1Body">The broker generates and stores the bot’s Ed25519 + X25519 keys encrypted under TAO_BOT_MASTER_KEY. Your bot authenticates with a Bearer token, sends/receives base64url plaintext over HTTP long-polling, and can publish Mini Apps. Chats with a token bot are readable by the server and clearly labeled in native clients.</p>
+            </div>
+            <div class="mode-card">
+              <h3 data-i18n="m2Title">2. Key-File Mode (End-to-End · /v1/*)</h3>
+              <p data-i18n="m2Body">Your bot generates and keeps its own private keys in a local 0600 JSON state file, signs x-tao-* request headers, seals Envelope v2 ciphertexts, and connects over a signed WebSocket. The server cannot decrypt messages between humans and an E2EE bot.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- PART I: PYTHON LIBRARY -->
+        <div class="part-banner p-ochre">
+          <span data-i18n="part1Title">PART I // PYTHON BOT LIBRARY (TAO_BOT)</span>
+          <span>PYTHON 3.11+ · ASYNC &amp; SYNC</span>
+        </div>
+
+        <section class="doc-sec" id="py-quickstart">
+          <h2 data-i18n="pyQuickH2">Quickstart &amp; Runtime Configuration</h2>
+          <p data-i18n="pyQuickP">The Bot/ package (tao_bot) handles account registration or token auth, per-chat ordered queues (max_concurrency=8 by default), automatic thread preservation, retries, and graceful SIGTERM/SIGINT shutdown.</p>
+
+<pre><code>from tao_bot import Bot, Chat
+
+bot = Bot(
+    label="Helper Bot",
+    base_url="http://127.0.0.1:1033",
+    env_prefix="HELPER_BOT",
+)
+
+@bot.message
+async def handle(chat: Chat):
+    if chat.text.strip().lower() == "ping":
+        return "pong"
+    return chat.reply(f"Hello, {chat.sender_display_name or chat.account_id}!")
+
+bot.run()</code></pre>
+
+          <h3 data-i18n="pyRunH3">Running in Token Mode vs. Key-File Mode</h3>
+<pre><code># A) Token Mode (provision once via /v1/bot-api/bots, then pass token via env):
+HELPER_BOT_TOKEN="taos_bot_..." uv run python my_bot.py --base-url https://taos.example.org
+
+# B) End-to-End Key-File Mode (registers with TAO_INVITE_CODE on first run, stores keys in 0600 JSON):
+TAO_INVITE_CODE="taos1:..." uv run python my_bot.py \
+  --base-url https://taos.example.org \
+  --state-file /var/lib/taos/helper-bot.json \
+  --avatar-file avatar.png</code></pre>
+        </section>
+
+        <section class="doc-sec" id="py-handlers">
+          <h2 data-i18n="pyHandH2">Decorators &amp; The Chat Object</h2>
+          <p data-i18n="pyHandP">Handlers can be synchronous or async functions, or async generators for live token streaming.</p>
+
+          <div class="table-wrap">
+            <table class="ep-table">
+              <thead>
+                <tr>
+                  <th data-i18n="thApi">Decorator / Method</th>
+                  <th data-i18n="thDesc">Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="ep-path">@bot.message</td><td data-i18n="dMsg">Handles incoming text, media, files, locations, and contact cards. Return str, bytes, None, or a chat.reply_*() builder.</td></tr>
+                <tr><td class="ep-path">@bot.buttons</td><td data-i18n="dBtn">Handles taps on inline buttons (chat.button carries title, chat_text, message_text).</td></tr>
+                <tr><td class="ep-path">@bot.secret / @bot.secret_request</td><td data-i18n="dSec">Receives hidden one-time secret answers (API keys, passwords) that never stay in the visible timeline.</td></tr>
+                <tr><td class="ep-path">@bot.deleted / @bot.location_update</td><td data-i18n="dDel">Reacts to message deletion tombstones (chat.deleted) or live location updates.</td></tr>
+                <tr><td class="ep-path">@bot.call / @bot.call_record</td><td data-i18n="dCall">Answers/places LiveKit voice calls or processes call summary records.</td></tr>
+                <tr><td class="ep-path">@bot.startup / @bot.persist / @bot.error</td><td data-i18n="dLife">Lifecycle hooks for background tasks, custom state persistence, and error handling.</td></tr>
+                <tr><td class="ep-path">chat.reply(...) / await chat.send(...)</td><td data-i18n="dSend">Build a return reply (preserving thread_root_id) or send extra messages immediately mid-handler.</td></tr>
+                <tr><td class="ep-path">chat.stream(...)</td><td data-i18n="dStream">Stream growing text chunks in real time (batched automatically, notifying only on final done).</td></tr>
+                <tr><td class="ep-path">chat.reply_file / image / video / audio</td><td data-i18n="dFiles">Encrypt and upload attachments automatically; download incoming attachments with await chat.download(att).</td></tr>
+                <tr><td class="ep-path">chat.react(emoji) / chat.mark_read()</td><td data-i18n="dReact">Toggle an emoji reaction on chat.target_message_id or send a read receipt.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="doc-sec" id="py-miniapps">
+          <h2 data-i18n="pyMiniH2">Inline Buttons &amp; Mini Apps in Python</h2>
+          <p data-i18n="pyMiniP">Append the inline button syntax to any message text, or use TaoBotTokenClient in Token Mode to publish sandboxed HTML5 Mini Apps (up to 256 KiB) with shared JSON state and long-polled UI events:</p>
+
+<pre><code>from tao_bot import Bot, Chat, TaoBotTokenClient
+
+# 1. Inline buttons syntax: :::[Button Title|Bubble Text=>callback_value]
+@bot.message
+def ask(chat: Chat):
+    return "Confirm deployment?\n:::[Deploy|Deploy now=>deploy_yes] [Cancel|Cancel=>deploy_no]"
+
+@bot.buttons
+def on_button(chat: Chat):
+    return f"Selected payload: {chat.button.message_text}"
+
+# 2. Publishing &amp; updating a Mini App (Token Mode):
+client = TaoBotTokenClient(base_url="http://127.0.0.1:1033", token="taos_bot_...")
+panel = await client.publish_mini_app(
+    recipient_account_id=user_id,
+    title="Server Status",
+    html="&lt;!doctype html&gt;&lt;html&gt;&lt;body&gt;...&lt;/body&gt;&lt;/html&gt;",
+    pinned=True,
+)
+await client.set_mini_app_state(panel["instance_id"], {"cpu": 12}, expected_version=0)
+events = await client.mini_app_event_stream(wait=25, limit=100)</code></pre>
+        </section>
+
+        <!-- PART II: RAW HTTP WITHOUT A LIBRARY -->
+        <div class="part-banner p-blue">
+          <span data-i18n="part2Title">PART II // WRITING BOTS WITHOUT A LIBRARY (RAW HTTP URLS)</span>
+          <span>ANY LANGUAGE · JSON + BASE64URL</span>
+        </div>
+
+        <section class="doc-sec" id="http-auth">
+          <h2 data-i18n="httpAuthH2">1. Provisioning &amp; Authentication Headers</h2>
+          <p data-i18n="httpAuthP">Server-trusted bots require TAO_BOT_MASTER_KEY (32-byte base64url key) and TAO_ADMIN_TOKEN on the server. Provisioning uses x-tao-admin-token; all bot runtime calls use Authorization: Bearer &lt;token&gt; (or x-tao-bot-token: &lt;token&gt;).</p>
+
+          <div class="table-wrap">
+            <table class="ep-table">
+              <thead>
+                <tr>
+                  <th>Method &amp; URL</th>
+                  <th data-i18n="thAuth">Auth Header</th>
+                  <th data-i18n="thBodyResp">Request / Response JSON</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="ep-path"><span class="m m-post">POST</span>/v1/bot-api/bots</td>
+                  <td><code>x-tao-admin-token</code></td>
+                  <td><code>{"display_name": "My Bot"}</code> → <code>{"account_id", "device_id", "token", "signing_public_key", "encryption_public_key"}</code> <span data-i18n="onceNote">(token shown once)</span></td>
+                </tr>
+                <tr>
+                  <td class="ep-path"><span class="m m-get">GET</span>/v1/bot-api/bots/{account_id}/tokens</td>
+                  <td><code>x-tao-admin-token</code></td>
+                  <td data-i18n="tokList">Lists token metadata (token_id, created_at, revoked_at) without raw secrets.</td>
+                </tr>
+                <tr>
+                  <td class="ep-path"><span class="m m-post">POST</span>/v1/bot-api/bots/{account_id}/tokens</td>
+                  <td><code>x-tao-admin-token</code></td>
+                  <td data-i18n="tokMint">Mints an additional active token for zero-downtime rotation.</td>
+                </tr>
+                <tr>
+                  <td class="ep-path"><span class="m m-del">DELETE</span>/v1/bot-api/bots/{account_id}/tokens/{token_id}</td>
+                  <td><code>x-tao-admin-token</code></td>
+                  <td><code>204 No Content</code> — <span data-i18n="tokRev">immediately revokes that token.</span></td>
+                </tr>
+                <tr>
+                  <td class="ep-path"><span class="m m-get">GET</span>/v1/bot-api/whoami</td>
+                  <td><code>Bearer &lt;token&gt;</code></td>
+                  <td>→ <code>{"account_id", "device_id", "display_name"}</code></td>
+                </tr>
+                <tr>
+                  <td class="ep-path"><span class="m m-put">PUT</span>/v1/bot-api/profile</td>
+                  <td><code>Bearer &lt;token&gt;</code></td>
+                  <td><code>{"display_name": "My Bot", "avatar": {...}, "accepts_calls": false, "notification_sound": "rise"}</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="doc-sec" id="http-messages">
+          <h2 data-i18n="httpMsgH2">2. Receiving, Sending, Broadcasting &amp; Deleting Messages</h2>
+          <p data-i18n="httpMsgP">When a user adds a server-trusted bot by account_id, the subscription is auto-accepted on the server. Incoming messages are delivered at-least-once via long-polling and stay pending until acknowledged.</p>
+
+          <div class="table-wrap">
+            <table class="ep-table">
+              <thead>
+                <tr>
+                  <th>Method &amp; URL</th>
+                  <th data-i18n="thBodyResp">Payload &amp; Behavior</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="ep-path"><span class="m m-get">GET</span>/v1/bot-api/updates?wait=25</td>
+                  <td><span data-i18n="uGet">Long-polls up to wait seconds (0–60). Returns:</span><br><code>{"updates": [{"message_id", "sender_account_id", "sender_display_name", "sent_at", "accepted_at_ms", "plaintext_b64", "chat_id"}]}</code></td>
+                </tr>
+                <tr>
+                  <td class="ep-path"><span class="m m-post">POST</span>/v1/bot-api/updates/ack</td>
+                  <td><code>{"message_ids": ["msg_1", "msg_2"]}</code> → <code>{"acked_count": 2}</code>. <span data-i18n="uAck">Always ack processed updates so they are not redelivered.</span></td>
+                </tr>
+                <tr>
+                  <td class="ep-path"><span class="m m-post">POST</span>/v1/bot-api/messages</td>
+                  <td><code>{"recipient_account_id": "...", "plaintext_b64": "&lt;base64url&gt;", "push_behavior": "notify", "push_image_url": "https://..."}</code> → <code>{"message_id", "server_sequence", "accepted_at_ms"}</code>. <span data-i18n="uSend">Use "suppress" for quiet messages, reactions, edits, stream chunks, and read receipts. Body limit: 32 MiB.</span></td>
+                </tr>
+                <tr>
+                  <td class="ep-path"><span class="m m-post">POST</span>/v1/bot-api/broadcast</td>
+                  <td><code>{"plaintext_b64": "&lt;base64url&gt;", "push_behavior": "notify"}</code> → <code>{"recipient_count", "message_ids", "blocked", "frozen"}</code>. <span data-i18n="uBcast">Fans out individual encrypted envelopes to up to 5,000 accepted subscribers.</span></td>
+                </tr>
+                <tr>
+                  <td class="ep-path"><span class="m m-post">POST</span>/v1/bot-api/messages/delete</td>
+                  <td><code>{"peer_account_id": "...", "client_message_ids": ["uuid"], "message_ids": [], "file_ids": []}</code>. <span data-i18n="uDel">Writes and fans out deletion tombstones and removes stored copies.</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="doc-sec" id="http-payloads">
+          <h2 data-i18n="httpPayH2">3. Plaintext JSON Schema (Inside plaintext_b64)</h2>
+          <p data-i18n="httpPayP">plaintext_b64 is unpadded URL-safe Base64 (RFC 4648 §5) of UTF-8 bytes. Raw UTF-8 text works for simple messages, while structured v1 JSON unlocks threads, replies, buttons, Mini App launch buttons, reactions, edits, and live streaming:</p>
+
+<pre><code>// Standard message + thread reply + quote + Mini App launch button
+{
+  "version": "v1",
+  "kind": "tao-silence-message",
+  "client_message_id": "550e8400-e29b-41d4-a716-446655440000",
+  "text": "Deployment ready.\n:::[Approve|Approve=>ok] [Abort|Abort=>abort]",
+  "thread_root_id": "optional-root-message-id",
+  "reply_to": {
+    "message_id": "quoted-id",
+    "author_account_id": "sender-base62-id",
+    "text": "Quoted preview up to 200 chars"
+  },
+  "mini_app_action": {
+    "type": "mini_app",
+    "title": "Open Dashboard",
+    "instance_id": "ma_instance_id"
+  },
+  "quiet": false
+}
+
+// Reaction (send with outer push_behavior: "suppress")
+{"version": "v1", "kind": "tao-silence-reaction", "target_client_message_id": "uuid", "emoji": "👍", "action": "add", "reacted_at": 1763890000000}
+
+// Edit own message (push_behavior: "suppress")
+{"version": "v1", "kind": "tao-silence-edit", "target_client_message_id": "uuid", "text": "Updated text", "edited_at": 1763890005000}
+
+// Streaming: 1) send tao-silence-message with "streaming": true, "text": "" (suppress)
+//            2) send chunks with state: "append" (suppress)
+//            3) finish with state: "done" and full "text" (push_behavior: "notify")
+{"version": "v1", "kind": "tao-silence-stream", "target_client_message_id": "uuid", "delta": "chunk ", "state": "append"}
+{"version": "v1", "kind": "tao-silence-stream", "target_client_message_id": "uuid", "text": "full final text", "state": "done"}</code></pre>
+        </section>
+
+        <section class="doc-sec" id="http-files">
+          <h2 data-i18n="httpFilesH2">4. Files, Mini Apps &amp; Voice Calls URLs</h2>
+          <p data-i18n="httpFilesP">All routes below authenticate with Authorization: Bearer &lt;bot_token&gt;.</p>
+
+          <div class="table-wrap">
+            <table class="ep-table">
+              <thead>
+                <tr>
+                  <th>Method &amp; URL</th>
+                  <th data-i18n="thBodyResp">Contract</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="ep-path"><span class="m m-post">POST</span>/v1/bot-api/files/raw/{recipient}</td>
+                  <td data-i18n="fUp">Raw binary upload of AES-256-GCM encrypted bytes for {recipient} account_id → <code>{"file_id", "size_bytes", "sha256"}</code>. Reference in message attachments via <code>blob: {file_id, key_b64, sha256, size_bytes}</code>. (JSON variant: <code>POST /v1/bot-api/files</code>).</td>
+                </tr>
+                <tr>
+                  <td class="ep-path"><span class="m m-get">GET</span>/v1/bot-api/files/{file_id}</td>
+                  <td data-i18n="fDown">Downloads encrypted file bytes (supports HTTP Range requests) when the bot is uploader, recipient, or granted reader.</td>
+                </tr>
+                <tr>
+                  <td class="ep-path"><span class="m m-post">POST</span>/v1/bot-api/mini-apps</td>
+                  <td><code>{"recipient_account_id", "title", "html", "pinned": false, "icon": {"mime_type": "image/png", "data_b64": "..."}}</code> → <code>{"app_id", "instance_id", "title", "url"}</code>. <span data-i18n="maPub">HTML max 256 KiB; square PNG/JPEG/WebP icon max 64 KiB.</span></td>
+                </tr>
+                <tr>
+                  <td class="ep-path"><span class="m m-patch">PATCH</span>/v1/bot-api/mini-apps/{instance_id}</td>
+                  <td><code>{"title"?: "...", "icon"?: {...} | null, "html"?: "&lt;!doctype html&gt;..."}</code> → instance summary.</td>
+                </tr>
+                <tr>
+                  <td class="ep-path"><span class="m m-del">DELETE</span>/v1/bot-api/mini-apps/{instance_id}</td>
+                  <td>→ <code>{"deleted_instance_id": "..."}</code></td>
+                </tr>
+                <tr>
+                  <td class="ep-path"><span class="m m-get">GET</span>/ <span class="m m-put">PUT</span>/v1/bot-api/mini-apps/{instance_id}/state</td>
+                  <td>GET → <code>{"instance_id", "state", "version"}</code>; PUT <code>{"expected_version": 0, "state": {...}}</code> (409 on version conflict).</td>
+                </tr>
+                <tr>
+                  <td class="ep-path"><span class="m m-get">GET</span>/v1/bot-api/mini-apps/events?wait=25&amp;limit=100</td>
+                  <td data-i18n="maEv">Long-polls UI events across all owned Mini App instances (0–30s). Ack with <code>POST /v1/bot-api/mini-apps/events/ack</code> <code>{"acks": [{"instance_id", "event_id"}]}</code> (or per-instance <code>/v1/bot-api/mini-apps/{id}/events[/ack]</code>).</td>
+                </tr>
+                <tr>
+                  <td class="ep-path"><span class="m m-post">POST</span>/ <span class="m m-get">GET</span>/v1/bot-api/calls</td>
+                  <td data-i18n="cApi">Start call (<code>{"recipient_account_id"}</code>), long-poll calls (<code>?after=0&amp;wait=25</code>), answer (<code>POST /v1/bot-api/calls/{id}/answer</code>), end (<code>POST /v1/bot-api/calls/{id}/end</code> <code>{"reason"}</code>).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 data-i18n="bridgeH3">Mini App In-WebView JavaScript Bridge</h3>
+<pre><code>// Inside your Mini App HTML (&lt;= 256 KiB, no external network):
+const { state, version } = await window.tao.getState();
+await window.tao.setState({ count: (state?.count ?? 0) + 1 });
+await window.tao.sendEvent({ action: "refresh" });
+window.tao.close();</code></pre>
+        </section>
+
+        <section class="doc-sec" id="http-loop">
+          <h2 data-i18n="loopH2">5. Zero-Dependency Bot Example (Node.js 20+ / Standard Fetch)</h2>
+          <p data-i18n="loopP">A complete working bot with zero external packages — works in Node.js, Deno, Bun, or translates 1:1 to Go, Rust, or curl:</p>
+
+<pre><code id="nodeExample">const BASE = "http://127.0.0.1:1033";
+const TOKEN = process.env.TAO_BOT_TOKEN;
+const headers = { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" };
+
+const b64uEncode = (str) =&gt; Buffer.from(str, "utf8").toString("base64url");
+const b64uDecode = (b64) =&gt; Buffer.from(b64, "base64url").toString("utf8");
+
+while (true) {
+  const res = await fetch(`${BASE}/v1/bot-api/updates?wait=25`, { headers });
+  const { updates = [] } = await res.json();
+  if (!updates.length) continue;
+
+  const ackIds = [];
+  for (const u of updates) {
+    const raw = b64uDecode(u.plaintext_b64);
+    let text = raw;
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed?.kind === "tao-silence-message") text = parsed.text ?? "";
+    } catch {}
+
+    const reply = JSON.stringify({
+      version: "v1",
+      kind: "tao-silence-message",
+      text: `Received: ${text}`,
+    });
+    await fetch(`${BASE}/v1/bot-api/messages`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        recipient_account_id: u.sender_account_id,
+        plaintext_b64: b64uEncode(reply),
+      }),
+    });
+    ackIds.push(u.message_id);
+  }
+
+  await fetch(`${BASE}/v1/bot-api/updates/ack`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ message_ids: ackIds }),
+  });
+}</code></pre>
+        </section>
+
+        <div class="part-banner p-red">
+          <span data-i18n="part3Title">APPENDIX // END-TO-END SIGNED BOTS WITHOUT A LIBRARY (/V1/*)</span>
+          <span>ED25519 + X25519 · ENVELOPE V2</span>
+        </div>
+
+        <section class="doc-sec" id="http-e2ee">
+          <h2 data-i18n="e2eeH2">Signed E2EE Bot URLs</h2>
+          <p data-i18n="e2eeP">If your bot must remain end-to-end encrypted against the server without using Python, generate Ed25519 + X25519 keys locally, sign each HTTP request with x-tao-account-id, x-tao-device-id, x-tao-timestamp, x-tao-nonce, and x-tao-signature (Ed25519 over METHOD, path, timestamp, nonce, SHA-256 body hash, account_id, device_id), and use the standard client routes:</p>
+
+<pre><code>POST /v1/accounts                        # register public key bundle v2 + invite code
+PUT  /v1/accounts/me/profile             # set display_name, kind="bot", avatar
+GET  /v1/subscriptions/pending           # poll incoming contact requests
+POST /v1/subscriptions/accept            # accept subscription
+GET  /v1/inbox/{device_id}               # drain pending Envelope v2 ciphertexts
+POST /v1/inbox/{device_id}/ack           # acknowledge processed message_ids
+POST /v1/live-tickets                    # mint single-use ticket (30s TTL)
+GET  /v1/live/{device_id}?ticket=...     # live WebSocket stream
+POST /v1/messages                        # send signed Envelope v2 ciphertext
+PUT  /v1/bot/chats/{viewer_id}/banner    # update persistent top bot banner</code></pre>
+        </section>
+      </main>
+    </div>
+
+    <footer>
+      <a href="/">← TAOS</a>
+      <nav class="links" aria-label="Footer">
+        <a href="/" data-i18n="navHome">Home</a>
+        <a href="/support" data-i18n="navSupport">Support</a>
+        <a href="/privacy" data-i18n="navPrivacy">Privacy Policy</a>
+        <a href="/terms" data-i18n="navTerms">Terms of Service</a>
+      </nav>
+    </footer>
+  </div>
+
+  <script>
+    const copy = {
+      en: {
+        title: 'Bot SDK & Raw HTTP API — TaoS',
+        navHome: 'Home', navBots: 'Bot API & SDK', navSupport: 'Support', navPrivacy: 'Privacy Policy', navTerms: 'Terms of Service',
+        heroTag: 'DEVELOPER MANUAL // PYTHON SDK & RAW HTTP URLS',
+        heroH1: 'Building Bots on TaoS',
+        heroLead: 'Bots are first-class contacts in TaoS. Build with the official tao_bot Python library, or talk directly to the broker’s JSON HTTP endpoints from any language without a library.',
+        originLabel: 'Server Base URL',
+        originNote: 'All /v1/bot-api/* and /v1/* paths below are relative to this server origin.',
+        tocOverview: 'Overview', tocModes: 'Two Bot Modes',
+        tocPart1: 'Part I · Python Library', tocPyQuick: 'Quickstart & CLI', tocPyHandlers: 'Decorators & Chat API', tocPyMini: 'Buttons & Mini Apps',
+        tocPart2: 'Part II · Raw HTTP (No SDK)', tocHttpAuth: 'Provisioning & Auth', tocHttpMsg: 'Updates & Messages URLs', tocHttpPayloads: 'Plaintext JSON Schema', tocHttpFiles: 'Files, Mini Apps & Calls URLs', tocHttpLoop: 'Zero-Dependency Loop', tocHttpE2ee: 'E2EE Signed Bot URLs',
+        modesH2: 'Two Trust & Runtime Modes',
+        modesP: 'On the wire, every bot is a normal TaoS account with an account_id that people add to their contacts or groups. You choose who holds the bot’s cryptographic keys:',
+        m1Title: '1. Token Mode (Server-Trusted · /v1/bot-api/*)',
+        m1Body: 'The broker generates and stores the bot’s Ed25519 + X25519 keys encrypted under TAO_BOT_MASTER_KEY. Your bot authenticates with a Bearer token, sends/receives base64url plaintext over HTTP long-polling, and can publish Mini Apps. Chats with a token bot are readable by the server and clearly labeled in native clients.',
+        m2Title: '2. Key-File Mode (End-to-End · /v1/*)',
+        m2Body: 'Your bot generates and keeps its own private keys in a local 0600 JSON state file, signs x-tao-* request headers, seals Envelope v2 ciphertexts, and connects over a signed WebSocket. The server cannot decrypt messages between humans and an E2EE bot.',
+        part1Title: 'PART I // PYTHON BOT LIBRARY (TAO_BOT)',
+        pyQuickH2: 'Quickstart & Runtime Configuration',
+        pyQuickP: 'The Bot/ package (tao_bot) handles account registration or token auth, per-chat ordered queues (max_concurrency=8 by default), automatic thread preservation, retries, and graceful SIGTERM/SIGINT shutdown.',
+        pyRunH3: 'Running in Token Mode vs. Key-File Mode',
+        pyHandH2: 'Decorators & The Chat Object',
+        pyHandP: 'Handlers can be synchronous or async functions, or async generators for live token streaming.',
+        thApi: 'Decorator / Method', thDesc: 'Purpose',
+        dMsg: 'Handles incoming text, media, files, locations, and contact cards. Return str, bytes, None, or a chat.reply_*() builder.',
+        dBtn: 'Handles taps on inline buttons (chat.button carries title, chat_text, message_text).',
+        dSec: 'Receives hidden one-time secret answers (API keys, passwords) that never stay in the visible timeline.',
+        dDel: 'Reacts to message deletion tombstones (chat.deleted) or live location updates.',
+        dCall: 'Answers/places LiveKit voice calls or processes call summary records.',
+        dLife: 'Lifecycle hooks for background tasks, custom state persistence, and error handling.',
+        dSend: 'Build a return reply (preserving thread_root_id) or send extra messages immediately mid-handler.',
+        dStream: 'Stream growing text chunks in real time (batched automatically, notifying only on final done).',
+        dFiles: 'Encrypt and upload attachments automatically; download incoming attachments with await chat.download(att).',
+        dReact: 'Toggle an emoji reaction on chat.target_message_id or send a read receipt.',
+        pyMiniH2: 'Inline Buttons & Mini Apps in Python',
+        pyMiniP: 'Append the inline button syntax to any message text, or use TaoBotTokenClient in Token Mode to publish sandboxed HTML5 Mini Apps (up to 256 KiB) with shared JSON state and long-polled UI events:',
+        part2Title: 'PART II // WRITING BOTS WITHOUT A LIBRARY (RAW HTTP URLS)',
+        httpAuthH2: '1. Provisioning & Authentication Headers',
+        httpAuthP: 'Server-trusted bots require TAO_BOT_MASTER_KEY (32-byte base64url key) and TAO_ADMIN_TOKEN on the server. Provisioning uses x-tao-admin-token; all bot runtime calls use Authorization: Bearer <token> (or x-tao-bot-token: <token>).',
+        thAuth: 'Auth Header', thBodyResp: 'Request / Response JSON',
+        onceNote: '(token shown once)',
+        tokList: 'Lists token metadata (token_id, created_at, revoked_at) without raw secrets.',
+        tokMint: 'Mints an additional active token for zero-downtime rotation.',
+        tokRev: 'immediately revokes that token.',
+        httpMsgH2: '2. Receiving, Sending, Broadcasting & Deleting Messages',
+        httpMsgP: 'When a user adds a server-trusted bot by account_id, the subscription is auto-accepted on the server. Incoming messages are delivered at-least-once via long-polling and stay pending until acknowledged.',
+        uGet: 'Long-polls up to wait seconds (0–60). Returns:',
+        uAck: 'Always ack processed updates so they are not redelivered.',
+        uSend: 'Use "suppress" for quiet messages, reactions, edits, stream chunks, and read receipts. Body limit: 32 MiB.',
+        uBcast: 'Fans out individual encrypted envelopes to up to 5,000 accepted subscribers.',
+        uDel: 'Writes and fans out deletion tombstones and removes stored copies.',
+        httpPayH2: '3. Plaintext JSON Schema (Inside plaintext_b64)',
+        httpPayP: 'plaintext_b64 is unpadded URL-safe Base64 (RFC 4648 §5) of UTF-8 bytes. Raw UTF-8 text works for simple messages, while structured v1 JSON unlocks threads, replies, buttons, Mini App launch buttons, reactions, edits, and live streaming:',
+        httpFilesH2: '4. Files, Mini Apps & Voice Calls URLs',
+        httpFilesP: 'All routes below authenticate with Authorization: Bearer <bot_token>.',
+        fUp: 'Raw binary upload of AES-256-GCM encrypted bytes for {recipient} account_id → {"file_id", "size_bytes", "sha256"}. Reference in message attachments via blob: {file_id, key_b64, sha256, size_bytes}. (JSON variant: POST /v1/bot-api/files).',
+        fDown: 'Downloads encrypted file bytes (supports HTTP Range requests) when the bot is uploader, recipient, or granted reader.',
+        maPub: 'HTML max 256 KiB; square PNG/JPEG/WebP icon max 64 KiB.',
+        maEv: 'Long-polls UI events across all owned Mini App instances (0–30s). Ack with POST /v1/bot-api/mini-apps/events/ack {"acks": [{"instance_id", "event_id"}]} (or per-instance /v1/bot-api/mini-apps/{id}/events[/ack]).',
+        cApi: 'Start call ({"recipient_account_id"}), long-poll calls (?after=0&wait=25), answer (POST /v1/bot-api/calls/{id}/answer), end (POST /v1/bot-api/calls/{id}/end {"reason"}).',
+        bridgeH3: 'Mini App In-WebView JavaScript Bridge',
+        loopH2: '5. Zero-Dependency Bot Example (Node.js 20+ / Standard Fetch)',
+        loopP: 'A complete working bot with zero external packages — works in Node.js, Deno, Bun, or translates 1:1 to Go, Rust, or curl:',
+        part3Title: 'APPENDIX // END-TO-END SIGNED BOTS WITHOUT A LIBRARY (/V1/*)',
+        e2eeH2: 'Signed E2EE Bot URLs',
+        e2eeP: 'If your bot must remain end-to-end encrypted against the server without using Python, generate Ed25519 + X25519 keys locally, sign each HTTP request with x-tao-account-id, x-tao-device-id, x-tao-timestamp, x-tao-nonce, and x-tao-signature (Ed25519 over METHOD, path, timestamp, nonce, SHA-256 body hash, account_id, device_id), and use the standard client routes:'
+      },
+      ru: {
+        title: 'Библиотека ботов и HTTP API — TaoS',
+        navHome: 'Главная', navBots: 'Боты и API', navSupport: 'Поддержка', navPrivacy: 'Политика конфиденциальности', navTerms: 'Условия использования',
+        heroTag: 'РУКОВОДСТВО РАЗРАБОТЧИКА // PYTHON SDK И ПРЯМЫЕ HTTP URL',
+        heroH1: 'Разработка ботов для TaoS',
+        heroLead: 'Боты в TaoS выглядят как обычные контакты. Пишите их на Python с библиотекой tao_bot или обращайтесь напрямую к JSON HTTP-маршрутам сервера на любом языке без библиотек.',
+        originLabel: 'Базовый URL сервера',
+        originNote: 'Все маршруты /v1/bot-api/* и /v1/* ниже указаны относительно этого адреса сервера.',
+        tocOverview: 'Обзор', tocModes: 'Два режима ботов',
+        tocPart1: 'Часть I · Библиотека Python', tocPyQuick: 'Быстрый старт и CLI', tocPyHandlers: 'Декораторы и объект Chat', tocPyMini: 'Кнопки и Mini Apps',
+        tocPart2: 'Часть II · Чистый HTTP (без SDK)', tocHttpAuth: 'Создание и авторизация', tocHttpMsg: 'URL обновлений и сообщений', tocHttpPayloads: 'JSON-схема plaintext_b64', tocHttpFiles: 'URL файлов, Mini Apps и звонков', tocHttpLoop: 'Пример цикла без библиотек', tocHttpE2ee: 'URL для E2EE-ботов с подписью',
+        modesH2: 'Два режима доверия и работы',
+        modesP: 'В протоколе любой бот — обычный аккаунт с account_id, который люди добавляют в контакты или группы. Вы сами выбираете, где хранятся ключи бота:',
+        m1Title: '1. Токен-режим (серверный бот · /v1/bot-api/*)',
+        m1Body: 'Брокер сам создаёт и хранит ключи Ed25519 + X25519 под TAO_BOT_MASTER_KEY. Ваш бот авторизуется Bearer-токеном, обменивается открытым base64url через HTTP long-poll и может публиковать Mini Apps. Чаты с таким ботом читаемы сервером и явно помечены в клиентах.',
+        m2Title: '2. Режим файла ключей (сквозной E2EE · /v1/*)',
+        m2Body: 'Бот сам генерирует и хранит приватные ключи в локальном JSON-файле (0600), подписывает заголовки x-tao-*, запечатывает Envelope v2 и держит подписанный WebSocket. Сервер не может прочитать переписку с E2EE-ботом.',
+        part1Title: 'ЧАСТЬ I // БИБЛИОТЕКА PYTHON (TAO_BOT)',
+        pyQuickH2: 'Быстрый старт и параметры запуска',
+        pyQuickP: 'Пакет Bot/ (tao_bot) берёт на себя регистрацию или вход по токену, очереди по чатам (по умолчанию max_concurrency=8), сохранение тредов, повторы и плавную остановку по SIGTERM/SIGINT.',
+        pyRunH3: 'Запуск в токен-режиме и в режиме ключей',
+        pyHandH2: 'Декораторы и объект Chat',
+        pyHandP: 'Обработчики могут быть обычными функциями, async-функциями или async-генераторами для потокового вывода текста.',
+        thApi: 'Декоратор / Метод', thDesc: 'Назначение',
+        dMsg: 'Входящие тексты, медиа, файлы, геопозиция и карточки контактов. Возвращайте str, bytes, None или chat.reply_*().',
+        dBtn: 'Нажатия на встроенные кнопки (в chat.button лежат title, chat_text, message_text).',
+        dSec: 'Одноразовый ввод секретов (ключей API, паролей), который не остаётся в ленте чата.',
+        dDel: 'Обработка удаления сообщений (chat.deleted) и обновлений живой геопозиции.',
+        dCall: 'Приём и совершение голосовых звонков LiveKit, а также сводки звонков.',
+        dLife: 'Хуки старта фоновых задач, сохранения состояния и перехвата ошибок.',
+        dSend: 'Сборка ответа (с сохранением thread_root_id) или немедленная отправка дополнительного сообщения.',
+        dStream: 'Потоковая дозапись ответа в реальном времени (с автоматической буферизацией чанков).',
+        dFiles: 'Автоматическое шифрование и выгрузка вложений; скачивание входящих через await chat.download(att).',
+        dReact: 'Реакции эмодзи на chat.target_message_id и отметки о прочтении.',
+        pyMiniH2: 'Встроенные кнопки и Mini Apps в Python',
+        pyMiniP: 'Добавляйте синтаксис кнопок в конец текста или используйте TaoBotTokenClient в токен-режиме для публикации изолированных HTML5 Mini Apps (до 256 КиБ) с общим JSON-состоянием и событиями:',
+        part2Title: 'ЧАСТЬ II // БОТЫ БЕЗ БИБЛИОТЕКИ (ПРЯМЫЕ HTTP URL)',
+        httpAuthH2: '1. Выпуск токена и заголовки авторизации',
+        httpAuthP: 'Для серверных ботов на брокере должны быть заданы TAO_BOT_MASTER_KEY (32 байта в base64url) и TAO_ADMIN_TOKEN. Создание бота требует x-tao-admin-token; все рабочие запросы бота используют Authorization: Bearer <token> (или x-tao-bot-token: <token>).',
+        thAuth: 'Заголовок', thBodyResp: 'Запрос / Ответ JSON',
+        onceNote: '(токен показывается один раз)',
+        tokList: 'Список метаданных токенов (token_id, created_at, revoked_at) без секрета.',
+        tokMint: 'Выпуск дополнительного активного токена для бесшовной ротации.',
+        tokRev: 'мгновенно отзывает указанный токен.',
+        httpMsgH2: '2. Получение, отправка, рассылка и удаление сообщений',
+        httpMsgP: 'Когда пользователь добавляет серверного бота по account_id, подписка принимается сервером автоматически. Входящие сообщения отдаются через long-poll (at-least-once) и висят в очереди до подтверждения ack.',
+        uGet: 'Long-poll ожидание до wait секунд (0–60). Возвращает:',
+        uAck: 'Обязательно подтверждайте обработанные message_ids, чтобы они не приходили повторно.',
+        uSend: 'Передавайте "suppress" для тихих сообщений, реакций, правок, чанков стриминга и прочтений. Лимит тела: 32 МиБ.',
+        uBcast: 'Рассылает индивидуально зашифрованные конверты всем подписчикам бота (до 5 000).',
+        uDel: 'Отправляет tombstone-удаления и стирает копии сообщений на брокере.',
+        httpPayH2: '3. JSON-схема содержимого внутри plaintext_b64',
+        httpPayP: 'Поле plaintext_b64 — это base64url без знаков "=" от UTF-8 байтов. Можно передавать обычный UTF-8 текст, но JSON-конверт v1 открывает треды, цитаты, кнопки, запуск Mini Apps, реакции, редактирование и стриминг:',
+        httpFilesH2: '4. URL файлов, Mini Apps и голосовых звонков',
+        httpFilesP: 'Все маршруты ниже авторизуются заголовком Authorization: Bearer <bot_token>.',
+        fUp: 'Бинарная загрузка AES-256-GCM шифротекста для получателя {recipient} → {"file_id", "size_bytes", "sha256"}. Затем передайте дескриптор blob: {file_id, key_b64, sha256, size_bytes} во вложении сообщения. (JSON-вариант: POST /v1/bot-api/files).',
+        fDown: 'Скачивание зашифрованных байтов файла (поддерживается HTTP Range).',
+        maPub: 'HTML до 256 КиБ; квадратная иконка PNG/JPEG/WebP до 64 КиБ.',
+        maEv: 'Long-poll поток событий всех Mini Apps бота (0–30 с). Подтверждение: POST /v1/bot-api/mini-apps/events/ack {"acks": [{"instance_id", "event_id"}]} (или по одному инстансу /v1/bot-api/mini-apps/{id}/events[/ack]).',
+        cApi: 'Начать звонок ({"recipient_account_id"}), long-poll звонков (?after=0&wait=25), ответить (POST /v1/bot-api/calls/{id}/answer), завершить (POST /v1/bot-api/calls/{id}/end {"reason"}).',
+        bridgeH3: 'JavaScript-мост внутри WebView Mini App',
+        loopH2: '5. Полный пример бота без библиотек (Node.js 20+ / стандартный fetch)',
+        loopP: 'Готовый рабочий цикл без единой внешней зависимости — работает в Node.js, Deno, Bun и напрямую переносится на Go, Rust или curl:',
+        part3Title: 'ПРИЛОЖЕНИЕ // E2EE-БОТЫ С ПОДПИСЬЮ БЕЗ БИБЛИОТЕКИ (/V1/*)',
+        e2eeH2: 'Маршруты для полностью зашифрованных ботов',
+        e2eeP: 'Если бот должен работать со сквозным шифрованием без чтения сервером и без Python, сгенерируйте ключи Ed25519 + X25519 локально, подписывайте запросы заголовками x-tao-account-id, x-tao-device-id, x-tao-timestamp, x-tao-nonce, x-tao-signature (Ed25519 от METHOD, пути, времени, nonce, SHA-256 тела, account_id и device_id) и используйте клиентские URL:'
+      },
+      uk: {
+        title: 'Бібліотека ботів та HTTP API — TaoS',
+        navHome: 'Головна', navBots: 'Боти та API', navSupport: 'Підтримка', navPrivacy: 'Політика конфіденційності', navTerms: 'Умови використання',
+        heroTag: 'ПОСІБНИК РОЗРОБНИКА // PYTHON SDK І ПРЯМІ HTTP URL',
+        heroH1: 'Розробка ботів для TaoS',
+        heroLead: 'Боти в TaoS працюють як звичайні контакти. Пишіть їх на Python із бібліотекою tao_bot або звертайтеся напряму до JSON HTTP-маршрутів сервера будь-якою мовою без бібліотек.',
+        originLabel: 'Базовий URL сервера',
+        originNote: 'Усі маршрути /v1/bot-api/* та /v1/* нижче вказані відносно цієї адреси сервера.',
+        tocOverview: 'Огляд', tocModes: 'Два режими ботів',
+        tocPart1: 'Частина I · Бібліотека Python', tocPyQuick: 'Швидкий старт і CLI', tocPyHandlers: 'Декоратори та об’єкт Chat', tocPyMini: 'Кнопки та Mini Apps',
+        tocPart2: 'Частина II · Чистий HTTP (без SDK)', tocHttpAuth: 'Створення та авторизація', tocHttpMsg: 'URL оновлень і повідомлень', tocHttpPayloads: 'JSON-схема plaintext_b64', tocHttpFiles: 'URL файлів, Mini Apps і дзвінків', tocHttpLoop: 'Приклад циклу без бібліотек', tocHttpE2ee: 'URL для E2EE-ботів із підписом',
+        modesH2: 'Два режими довіри та роботи',
+        modesP: 'У протоколі кожен бот — звичайний акаунт з account_id, який люди додають у контакти чи групи. Ви обираєте, хто тримає криптографічні ключі бота:',
+        m1Title: '1. Токен-режим (серверний бот · /v1/bot-api/*)',
+        m1Body: 'Брокер створює та зберігає ключі Ed25519 + X25519 під TAO_BOT_MASTER_KEY. Бот авторизується Bearer-токеном, обмінюється base64url-текстом через HTTP long-poll і може публікувати Mini Apps. Чати з таким ботом читаються сервером і явно позначені в клієнтах.',
+        m2Title: '2. Режим файлу ключів (наскрізний E2EE · /v1/*)',
+        m2Body: 'Бот сам генерує та зберігає приватні ключі в локальному JSON-файлі (0600), підписує заголовки x-tao-*, запечатує Envelope v2 і тримає підписаний WebSocket. Сервер не може розшифрувати чати з E2EE-ботом.',
+        part1Title: 'ЧАСТИНА I // БІБЛІОТЕКА PYTHON (TAO_BOT)',
+        pyQuickH2: 'Швидкий старт і конфігурація',
+        pyQuickP: 'Пакет Bot/ (tao_bot) бере на себе реєстрацію або токен-авторизацію, черги на кожен чат (max_concurrency=8), збереження тредів, повтори та коректну зупинку за SIGTERM/SIGINT.',
+        pyRunH3: 'Запуск у токен-режимі та режимі ключів',
+        pyHandH2: 'Декоратори та об’єкт Chat',
+        pyHandP: 'Обробники можуть бути синхронними, async-функціями або async-генераторами для потокового виводу тексту.',
+        thApi: 'Декоратор / Метод', thDesc: 'Призначення',
+        dMsg: 'Вхідні тексти, медіа, файли, геопозиція та картки контактів. Повертайте str, bytes, None або chat.reply_*().',
+        dBtn: 'Натискання на вбудовані кнопки (chat.button містить title, chat_text, message_text).',
+        dSec: 'Одноразове введення секретів (ключів API, паролів), що не лишається у видимій стрічці чату.',
+        dDel: 'Обробка видалення повідомлень (chat.deleted) та оновлень живої геопозиції.',
+        dCall: 'Прийом і здійснення голосових дзвінків LiveKit та підсумки дзвінків.',
+        dLife: 'Хуки життєвого циклу, збереження стану та обробки помилок.',
+        dSend: 'Побудова відповіді (зі збереженням thread_root_id) або негайна відправка додаткового повідомлення.',
+        dStream: 'Потокове дописування тексту в реальному часі (з автоматичним групуванням чанків).',
+        dFiles: 'Автоматичне шифрування й завантаження вкладень; скачування вхідних через await chat.download(att).',
+        dReact: 'Реакції емодзі на chat.target_message_id і відмітки про прочитання.',
+        pyMiniH2: 'Вбудовані кнопки та Mini Apps у Python',
+        pyMiniP: 'Додавайте синтаксис кнопок до тексту повідомлення або використовуйте TaoBotTokenClient у токен-режимі для публікації ізольованих HTML5 Mini Apps (до 256 КіБ):',
+        part2Title: 'ЧАСТИНА II // БОТИ БЕЗ БІБЛІОТЕКИ (ПРЯМІ HTTP URL)',
+        httpAuthH2: '1. Випуск токена та заголовки авторизації',
+        httpAuthP: 'Для серверних ботів на брокері мають бути задані TAO_BOT_MASTER_KEY (32 байти base64url) та TAO_ADMIN_TOKEN. Створення бота потребує x-tao-admin-token; усі робочі виклики використовують Authorization: Bearer <token> (або x-tao-bot-token: <token>).',
+        thAuth: 'Заголовок', thBodyResp: 'Запит / Відповідь JSON',
+        onceNote: '(токен показується один раз)',
+        tokList: 'Список метаданих токенів (token_id, created_at, revoked_at) без секретів.',
+        tokMint: 'Випуск додаткового активного токена для ротації без простою.',
+        tokRev: 'миттєво відкликає вказаний токен.',
+        httpMsgH2: '2. Отримання, надсилання, розсилка та видалення повідомлень',
+        httpMsgP: 'Коли користувач додає серверного бота за account_id, підписка приймається автоматично. Вхідні повідомлення доставляються через long-poll (at-least-once) і залишаються в черзі до ack.',
+        uGet: 'Long-poll очікування до wait секунд (0–60). Повертає:',
+        uAck: 'Обов’язково підтверджуйте оброблені message_ids, щоб уникнути повторної доставки.',
+        uSend: 'Використовуйте "suppress" для тихих повідомлень, реакцій, редагувань, чанків стрімінгу та прочитань. Ліміт тіла: 32 МіБ.',
+        uBcast: 'Розсилає індивідуально зашифровані конверти всім підписникам бота (до 5 000).',
+        uDel: 'Надсилає tombstone-видалення та стирає збережені копії повідомлень.',
+        httpPayH2: '3. JSON-схема вмісту всередині plaintext_b64',
+        httpPayP: 'Поле plaintext_b64 — це base64url без "=" від UTF-8 байтів. Звичайний UTF-8 підходить для простих текстів, а JSON v1 додає треди, цитати, кнопки, запуск Mini Apps, реакції, редагування та стрімінг:',
+        httpFilesH2: '4. URL файлів, Mini Apps і голосових дзвінків',
+        httpFilesP: 'Усі маршрути нижче авторизуються заголовком Authorization: Bearer <bot_token>.',
+        fUp: 'Бінарне завантаження AES-256-GCM шифротексту для {recipient} → {"file_id", "size_bytes", "sha256"}. Передайте дескриптор blob: {file_id, key_b64, sha256, size_bytes} у вкладенні. (JSON-варіант: POST /v1/bot-api/files).',
+        fDown: 'Завантаження зашифрованих байтів файлу (підтримується HTTP Range).',
+        maPub: 'HTML до 256 КіБ; квадратна іконка PNG/JPEG/WebP до 64 КіБ.',
+        maEv: 'Long-poll потік подій усіх Mini Apps бота (0–30 с). Підтвердження: POST /v1/bot-api/mini-apps/events/ack {"acks": [{"instance_id", "event_id"}]} (або для одного інстансу /v1/bot-api/mini-apps/{id}/events[/ack]).',
+        cApi: 'Почати дзвінок ({"recipient_account_id"}), long-poll дзвінків (?after=0&wait=25), відповісти (POST /v1/bot-api/calls/{id}/answer), завершити (POST /v1/bot-api/calls/{id}/end {"reason"}).',
+        bridgeH3: 'JavaScript-міст усередині WebView Mini App',
+        loopH2: '5. Повний приклад бота без бібліотек (Node.js 20+ / стандартний fetch)',
+        loopP: 'Готовий робочий цикл без жодної зовнішньої залежності — працює в Node.js, Deno, Bun або переноситься 1:1 на Go, Rust чи curl:',
+        part3Title: 'ДОДАТОК // E2EE-БОТИ З ПІДПИСОМ БЕЗ БІБЛІОТЕКИ (/V1/*)',
+        e2eeH2: 'Маршрути для наскрізно зашифрованих ботів',
+        e2eeP: 'Якщо бот має залишатися наскрізно зашифрованим від сервера без Python, згенеруйте ключі Ed25519 + X25519 локально, підписуйте запити заголовками x-tao-account-id, x-tao-device-id, x-tao-timestamp, x-tao-nonce, x-tao-signature (Ed25519 від METHOD, шляху, часу, nonce, SHA-256 тіла, account_id і device_id) та використовуйте клієнтські URL:'
+      }
+    };
+
+    // Populate live server origin when served over HTTP(S)
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      const origin = location.origin;
+      document.getElementById('serverOrigin').textContent = origin;
+      const codeEl = document.getElementById('nodeExample');
+      codeEl.textContent = codeEl.textContent.replace('http://127.0.0.1:1033', origin);
+    }
+
+    const pick = () => {
+      const q = new URLSearchParams(location.search).get('lang');
+      if (q && copy[q]) return q;
+      try { const s = localStorage.getItem('taos-web-lang'); if (s && copy[s]) return s; } catch (_) {}
+      const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+      return list.map(l => String(l || '').toLowerCase().slice(0, 2)).find(l => copy[l]) || 'en';
+    };
+
+    const apply = (lang) => {
+      const l = copy[lang] ? lang : 'en';
+      const t = copy[l];
+      document.documentElement.lang = l;
+      document.title = t.title;
+      for (const el of document.querySelectorAll('[data-i18n]')) {
+        const k = el.getAttribute('data-i18n');
+        if (t[k]) el.textContent = t[k];
+      }
+      for (const btn of document.querySelectorAll('.lang button')) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.lang === l));
+      }
+      try { localStorage.setItem('taos-web-lang', l); } catch (_) {}
+    };
+
+    for (const btn of document.querySelectorAll('.lang button')) {
+      btn.addEventListener('click', () => apply(btn.dataset.lang));
+    }
+    apply(pick());
+  </script>
+</body>
+</html>

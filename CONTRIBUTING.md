@@ -1,0 +1,47 @@
+# Contributing
+
+**How this repository works now.** TaoS is moving here from a private repository, one part at a time. Until
+a part has moved, its files are copied from there, and a change merged only here would be overwritten.
+Issues and pull requests are welcome all the same: a maintainer carries an accepted change over, and says so
+in the pull request.
+
+## Building and testing
+
+The broker needs a stable Rust (the oldest that works is `rust-version` in `Server/Cargo.toml`) and a C
+compiler:
+
+```bash
+cd Server
+cargo test --locked
+cargo clippy --locked --all-targets -- -D warnings
+```
+
+The bot library needs Python 3.12 and [uv](https://docs.astral.sh/uv/):
+
+```bash
+cd Bot
+uv run pytest
+```
+
+Tests against a real broker are skipped until there is a build of it (`cargo build` in `Server`).
+
+Run a broker for yourself with an empty database in the current directory:
+
+```bash
+cd Server
+TAO_ADMIN_TOKEN=$(openssl rand -hex 32) cargo run
+```
+
+## Making a change
+
+- `docs/protocol.md` is the contract. A change of what goes over the wire changes it in the same pull
+  request, and older clients must keep working: add an optional field or a capability, do not change the
+  meaning of what exists.
+- A database change is a new file in `Server/sql/migrations/` and a new number in
+  `Server/sql/runtime/set_user_version.sql`. Existing migrations are never edited.
+- Fixing a bug comes with a test that fails without the fix.
+- Text people see is in English, Russian and Ukrainian.
+- Code, comments and commit messages are in English. The code is not formatted with `rustfmt`; follow the
+  file you are in.
+
+What you contribute is under the same licence as the project, [0BSD](LICENSE).

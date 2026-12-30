@@ -1,0 +1,1 @@
+ALTER TABLE mini_apps ADD COLUMN icon_sha256 TEXT;

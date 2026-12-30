@@ -1,0 +1,3783 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Server Admin</title>
+<!--
+  The Server Admin Mini App (docs/protocol.md "Server Admin"). The broker publishes this page to
+  the server's one admin and serves it sandboxed, with no network: everything comes through the
+  client's bridge. window.tao.getState() is the server as it is now; window.tao.sendEvent() is a
+  command the broker applies before it answers. Names are user content: they only ever reach the
+  page as textContent.
+-->
+<style>
+  :root {
+    --paper: #f6f4ec;
+    --card: #fffef9;
+    --ink: #272d29;
+    --muted: #6e756a;
+    --faint: #9aa095;
+    --line: rgba(0, 0, 0, .09);
+    --accent: #365a46;
+    --accent-text: #365a46;
+    --accent-soft: rgba(54, 90, 70, .1);
+    --danger: #b3261e;
+    --danger-soft: rgba(179, 38, 30, .08);
+    --online: #2f8f4e;
+    --track: rgba(0, 0, 0, .14);
+    --pressed: rgba(0, 0, 0, .04);
+    --outer: #8a5410;
+    --outer-soft: rgba(176, 112, 32, .14);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 6px 20px rgba(0, 0, 0, .04);
+    color-scheme: light dark;
+    font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #121713;
+      --card: #1b211c;
+      --ink: #eff3ea;
+      --muted: #adb8aa;
+      --faint: #7d8879;
+      --line: rgba(255, 255, 255, .1);
+      --accent: #476f58;
+      --accent-text: #a4c7aa;
+      --accent-soft: rgba(164, 199, 170, .13);
+      --danger: #ff6b61;
+      --danger-soft: rgba(255, 107, 97, .12);
+      --online: #6fd08f;
+      --track: rgba(255, 255, 255, .2);
+      --pressed: rgba(255, 255, 255, .05);
+      --outer: #e8b46c;
+      --outer-soft: rgba(232, 180, 108, .15);
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); }
+  body { min-height: 100vh; padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  body.sheet-open { overflow: hidden; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: progress; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+
+  header.top { padding: 18px 0 6px; }
+  .server-line { display: flex; align-items: center; gap: 10px; }
+  .server-line .names { flex: 1; min-width: 0; }
+  .server-name { font-size: 17px; font-weight: 650; overflow-wrap: anywhere; }
+  .server-meta { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+  .icon-button {
+    flex: none; width: 36px; height: 36px; border-radius: 18px; border: 0;
+    display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-text);
+  }
+  .icon-button svg { width: 18px; height: 18px; }
+  .icon-button.spinning svg { animation: spin .9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .icon-button.spinning svg { animation: none; } }
+
+  .tabs {
+    position: sticky; top: 0; z-index: 2; background: var(--paper);
+    padding: 10px 0; display: flex;
+  }
+  .segmented {
+    display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px;
+    background: var(--track); width: 100%;
+  }
+  .segmented button {
+    flex: 1; border: 0; background: transparent; border-radius: 8px; padding: 6px 10px;
+    font-size: 14px; font-weight: 550; color: var(--muted);
+  }
+  .segmented button[aria-selected="true"], .segmented button[aria-pressed="true"] {
+    background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+  }
+  .segmented.small { width: auto; flex: 1 0 auto; }
+  .segmented.small button { font-size: 13px; padding: 4px 10px; white-space: nowrap; }
+
+  .lead { margin: 4px 2px 14px; color: var(--muted); font-size: 14px; }
+  .lead b { color: var(--ink); font-weight: 600; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+  .search {
+    flex: 1 1 220px; display: flex; align-items: center; gap: 8px; min-width: 0;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0 10px;
+  }
+  .search svg { width: 16px; height: 16px; color: var(--faint); flex: none; }
+  .search input {
+    flex: 1; min-width: 0; border: 0; background: transparent; padding: 9px 0; outline: none;
+  }
+  .search:focus-within { border-color: var(--accent-text); }
+  .count { color: var(--muted); font-size: 13px; margin: 0 2px 8px; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .card + h2 { margin-top: 26px; }
+  ul.rows { list-style: none; margin: 0; padding: 0; }
+  ul.rows > li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
+  ul.rows > li + li { border-top: 1px solid var(--line); }
+  ul.rows > li.opens { padding: 0 14px 0 0; }
+  .open {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left;
+    border: 0; background: transparent; padding: 10px 0 10px 14px; border-radius: 0;
+  }
+  .open:active { background: var(--pressed); }
+  .open:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: -3px; }
+  .chevron { flex: none; width: 8px; height: 13px; color: var(--faint); }
+  .avatar {
+    flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+    color: #fff; font-weight: 650; font-size: 15px; letter-spacing: .01em;
+  }
+  .avatar.large { width: 72px; height: 72px; font-size: 27px; }
+  .who { flex: 1; min-width: 0; }
+  .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .badge {
+    display: inline-block; vertical-align: 1px; margin-left: 6px; padding: 0 7px; border-radius: 9px;
+    font-size: 11.5px; font-weight: 600; line-height: 18px;
+    background: var(--accent-soft); color: var(--accent-text);
+  }
+  .badge.outer { background: var(--outer-soft); color: var(--outer); }
+  .badge.muted { background: var(--track); color: var(--muted); }
+  .badge.danger { background: var(--danger-soft); color: var(--danger); }
+  .tag-id {
+    margin-left: 6px; font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--faint);
+  }
+  /* An outer account's row has this in place of the We switch: tapping it says why. */
+  .pill {
+    flex: none; display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 14px;
+    padding: 5px 8px 5px 10px; font-size: 12.5px; font-weight: 600;
+    background: var(--outer-soft); color: var(--outer);
+  }
+  .pill svg { width: 15px; height: 15px; }
+  .pill:focus-visible { outline: 3px solid var(--outer-soft); outline-offset: 2px; }
+  .avatar.ticket { background: var(--accent-soft); color: var(--accent-text); }
+  .avatar.ticket.past { background: var(--track); color: var(--muted); }
+  .avatar.ticket svg { width: 21px; height: 21px; }
+  .avatar.ticket.large svg { width: 34px; height: 34px; }
+  .meta { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+  .empty { padding: 22px 16px; text-align: center; color: var(--muted); }
+  .note { color: var(--muted); font-size: 12.5px; margin: 10px 4px 0; }
+
+  .switch { position: relative; flex: none; width: 51px; height: 31px; }
+  .switch input {
+    appearance: none; -webkit-appearance: none; margin: 0; width: 51px; height: 31px;
+    border-radius: 16px; background: var(--track); transition: background .18s; cursor: pointer;
+  }
+  .switch input:checked { background: var(--accent); }
+  .switch input:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+  .switch input:disabled { cursor: progress; opacity: .55; }
+  .switch .knob {
+    position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .18s;
+    pointer-events: none;
+  }
+  .switch input:checked + .knob { transform: translateX(20px); }
+  @media (prefers-reduced-motion: reduce) {
+    .switch input, .switch .knob { transition: none; }
+  }
+
+  h2 {
+    margin: 22px 4px 8px; font-size: 13px; font-weight: 600; letter-spacing: .03em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  h2:first-child { margin-top: 6px; }
+  dl.facts { margin: 0; }
+  dl.facts > div { display: flex; gap: 16px; padding: 10px 14px; }
+  dl.facts > div + div { border-top: 1px solid var(--line); }
+  dl.facts dt { flex: 1; color: var(--muted); }
+  dl.facts dd { margin: 0; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  dl.facts > div.stacked { display: block; }
+  dl.facts > div.stacked dd { text-align: left; margin-top: 3px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+  .chip {
+    font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 8px; border-radius: 8px;
+    background: var(--accent-soft); color: var(--accent-text);
+  }
+  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .stat { padding: 10px 14px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); margin: -1px 0 0 -1px; }
+  .stat .value { font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .stat .label { color: var(--muted); font-size: 12.5px; }
+  .config-group { padding: 8px 14px 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); background: var(--accent-soft); }
+  .config-row { padding: 9px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; }
+  .config-row + .config-row { border-top: 1px solid var(--line); }
+  .config-name { font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+  .config-value {
+    grid-column: 1 / -1; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--muted); overflow-wrap: anywhere;
+  }
+  .tag { font-size: 11.5px; font-weight: 600; color: var(--faint); align-self: start; }
+  .tag.set { color: var(--accent-text); }
+
+  /* The account card: everything about one account, over the list. */
+  .sheet {
+    position: fixed; inset: 0; z-index: 4; overflow-y: auto; background: var(--paper);
+    -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+    animation: rise .18s ease-out;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+  @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+  .sheet-bar {
+    position: sticky; top: 0; z-index: 1; background: var(--paper);
+    padding: 10px 0; box-shadow: 0 1px 0 var(--line); margin-bottom: 14px;
+  }
+  .back {
+    display: inline-flex; align-items: center; gap: 4px; border: 0; background: transparent;
+    color: var(--accent-text); font-weight: 600; padding: 6px 8px 6px 0; border-radius: 8px;
+  }
+  .back svg { width: 9px; height: 15px; }
+  .back:focus-visible { outline: 3px solid var(--accent-soft); }
+  .identity { text-align: center; padding: 0 0 4px; margin-bottom: 14px; }
+  .identity .avatar { margin: 0 auto 10px; }
+  .identity .title { font-size: 21px; font-weight: 650; overflow-wrap: anywhere; }
+  .identity .badges { margin-top: 4px; }
+  .identity .badge { margin: 0 3px; }
+  .mono { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+  .row-line { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
+  .row-line .grow { flex: 1; min-width: 0; }
+  .row-line .segmented.small { flex: none; }
+  .device { display: flex; align-items: flex-start; gap: 12px; padding: 11px 14px; }
+  .device + .device { border-top: 1px solid var(--line); }
+  .device .grow { flex: 1; min-width: 0; }
+  .device-name { font-weight: 600; overflow-wrap: anywhere; }
+  .device-id { font: 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--faint); overflow-wrap: anywhere; margin-top: 2px; }
+  .device-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .meta.wiping { color: var(--danger); }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--online); margin-right: 5px; vertical-align: 1px; }
+  .mini-chip {
+    display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 6px; vertical-align: 1px;
+    font: 600 10.5px/16px ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: var(--accent-soft); color: var(--accent-text);
+  }
+  .text-button {
+    flex: none; border: 0; background: transparent; color: var(--danger); font-weight: 600;
+    padding: 4px 2px; border-radius: 6px; font-size: 14px;
+  }
+  .text-button.plain { color: var(--accent-text); }
+  .text-button:disabled { opacity: .5; }
+  .text-button:focus-visible { outline: 3px solid var(--danger-soft); }
+  .wide-button {
+    display: block; width: 100%; border: 0; background: transparent; padding: 12px 14px;
+    text-align: center; font-weight: 600; color: var(--danger);
+  }
+  .wide-button.plain { color: var(--accent-text); }
+  .wide-button:active { background: var(--pressed); }
+  .wide-button:disabled { opacity: .5; }
+  .wide-button + .wide-button { border-top: 1px solid var(--line); }
+  .confirm { padding: 12px 14px; background: var(--danger-soft); }
+  .device .confirm { margin: 8px 0 0; border-radius: 10px; }
+  .confirm p { margin: 0 0 6px; font-size: 14px; }
+  .confirm p.strong { font-weight: 650; }
+  .confirm .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+  .confirm .actions button {
+    border: 0; border-radius: 10px; padding: 7px 14px; font-weight: 600;
+    background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .confirm .actions button.danger { background: var(--danger); color: #fff; box-shadow: none; }
+  .confirm .actions button:disabled { opacity: .6; }
+  .card-note { padding: 0 14px 11px; margin-top: -4px; color: var(--muted); font-size: 12.5px; }
+  /* Reports: one card each, its messages as quotes. */
+  .report + .report { margin-top: 12px; }
+  #files-section { margin-top: 26px; }
+  #frozen-section { margin-bottom: 20px; }
+  #handover-section { margin-bottom: 20px; }
+  .report-head { padding: 11px 14px 4px; }
+  .report-head .name { white-space: normal; }
+  .report-comment { margin: 6px 14px 10px; color: var(--ink); overflow-wrap: anywhere; white-space: pre-wrap; }
+  .report-messages { list-style: none; margin: 0; padding: 0 14px 10px; }
+  .report-messages li { border-left: 3px solid var(--line); padding: 4px 10px; margin-top: 6px; }
+  .report-messages li.verified { border-left-color: var(--accent); }
+  .report-messages .text { overflow-wrap: anywhere; white-space: pre-wrap; }
+  .report .wide-button { border-top: 1px solid var(--line); }
+
+  /* Invitations: the new-invitation form, the link with its QR code, the code. */
+  .primary-button {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    border: 0; border-radius: 12px; padding: 12px 16px; margin: 0 0 4px;
+    background: var(--accent); color: #fff; font-weight: 600;
+  }
+  .primary-button svg { width: 17px; height: 17px; }
+  .primary-button:active { filter: brightness(.94); }
+  .primary-button:disabled { opacity: .6; }
+  .primary-button:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+  .sheet .primary-button { margin-top: 16px; }
+  .form > * + * { border-top: 1px solid var(--line); }
+  .form > .card-note { border-top: 0; }
+  .field { display: block; padding: 11px 14px; }
+  .field-label { display: block; color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+  .field input {
+    display: block; width: 100%; border: 1px solid var(--line); border-radius: 10px;
+    padding: 9px 11px; background: var(--paper); outline: none;
+  }
+  .field input:focus, .field textarea:focus { border-color: var(--accent-text); }
+  .field textarea {
+    display: block; width: 100%; min-height: 84px; resize: vertical; border: 1px solid var(--line);
+    border-radius: 10px; padding: 9px 11px; background: var(--paper); outline: none; font: inherit;
+  }
+  .config-problem { color: var(--danger, #c0392b); font-size: 12.5px; margin-top: 4px; }
+  .field-note { display: block; color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  .select {
+    flex: none; max-width: 55%; appearance: none; -webkit-appearance: none;
+    border: 1px solid var(--line); border-radius: 10px; padding: 7px 30px 7px 11px; background-color: var(--paper);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5' fill='none' stroke='%238b9187' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 11px center; background-size: 11px 8px;
+  }
+  .select:focus-visible { outline: 3px solid var(--accent-soft); }
+  .stepper { flex: none; display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 10px; background: var(--track); }
+  .stepper button {
+    width: 34px; height: 30px; border: 0; border-radius: 8px; background: var(--card);
+    font-size: 18px; font-weight: 600; line-height: 1; box-shadow: 0 1px 2px rgba(0, 0, 0, .1);
+  }
+  .stepper button:disabled { opacity: .4; cursor: default; }
+  .stepper input {
+    width: 42px; border: 0; background: transparent; text-align: center; font-weight: 650;
+    font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; outline: none;
+  }
+  .stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .share { padding: 18px 14px 16px; text-align: center; }
+  .qr {
+    width: min(232px, 62vw); margin: 0 auto 14px; border-radius: 12px; overflow: hidden;
+    background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08);
+  }
+  .qr svg { display: block; width: 100%; height: auto; }
+  .share .link { max-width: 440px; margin: 0 auto 14px; font-size: 13px; color: var(--muted); }
+  .message { padding: 14px; }
+  .message .row-line { padding: 0 0 10px; }
+  .message .text { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; user-select: all; -webkit-user-select: all; }
+  .message .share-actions { justify-content: flex-start; }
+  .share-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .share-actions button {
+    border: 0; border-radius: 10px; padding: 8px 14px; font-weight: 600;
+    background: var(--accent-soft); color: var(--accent-text);
+  }
+  .share-actions button.main { background: var(--accent); color: #fff; }
+  .share-actions button:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+  .code-text {
+    font: 600 19px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .03em;
+    overflow-wrap: anywhere; user-select: all; -webkit-user-select: all;
+  }
+  .code-text span:not(:last-child) { margin-right: .5em; }
+  .copy-button {
+    flex: none; border: 0; background: transparent; color: var(--accent-text); font-weight: 600;
+    padding: 4px 2px; border-radius: 6px; font-size: 14px;
+  }
+  .copy-button:focus-visible { outline: 3px solid var(--accent-soft); }
+  .copy-line { display: flex; align-items: flex-start; gap: 12px; margin-top: 3px; }
+  .copy-line .mono { flex: 1; min-width: 0; }
+  .notice {
+    margin: 0 0 4px; padding: 12px 14px; border-radius: 12px; text-align: center;
+    background: var(--track); font-size: 14px;
+  }
+
+  .status {
+    position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 5;
+    transform: translateX(-50%); width: max-content; max-width: min(560px, calc(100vw - 32px));
+    padding: 10px 16px; border-radius: 20px; font-size: 14px;
+    background: var(--ink); color: var(--paper); box-shadow: 0 6px 24px rgba(0, 0, 0, .25);
+  }
+  .status.error { background: var(--danger); color: #fff; }
+  .loading { padding: 48px 0; text-align: center; color: var(--muted); }
+  .problem { padding: 40px 8px; text-align: center; color: var(--muted); }
+  .problem button {
+    margin-top: 12px; border: 0; border-radius: 10px; padding: 8px 16px;
+    background: var(--accent); color: #fff; font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="server-line">
+      <div class="names">
+        <div class="server-name" id="server-name"></div>
+        <div class="server-meta" id="server-meta"></div>
+      </div>
+      <button class="icon-button" id="refresh" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" hidden>
+    <div class="segmented" role="tablist" id="tablist">
+      <button type="button" role="tab" id="tab-people" aria-controls="panel-people" data-tab="people" aria-selected="true"></button>
+      <button type="button" role="tab" id="tab-invites" aria-controls="panel-invites" data-tab="invites" aria-selected="false" hidden></button>
+      <button type="button" role="tab" id="tab-reports" aria-controls="panel-reports" data-tab="reports" aria-selected="false" hidden></button>
+      <button type="button" role="tab" id="tab-server" aria-controls="panel-server" data-tab="server" aria-selected="false"></button>
+    </div>
+  </nav>
+
+  <div class="loading" id="loading"></div>
+  <div class="problem" id="problem" hidden>
+    <div id="problem-text"></div>
+    <button type="button" id="retry" hidden></button>
+  </div>
+
+  <main>
+    <section id="panel-people" role="tabpanel" aria-labelledby="tab-people" hidden>
+      <p class="lead" id="people-lead"></p>
+      <div id="handover-section" hidden>
+        <h2 id="handover-title"></h2>
+        <div class="card"><ul class="rows" id="handover"></ul></div>
+        <p class="note" id="handover-note"></p>
+      </div>
+      <div id="frozen-section" hidden>
+        <h2 id="frozen-title"></h2>
+        <div class="card"><ul class="rows" id="frozen"></ul></div>
+      </div>
+      <div class="toolbar">
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="search" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </label>
+        <div class="segmented small" role="group" id="filters">
+          <button type="button" data-filter="all" aria-pressed="true"></button>
+          <button type="button" data-filter="in" aria-pressed="false"></button>
+          <button type="button" data-filter="out" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div class="count" id="count"></div>
+      <div class="card"><ul class="rows" id="people"></ul></div>
+      <p class="note" id="bots-note"></p>
+    </section>
+
+    <section id="panel-invites" role="tabpanel" aria-labelledby="tab-invites" hidden>
+      <p class="lead" id="invites-lead"></p>
+      <button type="button" class="primary-button" id="new-invite" data-key="new-invite">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span id="new-invite-label"></span>
+      </button>
+      <h2 id="active-title"></h2>
+      <div class="card"><ul class="rows" id="invites-active"></ul></div>
+      <h2 id="past-title"></h2>
+      <div class="card" id="past-card"><ul class="rows" id="invites-past"></ul></div>
+      <p class="note" id="circles-note"></p>
+    </section>
+
+    <section id="panel-reports" role="tabpanel" aria-labelledby="tab-reports" hidden>
+      <p class="lead" id="reports-lead"></p>
+      <div id="reports"></div>
+      <p class="note" id="reports-note" hidden></p>
+    </section>
+
+    <section id="panel-server" role="tabpanel" aria-labelledby="tab-server" hidden>
+      <h2 id="about-title"></h2>
+      <div class="card"><dl class="facts" id="facts"></dl></div>
+      <h2 id="stats-title"></h2>
+      <div class="card"><div class="stats" id="stats"></div></div>
+      <div id="requests-section" hidden>
+        <h2 id="requests-title"></h2>
+        <div class="card"><dl class="facts" id="requests"></dl></div>
+        <p class="note" id="requests-note"></p>
+      </div>
+      <h2 id="config-title"></h2>
+      <div class="card" id="config"></div>
+      <p class="note" id="config-note"></p>
+      <div id="files-section" hidden>
+        <h2 id="files-title"></h2>
+        <div class="card"><dl class="facts" id="files"></dl></div>
+        <button type="button" class="primary-button" id="scan-files" data-key="scan-files">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <span id="scan-files-label"></span>
+        </button>
+        <p class="note" id="files-note"></p>
+      </div>
+      <div id="announce-section" hidden>
+        <h2 id="announce-title"></h2>
+        <div class="card"><label class="field"><textarea id="announce-text" maxlength="2000"></textarea></label></div>
+        <button type="button" class="primary-button" id="announce-send" data-key="announce-send">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 20 4l-6 16-3-7-7-1Z"/></svg>
+          <span id="announce-send-label"></span>
+        </button>
+        <p class="note" id="announce-note"></p>
+      </div>
+      <h2 id="bots-title"></h2>
+      <div class="card"><ul class="rows" id="bots"></ul></div>
+    </section>
+  </main>
+</div>
+
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+  <div class="sheet-bar">
+    <div class="wrap">
+      <button type="button" class="back" id="back" data-key="back">
+        <svg viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 1.5 1.5 7.5l6 6"/></svg>
+        <span id="back-label"></span>
+      </button>
+    </div>
+  </div>
+  <div class="wrap" id="sheet-body"></div>
+</section>
+<div class="status" id="status" role="status" aria-live="polite" hidden></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STRINGS = {
+    en: {
+      refresh: 'Refresh',
+      loading: 'Loading…',
+      retry: 'Try Again',
+      noBridge: 'Open Server Admin from the TaoS app: this page talks to the server only through it.',
+      loadFailed: 'Couldn’t load the server: {error}',
+      adminMeta: 'You run this server',
+      tabPeople: 'People',
+      tabServer: 'Server',
+      peopleLead: 'Only the people switched on here are in <b>We</b>, the shared chat of this server. A new account joins only when you add it, and an <b>outer</b> account, a guest, never does. Tap a person to change their circle, see their devices or delete the account.',
+      search: 'Search people',
+      filterAll: 'All',
+      filterIn: 'In We',
+      filterOut: 'Not in We',
+      count: '{members} of {people} in We',
+      you: 'you',
+      bot: 'bot',
+      seen: 'active {when}',
+      seenNow: 'active just now',
+      noDevices: 'no devices',
+      devices: { one: '{n} device', other: '{n} devices' },
+      memberSince: 'in We since {date}',
+      unsigned: 'waits for your signature in TaoS',
+      joined: 'created {date}',
+      memberSwitch: '{name} in We',
+      noPeople: 'There are no people on this server yet.',
+      noMatch: 'Nobody matches “{query}”.',
+      noMembers: 'Nobody is in We yet.',
+      allMembers: 'Everyone is in We.',
+      botsNote: 'Bots can’t join We, so they are not listed here; see Server.',
+      added: '{name} is now in We.',
+      removed: '{name} is no longer in We.',
+      saveFailed: 'Couldn’t change We: {error}',
+      accountId: 'Account ID',
+      created: 'Created',
+      lastActive: 'Last active',
+      never: 'never',
+      justNow: 'just now',
+      contacts: 'Contacts',
+      contactOf: 'In others’ contacts',
+      messages: 'Messages on the server',
+      files: 'Files on the server',
+      inWe: 'In We',
+      devicesTitle: 'Devices',
+      noDevicesHere: 'This account has no devices.',
+      online: 'online',
+      asleep: 'asleep',
+      thisDevice: 'this device',
+      deviceAdded: 'added {date}',
+      remove: 'Remove',
+      removeDevice: 'Remove {device}',
+      removeDeviceAsk: 'Remove “{device}” from {name}?',
+      removeDeviceNote: 'If the app there is still in use, the device comes back the next time it connects.',
+      deviceRemoved: '“{device}” was removed.',
+      removeFailed: 'Couldn’t remove the device: {error}',
+      removeAsleep: 'Remove Sleeping Devices ({n})',
+      removeAsleepAsk: { one: 'Remove {n} sleeping device?', other: 'Remove {n} sleeping devices?' },
+      removeAsleepNote: 'They haven’t been seen for days. Any of them comes back if its app connects again.',
+      removing: 'Removing… {done} of {n}',
+      asleepRemoved: { one: '{n} device was removed.', other: '{n} devices were removed.' },
+      trustedDevice: 'The server signs for this bot itself, so its device stays.',
+      deleteTitle: 'Delete account',
+      deleteButton: 'Delete Account…',
+      deleteAsk: 'Delete {name}?',
+      deleteWith: 'Deleted with it: {list}.',
+      deleteContactOf: 'It disappears from the contacts of {people}.',
+      deleteFinal: 'Every device using it is signed out, and these keys can’t join this server again. This can’t be undone.',
+      count_contacts: { one: '{n} contact', other: '{n} contacts' },
+      count_messages: { one: '{n} message', other: '{n} messages' },
+      count_files: { one: '{n} file', other: '{n} files' },
+      count_people: { one: '{n} person', other: '{n} people' },
+      profileOnly: 'its profile',
+      confirmDelete: 'Delete',
+      confirmRemove: 'Remove',
+      cancel: 'Cancel',
+      deleting: 'Deleting…',
+      deleted: 'The account “{name}” was deleted.',
+      deleteFailed: 'Couldn’t delete the account: {error}',
+      protectedAdmin: 'This is your admin account (TAO_ADMIN_ACCOUNT_ID), so it can’t be deleted.',
+      protectedVault: 'This account is the server’s file vault (TAO_FILE_VAULT_ACCOUNT_ID), so it can’t be deleted.',
+      about: 'About',
+      serverName: 'Server',
+      version: 'Version',
+      implementation: 'Broker',
+      protocol: 'Protocol',
+      serverTime: 'Server time',
+      capabilities: 'Capabilities',
+      admin: 'Admin',
+      statistics: 'Statistics',
+      configuration: 'Configuration',
+      configNote: 'These values come from the server’s environment and are read-only here: change them there and restart the server.',
+      groups: { general: 'General', files: 'Files', access: 'Access', app_lock: 'App lock on phones', push: 'Push notifications', ai: 'AI', maps: 'Maps', calls: 'Calls' },
+      set: 'set',
+      byDefault: 'default',
+      notSet: 'not set',
+      hidden: 'hidden',
+      bots: 'Bots',
+      noBots: 'There are no bots on this server.',
+      serverTrusted: 'server-trusted',
+      endToEnd: 'end-to-end',
+      botAdded: 'added {date}',
+      stats: {
+        account_count: 'Accounts', device_count: 'Devices', active_device_count: 'Active devices',
+        dormant_device_count: 'Sleeping devices', online_account_count: 'Accounts online',
+        online_device_count: 'Devices online', push_token_count: 'Push tokens',
+        subscription_count: 'Subscriptions', requested_subscription_count: 'Requested',
+        accepted_subscription_count: 'Accepted', revoked_subscription_count: 'Revoked',
+        message_count: 'Stored messages', pending_delivery_count: 'Pending deliveries',
+        contact_bundle_count: 'Contact bundles'
+      },
+      tabInvites: 'Invitations',
+      countOuter: '{n} outer',
+      outer: 'outer',
+      member: 'member',
+      outerWhy: '{name} is an outer account, and outer accounts can’t be in We. To add them, first make them a member in their card.',
+      outerWhyShort: 'Outer accounts can’t be in We',
+      circle: 'Circle',
+      circleMember: 'Member',
+      circleOuter: 'Outer',
+      circleMemberNote: 'One of the server’s own people: can be in We and use the file vault.',
+      circleOuterNote: 'A guest: never in We.',
+      outerLimits: 'Outer accounts get no file vault and no AI.',
+      outerLimitsAi: { one: 'Outer accounts get no file vault, and AI only up to {n} request a day.', other: 'Outer accounts get no file vault, and AI only up to {n} requests a day.' },
+      circleAdmin: 'You run this server, so your account stays a member.',
+      circleOuterAsk: 'Make {name} outer?',
+      circleOuterWe: '{name} leaves We now. Making them a member again doesn’t bring them back: you add them to We yourself.',
+      makeOuter: 'Make Outer',
+      nowOuter: '{name} is now outer.',
+      nowOuterWe: '{name} is now outer and no longer in We.',
+      nowMember: '{name} is now a member.',
+      circleFailed: 'Couldn’t change the circle: {error}',
+      technical: 'Technical account',
+      technicalBadge: 'technical',
+      technicalOn: 'Yes',
+      technicalOff: 'No',
+      technicalNote: 'The server’s own account, such as the bot that carries Mini Apps. Apps do not list it among contacts; its chat shows only while it holds messages. It works as before.',
+      nowTechnical: '{name} is now a technical account.',
+      nowNotTechnical: '{name} is an ordinary account again.',
+      technicalFailed: 'Couldn’t change the mark: {error}',
+      invitesLeadInvite: 'This server registers new accounts <b>only by invitation</b>. Each invitation says which circle the person joins.',
+      invitesLeadOpen: 'Registration on this server is <b>open</b>: anyone can create an account. An invitation still puts the account made with it in the circle you choose.',
+      newInvite: 'New Invitation',
+      activeInvites: 'Active',
+      pastInvites: 'Used, expired and revoked',
+      noActiveInvites: 'No invitation works right now.',
+      noInvites: 'You haven’t made any invitations yet.',
+      invitation: 'Invitation',
+      status: { active: 'active', used: 'used', expired: 'expired', revoked: 'revoked' },
+      usesOf: '{used} of {max} used',
+      expiresIn: 'expires {when}',
+      expiredOn: 'expired {date}',
+      revokedOn: 'revoked {date}',
+      usedBy: 'used by {names}',
+      forWhom: 'Who it’s for',
+      forWhomPlaceholder: 'A name or a note',
+      forWhomNote: 'Only you see this note.',
+      worksFor: 'Works for',
+      expiry: { 24: '1 day', 72: '3 days', 168: '1 week', 336: '2 weeks', 720: '30 days' },
+      maxUses: 'Accounts it can create',
+      fewer: 'Fewer',
+      more: 'More',
+      create: 'Create Invitation',
+      creating: 'Creating…',
+      inviteReady: 'The invitation is ready.',
+      createdElsewhere: 'The invitation was created: it’s in the list.',
+      createFailed: 'Couldn’t create the invitation: {error}',
+      sendTitle: 'Send the invitation',
+      qrLabel: 'QR code of the invitation link',
+      scanNote: 'Let them scan this with a phone’s camera, or send the link: it opens a page that explains how to install TaoS and join.',
+      copyLink: 'Copy Link',
+      copyCode: 'Copy Code',
+      share: 'Share…',
+      messageTitle: 'Message to send',
+      messageLanguage: 'Language of the message',
+      copyMessage: 'Copy Message',
+      messageNote: 'Paste it into an email or a text message.',
+      messageContact: 'Whoever registers with this invitation becomes your contact at once.',
+      messageNoLinkNote: 'Without the server’s address the message carries only the code: tell them yourself how to install TaoS and reach this server.',
+      copy: 'Copy',
+      copied: 'Copied.',
+      copyFailed: 'Couldn’t copy: select the text and copy it yourself.',
+      codeTitle: 'Code to type by hand',
+      appLink: 'App link',
+      code: 'Code',
+      details: 'Details',
+      createdAt: 'Created',
+      expiresAt: 'Expires',
+      expiredAt: 'Expired',
+      revokedAt: 'Revoked',
+      used: 'Used',
+      usesValue: '{used} of {max}',
+      usedTitle: 'Registered with it',
+      noUses: 'Nobody has used it yet.',
+      noUsesPast: 'Nobody registered with it.',
+      deletedUses: { one: '{n} account made with it was deleted since.', other: '{n} accounts made with it were deleted since.' },
+      joinedAt: 'joined {date}',
+      notWorking: { used: 'All its uses are taken, so it no longer works.', expired: 'It has expired, so it no longer works.', revoked: 'You revoked it, so it no longer works.' },
+      revokeTitle: 'Revoke',
+      revokeButton: 'Revoke Invitation…',
+      revokeAsk: 'Revoke this invitation?',
+      revokeNote: 'It stops working at once. Accounts already made with it stay.',
+      confirmRevoke: 'Revoke',
+      revoking: 'Revoking…',
+      revokedDone: 'The invitation was revoked.',
+      revokeFailed: 'Couldn’t revoke the invitation: {error}',
+      registration: 'Registration',
+      registrationOpen: 'open to anyone',
+      registrationInvite: 'by invitation only',
+      filesTitle: 'Files',
+      scanFiles: 'Check Files',
+      scanning: 'Checking files…',
+      scanDone: 'The file check is done.',
+      scanFailed: 'Couldn’t check the files: {error}',
+      announceTitle: 'Message to Everyone',
+      announcePlaceholder: 'For instance: the server is off on Saturday from 10 to 12.',
+      announceSend: 'Send to Everyone',
+      announceConfirm: 'Send to everyone? Tap again',
+      announceSending: 'Sending…',
+      announceDone: 'Sent to everyone.',
+      announceFailed: 'Couldn’t send it: {error}',
+      announceNote: 'It comes from the server itself and appears in everyone’s Server chat. Bots and frozen accounts don’t get it.',
+      tokenTooShort: 'Shorter than 32 characters: the admin API is off.',
+      filesNever: 'not since the server started',
+      filesScanned: 'Checked',
+      filesUnreferenced: 'Not in any message',
+      filesUntracked: 'Uploaded before references were kept',
+      filesMissing: 'Missing on disk',
+      filesStray: 'On disk without a record',
+      requestsTitle: 'Request Signatures',
+      requestsFloor: 'Oldest accepted',
+      requestsCanon: 'requests: {n} · devices: {devices} · this week: {recent} · last: {when}',
+      requestsNone: 'No signed requests counted yet.',
+      requestsNote: 'Each device’s requests are counted by the canon it signs them with. Once no device has used v1 for a week, set TAO_REQUEST_MIN_VERSION=v2 on the server and restart it.',
+      deviceRequests: 'requests {canon}',
+      filesNote: 'Nothing is deleted. A file no message points at is listed under its owner: ask them, or delete the account.',
+      tabReports: 'Reports',
+      reportsLead: 'Accounts and Mini Apps people reported to you. A <b>verified</b> message was opened with its own key, so it is exactly what was sent; the others are as the reporter describes them.',
+      noReports: 'No open reports.',
+      reportsShown: 'The newest {shown} of {n} open reports.',
+      reportFromAbout: 'From {reporter} about {reported}',
+      reportApp: 'Mini App “{title}”',
+      reasons: { spam: 'Spam', abuse: 'Abuse', illegal: 'Illegal', other: 'Other' },
+      verified: 'Verified',
+      unverified: 'As the reporter wrote it',
+      noReportMessages: 'No messages included.',
+      deletedAccount: 'deleted account',
+      resolveReport: 'Resolve',
+      resolvingReport: 'Resolving…',
+      reportResolved: 'The report was resolved.',
+      resolveFailed: 'Couldn’t resolve the report: {error}',
+      erase: 'Erase…',
+      eraseDevice: 'Erase {device}',
+      eraseDeviceAsk: 'Erase “{device}” of {name}?',
+      eraseDeviceNote: 'Everything TaoS keeps on it will be erased as soon as it is online. This can’t be undone.',
+      confirmErase: 'Erase',
+      erasing: 'Erasing…',
+      eraseOrdered: 'The device will be erased when it is next online.',
+      eraseFailed: 'Couldn’t erase: {error}',
+      wipePending: 'Erasing since {when}',
+      appLockExempt: 'Do not lock this device',
+      appLockExemptSwitch: 'Do not lock {device}',
+      appLockExemptNote: 'On a phone, TaoS then opens without Face ID, a fingerprint or the passcode — for a child’s phone, say. The account is told, and its owner can still turn the lock on there. Signing out, erasing a device and reissuing keys still ask.',
+      appLockExemptOn: 'TaoS no longer locks on “{device}”.',
+      appLockExemptOff: 'TaoS locks on “{device}” again.',
+      appLockExemptFailed: 'Couldn’t change the app lock: {error}',
+      mutesTitle: 'Muted chats',
+      mutesNote: 'TaoS announces nothing from a muted chat on any of this person’s devices; the messages still arrive and count as unread. Calls and the server’s own messages are never muted. The person is told and can change it.',
+      mutesNone: 'No chats are muted.',
+      muteForever: 'Muted',
+      muteUntil: 'Muted until {when}',
+      muteByAdmin: 'by the server admin',
+      muteByAccount: 'by the person',
+      unmute: 'Unmute',
+      unmuteChat: 'Unmute “{chat}”',
+      muteChat: 'Chat',
+      muteChoose: 'Choose a chat',
+      muteFor: 'For how long',
+      muteHour: 'For an hour',
+      muteMorning: 'Until morning',
+      muteAlways: 'Forever',
+      muteButton: 'Mute',
+      muteDone: '“{chat}” is muted for {name}.',
+      unmuteDone: '“{chat}” is no longer muted for {name}.',
+      muteFailed: 'Couldn’t change the muted chats: {error}',
+      eraseAll: 'Erase All Devices…',
+      eraseAllAsk: 'Erase every device of {name}?',
+      eraseAllNote: 'Everything TaoS keeps on them will be erased as soon as they are online. This can’t be undone. The account itself stays: deleting it is separate.',
+      confirmEraseAll: 'Erase All',
+      eraseAllOrdered: 'The devices will be erased when they are next online.',
+      erasedTitle: 'Erased',
+      erasedOn: 'Erased {date}',
+      wipeBy: { admin: 'by the admin', account: 'from the account' },
+      address: 'Address',
+      noAddress: 'No address set. Invitation links and notification avatars need TAO_PUBLIC_BASE_URL.',
+      noLinkNote: 'This server has no address yet (TAO_PUBLIC_BASE_URL), so the invitation has no link: give the code to someone whose TaoS already knows this server.',
+      frozenBadge: 'frozen',
+      frozenTitle: 'Frozen accounts',
+      handoverTitle: 'Waiting for hand-over',
+      handoverNote: 'The previous admin signed these. Until their TaoS hands them over to you, nobody can change who is in them; messages go on as before.',
+      handoverFrom: 'signed by {name}, revision {revision}',
+      handoverGone: 'its previous admin’s account is gone: it stays as it is',
+      handoverWe: 'We’s member list',
+      frozenOn: 'Frozen {date}',
+      freezeTitle: 'Freeze account',
+      freezeButton: 'Freeze Account…',
+      freezeAsk: 'Freeze {name}?',
+      freezeNote: 'Every device of the account shows that the server’s administrator switched it off, and nothing sent to it is delivered until you unfreeze it. Nothing is deleted.',
+      confirmFreeze: 'Freeze',
+      freezing: 'Freezing…',
+      frozenDone: '{name} is frozen.',
+      frozenCardNote: 'Its devices show that the server’s administrator switched it off, and nothing sent to it is delivered. Its messages and files are kept.',
+      unfreeze: 'Unfreeze',
+      unfreezing: 'Unfreezing…',
+      unfrozenDone: '{name} is unfrozen.',
+      freezeFailed: 'Couldn’t freeze the account: {error}',
+      unfreezeFailed: 'Couldn’t unfreeze the account: {error}',
+      freezeAdmin: 'This is your admin account (TAO_ADMIN_ACCOUNT_ID), so it can’t be frozen.',
+      freezeVault: 'This account is the server’s file vault (TAO_FILE_VAULT_ACCOUNT_ID), so it can’t be frozen.',
+      freezeTrusted: 'The server runs this bot itself, so it can’t be frozen.',
+      reportFreeze: 'Freeze and Resolve',
+      reportFrozen: 'Account frozen',
+      reportFrozenDone: 'The account was frozen and the report resolved.',
+      errors: {
+        'until_ms must be in the future': 'That time has already passed.',
+        'only a person mutes chats': 'A bot has no muted chats.',
+        'group not found': 'This person was never in that group.',
+        'a device cannot wipe itself': 'A device can’t erase itself.',
+        'the device of a server-trusted bot cannot be wiped': 'A server bot’s device can’t be erased.',
+        'report not found': 'There is no such report.',
+        'a file scan is already running': 'A file check is already running.',
+        'outer accounts cannot join We': 'Outer accounts can’t be in We.',
+        'bots cannot join We': 'Bots can’t be in We.',
+        'the server admin (TAO_ADMIN_ACCOUNT_ID) cannot be outer': 'The server admin’s account can’t be outer.',
+        'invite not found': 'There is no such invitation.',
+        'a server-trusted bot cannot be frozen': 'A server bot can’t be frozen.',
+        'this account is the server admin (TAO_ADMIN_ACCOUNT_ID) and cannot be frozen': 'The server admin’s account can’t be frozen.',
+        'this account is the file vault (TAO_FILE_VAULT_ACCOUNT_ID) and cannot be frozen': 'The file vault’s account can’t be frozen.'
+      }
+    },
+    ru: {
+      refresh: 'Обновить',
+      loading: 'Загрузка…',
+      retry: 'Повторить',
+      noBridge: 'Откройте Server Admin из приложения TaoS: эта страница говорит с сервером только через него.',
+      loadFailed: 'Не удалось загрузить данные сервера: {error}',
+      adminMeta: 'Вы администрируете этот сервер',
+      tabPeople: 'Люди',
+      tabServer: 'Сервер',
+      peopleLead: 'В <b>We</b>, общем чате этого сервера, только люди, включённые здесь. Новый аккаунт попадает туда, только когда вы его добавите, а <b>внешний</b>, то есть гость, — никогда. Нажмите на человека, чтобы сменить его круг, увидеть устройства или удалить аккаунт.',
+      search: 'Поиск людей',
+      filterAll: 'Все',
+      filterIn: 'В We',
+      filterOut: 'Не в We',
+      count: 'В We: {members} из {people}',
+      you: 'вы',
+      bot: 'бот',
+      seen: 'активность {when}',
+      seenNow: 'активность только что',
+      noDevices: 'нет устройств',
+      devices: { one: '{n} устройство', few: '{n} устройства', many: '{n} устройств', other: '{n} устройства' },
+      memberSince: 'в We с {date}',
+      unsigned: 'ждёт вашей подписи в TaoS',
+      joined: 'создан {date}',
+      memberSwitch: '{name} в We',
+      noPeople: 'На сервере пока нет людей.',
+      noMatch: 'Никого не нашлось по запросу «{query}».',
+      noMembers: 'В We пока никого нет.',
+      allMembers: 'В We все.',
+      botsNote: 'Ботов в We добавить нельзя, поэтому их здесь нет; они на вкладке «Сервер».',
+      added: '{name} теперь в We.',
+      removed: '{name} больше не в We.',
+      saveFailed: 'Не удалось изменить We: {error}',
+      accountId: 'ID аккаунта',
+      created: 'Создан',
+      lastActive: 'Активность',
+      never: 'не было',
+      justNow: 'только что',
+      contacts: 'Контакты',
+      contactOf: 'В чужих контактах',
+      messages: 'Сообщений на сервере',
+      files: 'Файлов на сервере',
+      inWe: 'В We',
+      devicesTitle: 'Устройства',
+      noDevicesHere: 'У аккаунта нет устройств.',
+      online: 'в сети',
+      asleep: 'спит',
+      thisDevice: 'это устройство',
+      deviceAdded: 'добавлено {date}',
+      remove: 'Убрать',
+      removeDevice: 'Убрать {device}',
+      removeDeviceAsk: 'Убрать «{device}» из аккаунта {name}?',
+      removeDeviceNote: 'Если приложением там ещё пользуются, устройство вернётся при следующем подключении.',
+      deviceRemoved: '«{device}» убрано.',
+      removeFailed: 'Не удалось убрать устройство: {error}',
+      removeAsleep: 'Убрать спящие устройства ({n})',
+      removeAsleepAsk: { one: 'Убрать {n} спящее устройство?', few: 'Убрать {n} спящих устройства?', many: 'Убрать {n} спящих устройств?', other: 'Убрать {n} спящего устройства?' },
+      removeAsleepNote: 'Их не видно уже несколько дней. Любое вернётся, если его приложение снова подключится.',
+      removing: 'Убираю… {done} из {n}',
+      asleepRemoved: { one: 'Убрано {n} устройство.', few: 'Убрано {n} устройства.', many: 'Убрано {n} устройств.', other: 'Убрано {n} устройства.' },
+      trustedDevice: 'За этого бота подписывает сам сервер, поэтому его устройство не убрать.',
+      deleteTitle: 'Удаление аккаунта',
+      deleteButton: 'Удалить аккаунт…',
+      deleteAsk: 'Удалить {name}?',
+      deleteWith: 'Вместе с ним удалятся: {list}.',
+      deleteContactOf: 'Он пропадёт из контактов {people}.',
+      deleteFinal: 'Все его устройства выйдут из аккаунта, а войти на этот сервер с теми же ключами будет нельзя. Это не отменить.',
+      count_contacts: { one: '{n} контакт', few: '{n} контакта', many: '{n} контактов', other: '{n} контакта' },
+      count_messages: { one: '{n} сообщение', few: '{n} сообщения', many: '{n} сообщений', other: '{n} сообщения' },
+      count_files: { one: '{n} файл', few: '{n} файла', many: '{n} файлов', other: '{n} файла' },
+      count_people: { one: '{n} человека', few: '{n} человек', many: '{n} человек', other: '{n} человека' },
+      profileOnly: 'его профиль',
+      confirmDelete: 'Удалить',
+      confirmRemove: 'Убрать',
+      cancel: 'Отмена',
+      deleting: 'Удаляю…',
+      deleted: 'Аккаунт «{name}» удалён.',
+      deleteFailed: 'Не удалось удалить аккаунт: {error}',
+      protectedAdmin: 'Это ваш аккаунт администратора (TAO_ADMIN_ACCOUNT_ID), его нельзя удалить.',
+      protectedVault: 'Этот аккаунт — файловое хранилище сервера (TAO_FILE_VAULT_ACCOUNT_ID), его нельзя удалить.',
+      about: 'О сервере',
+      serverName: 'Сервер',
+      version: 'Версия',
+      implementation: 'Брокер',
+      protocol: 'Протокол',
+      serverTime: 'Время сервера',
+      capabilities: 'Возможности',
+      admin: 'Администратор',
+      statistics: 'Статистика',
+      configuration: 'Настройки',
+      configNote: 'Эти значения берутся из окружения сервера, здесь их не изменить: поменяйте их там и перезапустите сервер.',
+      groups: { general: 'Общие', files: 'Файлы', access: 'Доступ', app_lock: 'Блокировка приложения на телефонах', push: 'Push-уведомления', ai: 'ИИ', maps: 'Карты', calls: 'Звонки' },
+      set: 'задано',
+      byDefault: 'по умолчанию',
+      notSet: 'не задано',
+      hidden: 'скрыто',
+      bots: 'Боты',
+      noBots: 'На сервере нет ботов.',
+      serverTrusted: 'серверный',
+      endToEnd: 'сквозное шифрование',
+      botAdded: 'добавлен {date}',
+      stats: {
+        account_count: 'Аккаунты', device_count: 'Устройства', active_device_count: 'Активные устройства',
+        dormant_device_count: 'Спящие устройства', online_account_count: 'Аккаунты в сети',
+        online_device_count: 'Устройства в сети', push_token_count: 'Push-токены',
+        subscription_count: 'Подписки', requested_subscription_count: 'Запрошены',
+        accepted_subscription_count: 'Приняты', revoked_subscription_count: 'Отозваны',
+        message_count: 'Хранится сообщений', pending_delivery_count: 'Ждут доставки',
+        contact_bundle_count: 'Наборы контактов'
+      },
+      tabInvites: 'Приглашения',
+      countOuter: 'внешних: {n}',
+      outer: 'внешний',
+      member: 'свой',
+      outerWhy: '{name} — внешний аккаунт, а внешних в We добавить нельзя. Чтобы добавить, сначала сделайте его своим в его карточке.',
+      outerWhyShort: 'Внешних в We добавить нельзя',
+      circle: 'Круг',
+      circleMember: 'Свой',
+      circleOuter: 'Внешний',
+      circleMemberNote: 'Человек этого сервера: может быть в We и пользоваться файловым хранилищем.',
+      circleOuterNote: 'Гость: в We не бывает никогда.',
+      outerLimits: 'У внешних нет файлового хранилища и ИИ.',
+      outerLimitsAi: { one: 'У внешних нет файлового хранилища, а ИИ — не больше {n} запроса в день.', few: 'У внешних нет файлового хранилища, а ИИ — не больше {n} запросов в день.', many: 'У внешних нет файлового хранилища, а ИИ — не больше {n} запросов в день.', other: 'У внешних нет файлового хранилища, а ИИ — не больше {n} запроса в день.' },
+      circleAdmin: 'Вы администрируете этот сервер, поэтому ваш аккаунт всегда свой.',
+      circleOuterAsk: 'Сделать {name} внешним?',
+      circleOuterWe: '{name} сразу выйдет из We. Если потом снова сделать его своим, в We он сам не вернётся: добавить его туда придётся вручную.',
+      makeOuter: 'Сделать внешним',
+      nowOuter: '{name} теперь внешний.',
+      nowOuterWe: '{name} теперь внешний и больше не в We.',
+      nowMember: '{name} теперь свой.',
+      circleFailed: 'Не удалось сменить круг: {error}',
+      technical: 'Технический аккаунт',
+      technicalBadge: 'технический',
+      technicalOn: 'Да',
+      technicalOff: 'Нет',
+      technicalNote: 'Собственный аккаунт сервера, например бот, через которого работают Mini Apps. Приложения не показывают его в контактах; его чат виден, только пока в нём есть сообщения. Работает он как прежде.',
+      nowTechnical: '{name} теперь технический аккаунт.',
+      nowNotTechnical: '{name} снова обычный аккаунт.',
+      technicalFailed: 'Не удалось сменить отметку: {error}',
+      invitesLeadInvite: 'Новые аккаунты на этом сервере регистрируются <b>только по приглашению</b>. В приглашении сказано, в какой круг попадёт человек.',
+      invitesLeadOpen: 'Регистрация на этом сервере <b>открыта</b>: аккаунт может создать кто угодно. Приглашение всё равно ставит созданный по нему аккаунт в выбранный вами круг.',
+      newInvite: 'Новое приглашение',
+      activeInvites: 'Действуют',
+      pastInvites: 'Использованные, истёкшие и отозванные',
+      noActiveInvites: 'Сейчас не действует ни одно приглашение.',
+      noInvites: 'Вы ещё не создали ни одного приглашения.',
+      invitation: 'Приглашение',
+      status: { active: 'действует', used: 'использовано', expired: 'истекло', revoked: 'отозвано' },
+      usesOf: 'использовано {used} из {max}',
+      expiresIn: 'истекает {when}',
+      expiredOn: 'истекло {date}',
+      revokedOn: 'отозвано {date}',
+      usedBy: 'по нему: {names}',
+      forWhom: 'Для кого',
+      forWhomPlaceholder: 'Имя или заметка',
+      forWhomNote: 'Эту заметку видите только вы.',
+      worksFor: 'Действует',
+      expiry: { 24: '1 день', 72: '3 дня', 168: '1 неделю', 336: '2 недели', 720: '30 дней' },
+      maxUses: 'Сколько аккаунтов можно создать',
+      fewer: 'Меньше',
+      more: 'Больше',
+      create: 'Создать приглашение',
+      creating: 'Создаю…',
+      inviteReady: 'Приглашение готово.',
+      createdElsewhere: 'Приглашение создано, оно в списке.',
+      createFailed: 'Не удалось создать приглашение: {error}',
+      sendTitle: 'Отправьте приглашение',
+      qrLabel: 'QR-код ссылки-приглашения',
+      scanNote: 'Пусть наведут на код камеру телефона, или отправьте ссылку: она откроет страницу, где сказано, как установить TaoS и войти.',
+      copyLink: 'Скопировать ссылку',
+      copyCode: 'Скопировать код',
+      share: 'Поделиться…',
+      messageTitle: 'Сообщение для отправки',
+      messageLanguage: 'Язык сообщения',
+      copyMessage: 'Скопировать сообщение',
+      messageNote: 'Вставьте его в письмо или SMS.',
+      messageContact: 'Тот, кто зарегистрируется по этому приглашению, сразу станет вашим контактом.',
+      messageNoLinkNote: 'Без адреса сервера в сообщении только код: сами расскажите, как установить TaoS и подключиться к этому серверу.',
+      copy: 'Скопировать',
+      copied: 'Скопировано.',
+      copyFailed: 'Не удалось скопировать: выделите текст и скопируйте его сами.',
+      codeTitle: 'Код, чтобы ввести вручную',
+      appLink: 'Ссылка для приложения',
+      code: 'Код',
+      details: 'Подробности',
+      createdAt: 'Создано',
+      expiresAt: 'Истекает',
+      expiredAt: 'Истекло',
+      revokedAt: 'Отозвано',
+      used: 'Использовано',
+      usesValue: '{used} из {max}',
+      usedTitle: 'Зарегистрировались по нему',
+      noUses: 'По нему ещё никто не зарегистрировался.',
+      noUsesPast: 'По нему никто не зарегистрировался.',
+      deletedUses: { one: '{n} аккаунт, созданный по нему, с тех пор удалён.', few: '{n} аккаунта, созданных по нему, с тех пор удалены.', many: '{n} аккаунтов, созданных по нему, с тех пор удалены.', other: '{n} аккаунта, созданных по нему, с тех пор удалены.' },
+      joinedAt: 'зарегистрирован {date}',
+      notWorking: { used: 'Все его использования исчерпаны, оно больше не действует.', expired: 'Его срок истёк, оно больше не действует.', revoked: 'Вы его отозвали, оно больше не действует.' },
+      revokeTitle: 'Отзыв',
+      revokeButton: 'Отозвать приглашение…',
+      revokeAsk: 'Отозвать это приглашение?',
+      revokeNote: 'Оно сразу перестанет действовать. Уже созданные по нему аккаунты останутся.',
+      confirmRevoke: 'Отозвать',
+      revoking: 'Отзываю…',
+      revokedDone: 'Приглашение отозвано.',
+      revokeFailed: 'Не удалось отозвать приглашение: {error}',
+      registration: 'Регистрация',
+      registrationOpen: 'открыта для всех',
+      registrationInvite: 'только по приглашениям',
+      filesTitle: 'Файлы',
+      scanFiles: 'Проверить файлы',
+      scanning: 'Проверяем файлы…',
+      scanDone: 'Проверка файлов закончена.',
+      scanFailed: 'Не удалось проверить файлы: {error}',
+      announceTitle: 'Сообщение всем',
+      announcePlaceholder: 'Например: в субботу с 10 до 12 сервер не работает.',
+      announceSend: 'Отправить всем',
+      announceConfirm: 'Отправить всем? Нажмите ещё раз',
+      announceSending: 'Отправляем…',
+      announceDone: 'Отправлено всем.',
+      announceFailed: 'Не удалось отправить: {error}',
+      announceNote: 'Сообщение придёт от самого сервера, в чат «Сервер» у каждого. Боты и замороженные аккаунты его не получат.',
+      tokenTooShort: 'Короче 32 символов: API администратора выключен.',
+      filesNever: 'не с запуска сервера',
+      filesScanned: 'Проверено',
+      filesUnreferenced: 'Ни в одном сообщении',
+      filesUntracked: 'Загружены до учёта ссылок',
+      filesMissing: 'Нет на диске',
+      filesStray: 'На диске без записи',
+      requestsTitle: 'Подписи запросов',
+      requestsFloor: 'Самый старый принимаемый',
+      requestsCanon: 'запросов: {n} · устройств: {devices} · за неделю: {recent} · последний: {when}',
+      requestsNone: 'Подписанных запросов пока не сосчитано.',
+      requestsNote: 'Запросы каждого устройства считаются по канону, которым оно их подписывает. Когда неделю ни одно устройство не пользовалось v1, поставьте на сервере TAO_REQUEST_MIN_VERSION=v2 и перезапустите его.',
+      deviceRequests: 'запросы {canon}',
+      filesNote: 'Ничего не удаляется. Файл, на который не указывает ни одно сообщение, показан у владельца: спросите его или удалите аккаунт.',
+      tabReports: 'Жалобы',
+      reportsLead: 'Аккаунты и мини-приложения, на которые вам пожаловались. <b>Подтверждённое</b> сообщение открыто его собственным ключом — это ровно то, что было отправлено; остальные — в пересказе того, кто жалуется.',
+      noReports: 'Открытых жалоб нет.',
+      reportsShown: 'Новые {shown} из {n} открытых жалоб.',
+      reportFromAbout: 'От {reporter} на {reported}',
+      reportApp: 'Мини-приложение «{title}»',
+      reasons: { spam: 'Спам', abuse: 'Оскорбления', illegal: 'Незаконное', other: 'Другое' },
+      verified: 'Подтверждено',
+      unverified: 'Со слов автора жалобы',
+      noReportMessages: 'Без сообщений.',
+      deletedAccount: 'удалённый аккаунт',
+      resolveReport: 'Закрыть',
+      resolvingReport: 'Закрываем…',
+      reportResolved: 'Жалоба закрыта.',
+      resolveFailed: 'Не удалось закрыть жалобу: {error}',
+      erase: 'Стереть…',
+      eraseDevice: 'Стереть {device}',
+      eraseDeviceAsk: 'Стереть «{device}» ({name})?',
+      eraseDeviceNote: 'Всё, что TaoS на нём хранит, будет стёрто, как только оно появится в сети. Это нельзя отменить.',
+      confirmErase: 'Стереть',
+      erasing: 'Стираем…',
+      eraseOrdered: 'Устройство сотрётся, когда будет в сети.',
+      eraseFailed: 'Не удалось стереть: {error}',
+      wipePending: 'Стирается с {when}',
+      appLockExempt: 'Не блокировать это устройство',
+      appLockExemptSwitch: 'Не блокировать {device}',
+      appLockExemptNote: 'На телефоне TaoS тогда открывается без Face ID, отпечатка или код-пароля — например, на телефоне ребёнка. Аккаунту придёт сообщение, и владелец всё равно может включить блокировку там. Выход, стирание устройства и перевыпуск ключей по-прежнему спрашивают.',
+      appLockExemptOn: 'TaoS больше не блокируется на «{device}».',
+      appLockExemptOff: 'TaoS снова блокируется на «{device}».',
+      appLockExemptFailed: 'Не удалось изменить блокировку: {error}',
+      mutesTitle: 'Чаты без звука',
+      mutesNote: 'О сообщениях из такого чата TaoS не уведомляет ни на одном устройстве этого человека; сами сообщения приходят и считаются непрочитанными. Звонки и сообщения сервера звучат всегда. Человек узнает об этом и может всё изменить.',
+      mutesNone: 'Все чаты со звуком.',
+      muteForever: 'Без звука',
+      muteUntil: 'Без звука до {when}',
+      muteByAdmin: 'выключил администратор сервера',
+      muteByAccount: 'так решил владелец аккаунта',
+      unmute: 'Включить звук',
+      unmuteChat: 'Включить звук в чате «{chat}»',
+      muteChat: 'Чат',
+      muteChoose: 'Выберите чат',
+      muteFor: 'На сколько',
+      muteHour: 'На час',
+      muteMorning: 'До утра',
+      muteAlways: 'Навсегда',
+      muteButton: 'Выключить звук',
+      muteDone: 'Чат «{chat}» теперь без звука. Аккаунт: {name}.',
+      unmuteDone: 'Чат «{chat}» снова со звуком. Аккаунт: {name}.',
+      muteFailed: 'Не удалось изменить чаты без звука: {error}',
+      eraseAll: 'Стереть все устройства…',
+      eraseAllAsk: 'Стереть все устройства {name}?',
+      eraseAllNote: 'Всё, что TaoS на них хранит, будет стёрто, как только они появятся в сети. Это нельзя отменить. Сам аккаунт останется: удаление — отдельно.',
+      confirmEraseAll: 'Стереть все',
+      eraseAllOrdered: 'Устройства сотрутся, когда будут в сети.',
+      erasedTitle: 'Стёртые',
+      erasedOn: 'Стёрто {date}',
+      wipeBy: { admin: 'админом', account: 'с аккаунта' },
+      address: 'Адрес',
+      noAddress: 'Адрес не задан. Для ссылок-приглашений и аватаров в уведомлениях нужен TAO_PUBLIC_BASE_URL.',
+      noLinkNote: 'У сервера ещё нет адреса (TAO_PUBLIC_BASE_URL), поэтому у приглашения нет ссылки: дайте код тому, чей TaoS уже знает этот сервер.',
+      frozenBadge: 'заморожен',
+      frozenTitle: 'Замороженные аккаунты',
+      handoverTitle: 'Ждут передачи',
+      handoverNote: 'Это подписал прежний администратор. Пока его TaoS не передаст их вам, состав никто не изменит; переписка идёт как раньше.',
+      handoverFrom: 'подписал {name}, ревизия {revision}',
+      handoverGone: 'аккаунта прежнего администратора больше нет: останется как есть',
+      handoverWe: 'Состав We',
+      frozenOn: 'Заморожен {date}',
+      freezeTitle: 'Заморозка аккаунта',
+      freezeButton: 'Заморозить аккаунт…',
+      freezeAsk: 'Заморозить {name}?',
+      freezeNote: 'На всех устройствах аккаунта появится сообщение, что администратор сервера его отключил, и ничего отправленное ему не доставляется, пока вы его не разморозите. Ничего не удаляется.',
+      confirmFreeze: 'Заморозить',
+      freezing: 'Замораживаем…',
+      frozenDone: '{name}: аккаунт заморожен.',
+      frozenCardNote: 'На его устройствах видно, что администратор сервера его отключил, и ничего отправленное ему не доставляется. Его сообщения и файлы сохранены.',
+      unfreeze: 'Разморозить',
+      unfreezing: 'Размораживаем…',
+      unfrozenDone: '{name}: аккаунт разморожен.',
+      freezeFailed: 'Не удалось заморозить аккаунт: {error}',
+      unfreezeFailed: 'Не удалось разморозить аккаунт: {error}',
+      freezeAdmin: 'Это ваш аккаунт администратора (TAO_ADMIN_ACCOUNT_ID), его нельзя заморозить.',
+      freezeVault: 'Этот аккаунт — файловое хранилище сервера (TAO_FILE_VAULT_ACCOUNT_ID), его нельзя заморозить.',
+      freezeTrusted: 'Этого бота запускает сам сервер, поэтому его нельзя заморозить.',
+      reportFreeze: 'Заморозить и закрыть',
+      reportFrozen: 'Аккаунт заморожен',
+      reportFrozenDone: 'Аккаунт заморожен, жалоба закрыта.',
+      errors: {
+        'until_ms must be in the future': 'Это время уже прошло.',
+        'only a person mutes chats': 'У бота нет чатов без звука.',
+        'group not found': 'Этот человек никогда не был в той группе.',
+        'a device cannot wipe itself': 'Устройство не может стереть само себя.',
+        'the device of a server-trusted bot cannot be wiped': 'Устройство серверного бота стереть нельзя.',
+        'report not found': 'Такой жалобы нет.',
+        'a file scan is already running': 'Проверка файлов уже идёт.',
+        'outer accounts cannot join We': 'Внешних в We добавить нельзя.',
+        'bots cannot join We': 'Ботов в We добавить нельзя.',
+        'the server admin (TAO_ADMIN_ACCOUNT_ID) cannot be outer': 'Аккаунт администратора сервера не может быть внешним.',
+        'invite not found': 'Такого приглашения нет.',
+        'a server-trusted bot cannot be frozen': 'Серверного бота нельзя заморозить.',
+        'this account is the server admin (TAO_ADMIN_ACCOUNT_ID) and cannot be frozen': 'Аккаунт администратора сервера нельзя заморозить.',
+        'this account is the file vault (TAO_FILE_VAULT_ACCOUNT_ID) and cannot be frozen': 'Аккаунт файлового хранилища нельзя заморозить.'
+      }
+    },
+    uk: {
+      refresh: 'Оновити',
+      loading: 'Завантаження…',
+      retry: 'Повторити',
+      noBridge: 'Відкрийте Server Admin із застосунку TaoS: ця сторінка говорить із сервером лише через нього.',
+      loadFailed: 'Не вдалося завантажити дані сервера: {error}',
+      adminMeta: 'Ви адмініструєте цей сервер',
+      tabPeople: 'Люди',
+      tabServer: 'Сервер',
+      peopleLead: 'У <b>We</b>, спільному чаті цього сервера, лише люди, увімкнені тут. Новий акаунт потрапляє туди, лише коли ви його додасте, а <b>зовнішній</b>, тобто гість, — ніколи. Натисніть на людину, щоб змінити її коло, побачити пристрої або видалити акаунт.',
+      search: 'Пошук людей',
+      filterAll: 'Усі',
+      filterIn: 'У We',
+      filterOut: 'Не в We',
+      count: 'У We: {members} з {people}',
+      you: 'ви',
+      bot: 'бот',
+      seen: 'активність {when}',
+      seenNow: 'активність щойно',
+      noDevices: 'немає пристроїв',
+      devices: { one: '{n} пристрій', few: '{n} пристрої', many: '{n} пристроїв', other: '{n} пристрою' },
+      memberSince: 'у We з {date}',
+      unsigned: 'чекає на ваш підпис у TaoS',
+      joined: 'створено {date}',
+      memberSwitch: '{name} у We',
+      noPeople: 'На сервері ще немає людей.',
+      noMatch: 'Нікого не знайдено за запитом «{query}».',
+      noMembers: 'У We поки нікого немає.',
+      allMembers: 'У We всі.',
+      botsNote: 'Ботів до We додати не можна, тому їх тут немає; вони на вкладці «Сервер».',
+      added: '{name} тепер у We.',
+      removed: '{name} більше не в We.',
+      saveFailed: 'Не вдалося змінити We: {error}',
+      accountId: 'ID акаунта',
+      created: 'Створено',
+      lastActive: 'Активність',
+      never: 'не було',
+      justNow: 'щойно',
+      contacts: 'Контакти',
+      contactOf: 'У чужих контактах',
+      messages: 'Повідомлень на сервері',
+      files: 'Файлів на сервері',
+      inWe: 'У We',
+      devicesTitle: 'Пристрої',
+      noDevicesHere: 'В акаунта немає пристроїв.',
+      online: 'у мережі',
+      asleep: 'спить',
+      thisDevice: 'цей пристрій',
+      deviceAdded: 'додано {date}',
+      remove: 'Прибрати',
+      removeDevice: 'Прибрати {device}',
+      removeDeviceAsk: 'Прибрати «{device}» з акаунта {name}?',
+      removeDeviceNote: 'Якщо застосунком там ще користуються, пристрій повернеться під час наступного підключення.',
+      deviceRemoved: '«{device}» прибрано.',
+      removeFailed: 'Не вдалося прибрати пристрій: {error}',
+      removeAsleep: 'Прибрати сплячі пристрої ({n})',
+      removeAsleepAsk: { one: 'Прибрати {n} сплячий пристрій?', few: 'Прибрати {n} сплячі пристрої?', many: 'Прибрати {n} сплячих пристроїв?', other: 'Прибрати {n} сплячого пристрою?' },
+      removeAsleepNote: 'Їх не видно вже кілька днів. Будь-який повернеться, якщо його застосунок знову підключиться.',
+      removing: 'Прибираю… {done} з {n}',
+      asleepRemoved: { one: 'Прибрано {n} пристрій.', few: 'Прибрано {n} пристрої.', many: 'Прибрано {n} пристроїв.', other: 'Прибрано {n} пристрою.' },
+      trustedDevice: 'За цього бота підписує сам сервер, тому його пристрій не прибрати.',
+      deleteTitle: 'Видалення акаунта',
+      deleteButton: 'Видалити акаунт…',
+      deleteAsk: 'Видалити {name}?',
+      deleteWith: 'Разом із ним буде видалено: {list}.',
+      deleteContactOf: 'Він зникне з контактів {people}.',
+      deleteFinal: 'Усі його пристрої вийдуть з акаунта, а увійти на цей сервер із тими самими ключами буде неможливо. Це не скасувати.',
+      count_contacts: { one: '{n} контакт', few: '{n} контакти', many: '{n} контактів', other: '{n} контакту' },
+      count_messages: { one: '{n} повідомлення', few: '{n} повідомлення', many: '{n} повідомлень', other: '{n} повідомлення' },
+      count_files: { one: '{n} файл', few: '{n} файли', many: '{n} файлів', other: '{n} файлу' },
+      count_people: { one: '{n} людини', few: '{n} людей', many: '{n} людей', other: '{n} людини' },
+      profileOnly: 'його профіль',
+      confirmDelete: 'Видалити',
+      confirmRemove: 'Прибрати',
+      cancel: 'Скасувати',
+      deleting: 'Видаляю…',
+      deleted: 'Акаунт «{name}» видалено.',
+      deleteFailed: 'Не вдалося видалити акаунт: {error}',
+      protectedAdmin: 'Це ваш акаунт адміністратора (TAO_ADMIN_ACCOUNT_ID), його не можна видалити.',
+      protectedVault: 'Цей акаунт — файлове сховище сервера (TAO_FILE_VAULT_ACCOUNT_ID), його не можна видалити.',
+      about: 'Про сервер',
+      serverName: 'Сервер',
+      version: 'Версія',
+      implementation: 'Брокер',
+      protocol: 'Протокол',
+      serverTime: 'Час сервера',
+      capabilities: 'Можливості',
+      admin: 'Адміністратор',
+      statistics: 'Статистика',
+      configuration: 'Налаштування',
+      configNote: 'Ці значення беруться з оточення сервера, тут їх не змінити: змініть їх там і перезапустіть сервер.',
+      groups: { general: 'Загальні', files: 'Файли', access: 'Доступ', app_lock: 'Блокування застосунку на телефонах', push: 'Push-сповіщення', ai: 'ШІ', maps: 'Мапи', calls: 'Дзвінки' },
+      set: 'задано',
+      byDefault: 'за замовчуванням',
+      notSet: 'не задано',
+      hidden: 'приховано',
+      bots: 'Боти',
+      noBots: 'На сервері немає ботів.',
+      serverTrusted: 'серверний',
+      endToEnd: 'наскрізне шифрування',
+      botAdded: 'додано {date}',
+      stats: {
+        account_count: 'Акаунти', device_count: 'Пристрої', active_device_count: 'Активні пристрої',
+        dormant_device_count: 'Сплячі пристрої', online_account_count: 'Акаунти в мережі',
+        online_device_count: 'Пристрої в мережі', push_token_count: 'Push-токени',
+        subscription_count: 'Підписки', requested_subscription_count: 'Запитані',
+        accepted_subscription_count: 'Прийняті', revoked_subscription_count: 'Відкликані',
+        message_count: 'Збережено повідомлень', pending_delivery_count: 'Очікують доставки',
+        contact_bundle_count: 'Набори контактів'
+      },
+      tabInvites: 'Запрошення',
+      countOuter: 'зовнішніх: {n}',
+      outer: 'зовнішній',
+      member: 'свій',
+      outerWhy: '{name} — зовнішній акаунт, а зовнішніх до We додати не можна. Щоб додати, спершу зробіть його своїм у його картці.',
+      outerWhyShort: 'Зовнішніх до We додати не можна',
+      circle: 'Коло',
+      circleMember: 'Свій',
+      circleOuter: 'Зовнішній',
+      circleMemberNote: 'Людина цього сервера: може бути в We і користуватися файловим сховищем.',
+      circleOuterNote: 'Гість: у We не буває ніколи.',
+      outerLimits: 'Зовнішні не мають файлового сховища та ШІ.',
+      outerLimitsAi: { one: 'Зовнішні не мають файлового сховища, а ШІ — не більше {n} запиту на день.', few: 'Зовнішні не мають файлового сховища, а ШІ — не більше {n} запитів на день.', many: 'Зовнішні не мають файлового сховища, а ШІ — не більше {n} запитів на день.', other: 'Зовнішні не мають файлового сховища, а ШІ — не більше {n} запиту на день.' },
+      circleAdmin: 'Ви адмініструєте цей сервер, тому ваш акаунт завжди свій.',
+      circleOuterAsk: 'Зробити {name} зовнішнім?',
+      circleOuterWe: '{name} одразу вийде з We. Якщо потім знову зробити його своїм, до We він сам не повернеться: додати його туди доведеться вручну.',
+      makeOuter: 'Зробити зовнішнім',
+      nowOuter: '{name} тепер зовнішній.',
+      nowOuterWe: '{name} тепер зовнішній і більше не в We.',
+      nowMember: '{name} тепер свій.',
+      circleFailed: 'Не вдалося змінити коло: {error}',
+      technical: 'Технічний акаунт',
+      technicalBadge: 'технічний',
+      technicalOn: 'Так',
+      technicalOff: 'Ні',
+      technicalNote: 'Власний акаунт сервера, наприклад бот, через якого працюють Mini Apps. Застосунки не показують його в контактах; його чат видно, лише поки в ньому є повідомлення. Працює він як раніше.',
+      nowTechnical: '{name} тепер технічний акаунт.',
+      nowNotTechnical: '{name} знову звичайний акаунт.',
+      technicalFailed: 'Не вдалося змінити позначку: {error}',
+      invitesLeadInvite: 'Нові акаунти на цьому сервері реєструються <b>лише за запрошенням</b>. У запрошенні сказано, до якого кола потрапить людина.',
+      invitesLeadOpen: 'Реєстрація на цьому сервері <b>відкрита</b>: акаунт може створити будь-хто. Запрошення все одно ставить створений за ним акаунт у вибране вами коло.',
+      newInvite: 'Нове запрошення',
+      activeInvites: 'Діють',
+      pastInvites: 'Використані, прострочені та відкликані',
+      noActiveInvites: 'Зараз не діє жодне запрошення.',
+      noInvites: 'Ви ще не створили жодного запрошення.',
+      invitation: 'Запрошення',
+      status: { active: 'діє', used: 'використано', expired: 'прострочено', revoked: 'відкликано' },
+      usesOf: 'використано {used} з {max}',
+      expiresIn: 'спливає {when}',
+      expiredOn: 'спливло {date}',
+      revokedOn: 'відкликано {date}',
+      usedBy: 'за ним: {names}',
+      forWhom: 'Для кого',
+      forWhomPlaceholder: 'Ім’я або нотатка',
+      forWhomNote: 'Цю нотатку бачите лише ви.',
+      worksFor: 'Діє',
+      expiry: { 24: '1 день', 72: '3 дні', 168: '1 тиждень', 336: '2 тижні', 720: '30 днів' },
+      maxUses: 'Скільки акаунтів можна створити',
+      fewer: 'Менше',
+      more: 'Більше',
+      create: 'Створити запрошення',
+      creating: 'Створюю…',
+      inviteReady: 'Запрошення готове.',
+      createdElsewhere: 'Запрошення створено, воно в списку.',
+      createFailed: 'Не вдалося створити запрошення: {error}',
+      sendTitle: 'Надішліть запрошення',
+      qrLabel: 'QR-код посилання-запрошення',
+      scanNote: 'Нехай наведуть на код камеру телефона, або надішліть посилання: воно відкриє сторінку, де сказано, як установити TaoS і увійти.',
+      copyLink: 'Скопіювати посилання',
+      copyCode: 'Скопіювати код',
+      share: 'Поділитися…',
+      messageTitle: 'Повідомлення для надсилання',
+      messageLanguage: 'Мова повідомлення',
+      copyMessage: 'Скопіювати повідомлення',
+      messageNote: 'Вставте його в лист або SMS.',
+      messageContact: 'Той, хто зареєструється за цим запрошенням, одразу стане вашим контактом.',
+      messageNoLinkNote: 'Без адреси сервера в повідомленні лише код: самі розкажіть, як установити TaoS і під’єднатися до цього сервера.',
+      copy: 'Скопіювати',
+      copied: 'Скопійовано.',
+      copyFailed: 'Не вдалося скопіювати: виділіть текст і скопіюйте його самі.',
+      codeTitle: 'Код, щоб ввести вручну',
+      appLink: 'Посилання для застосунку',
+      code: 'Код',
+      details: 'Подробиці',
+      createdAt: 'Створено',
+      expiresAt: 'Спливає',
+      expiredAt: 'Спливло',
+      revokedAt: 'Відкликано',
+      used: 'Використано',
+      usesValue: '{used} з {max}',
+      usedTitle: 'Зареєструвалися за ним',
+      noUses: 'За ним ще ніхто не зареєструвався.',
+      noUsesPast: 'За ним ніхто не зареєструвався.',
+      deletedUses: { one: '{n} акаунт, створений за ним, відтоді видалено.', few: '{n} акаунти, створені за ним, відтоді видалено.', many: '{n} акаунтів, створених за ним, відтоді видалено.', other: '{n} акаунта, створених за ним, відтоді видалено.' },
+      joinedAt: 'зареєстровано {date}',
+      notWorking: { used: 'Усі його використання вичерпано, воно більше не діє.', expired: 'Його термін сплив, воно більше не діє.', revoked: 'Ви його відкликали, воно більше не діє.' },
+      revokeTitle: 'Відкликання',
+      revokeButton: 'Відкликати запрошення…',
+      revokeAsk: 'Відкликати це запрошення?',
+      revokeNote: 'Воно одразу перестане діяти. Уже створені за ним акаунти залишаться.',
+      confirmRevoke: 'Відкликати',
+      revoking: 'Відкликаю…',
+      revokedDone: 'Запрошення відкликано.',
+      revokeFailed: 'Не вдалося відкликати запрошення: {error}',
+      registration: 'Реєстрація',
+      registrationOpen: 'відкрита для всіх',
+      registrationInvite: 'лише за запрошеннями',
+      filesTitle: 'Файли',
+      scanFiles: 'Перевірити файли',
+      scanning: 'Перевіряємо файли…',
+      scanDone: 'Перевірку файлів завершено.',
+      scanFailed: 'Не вдалося перевірити файли: {error}',
+      announceTitle: 'Повідомлення всім',
+      announcePlaceholder: 'Наприклад: у суботу з 10 до 12 сервер не працює.',
+      announceSend: 'Надіслати всім',
+      announceConfirm: 'Надіслати всім? Натисніть ще раз',
+      announceSending: 'Надсилаємо…',
+      announceDone: 'Надіслано всім.',
+      announceFailed: 'Не вдалося надіслати: {error}',
+      announceNote: 'Повідомлення прийде від самого сервера, у чат «Сервер» у кожного. Боти й заморожені акаунти його не отримають.',
+      tokenTooShort: 'Коротший за 32 символи: API адміністратора вимкнено.',
+      filesNever: 'не від запуску сервера',
+      filesScanned: 'Перевірено',
+      filesUnreferenced: 'У жодному повідомленні',
+      filesUntracked: 'Завантажені до обліку посилань',
+      filesMissing: 'Немає на диску',
+      filesStray: 'На диску без запису',
+      requestsTitle: 'Підписи запитів',
+      requestsFloor: 'Найстаріший, що приймається',
+      requestsCanon: 'запитів: {n} · пристроїв: {devices} · за тиждень: {recent} · останній: {when}',
+      requestsNone: 'Підписаних запитів поки не пораховано.',
+      requestsNote: 'Запити кожного пристрою рахуються за каноном, яким він їх підписує. Коли тиждень жоден пристрій не користувався v1, встановіть на сервері TAO_REQUEST_MIN_VERSION=v2 і перезапустіть його.',
+      deviceRequests: 'запити {canon}',
+      filesNote: 'Нічого не видаляється. Файл, на який не вказує жодне повідомлення, показано у власника: запитайте його або видаліть акаунт.',
+      tabReports: 'Скарги',
+      reportsLead: 'Акаунти й міні-застосунки, на які вам поскаржилися. <b>Підтверджене</b> повідомлення відкрито його власним ключем — це саме те, що було надіслано; решта — у переказі того, хто скаржиться.',
+      noReports: 'Відкритих скарг немає.',
+      reportsShown: 'Нові {shown} із {n} відкритих скарг.',
+      reportFromAbout: 'Від {reporter} на {reported}',
+      reportApp: 'Міні-застосунок «{title}»',
+      reasons: { spam: 'Спам', abuse: 'Образи', illegal: 'Незаконне', other: 'Інше' },
+      verified: 'Підтверджено',
+      unverified: 'Зі слів автора скарги',
+      noReportMessages: 'Без повідомлень.',
+      deletedAccount: 'видалений акаунт',
+      resolveReport: 'Закрити',
+      resolvingReport: 'Закриваємо…',
+      reportResolved: 'Скаргу закрито.',
+      resolveFailed: 'Не вдалося закрити скаргу: {error}',
+      erase: 'Стерти…',
+      eraseDevice: 'Стерти {device}',
+      eraseDeviceAsk: 'Стерти «{device}» ({name})?',
+      eraseDeviceNote: 'Усе, що TaoS на ньому зберігає, буде стерто, щойно він з’явиться в мережі. Це не можна скасувати.',
+      confirmErase: 'Стерти',
+      erasing: 'Стираємо…',
+      eraseOrdered: 'Пристрій зітреться, коли буде в мережі.',
+      eraseFailed: 'Не вдалося стерти: {error}',
+      wipePending: 'Стирається з {when}',
+      appLockExempt: 'Не блокувати цей пристрій',
+      appLockExemptSwitch: 'Не блокувати {device}',
+      appLockExemptNote: 'На телефоні TaoS тоді відкривається без Face ID, відбитка чи код-пароля — наприклад, на телефоні дитини. Акаунт отримає повідомлення, і власник усе одно може ввімкнути блокування там. Вихід, стирання пристрою та перевипуск ключів, як і раніше, питають.',
+      appLockExemptOn: 'TaoS більше не блокується на «{device}».',
+      appLockExemptOff: 'TaoS знову блокується на «{device}».',
+      appLockExemptFailed: 'Не вдалося змінити блокування: {error}',
+      mutesTitle: 'Чати без звуку',
+      mutesNote: 'Про повідомлення з такого чату TaoS не сповіщає на жодному пристрої цієї людини; самі повідомлення надходять і вважаються непрочитаними. Дзвінки та повідомлення сервера звучать завжди. Людина дізнається про це й може все змінити.',
+      mutesNone: 'Усі чати зі звуком.',
+      muteForever: 'Без звуку',
+      muteUntil: 'Без звуку до {when}',
+      muteByAdmin: 'вимкнув адміністратор сервера',
+      muteByAccount: 'так вирішив власник акаунта',
+      unmute: 'Увімкнути звук',
+      unmuteChat: 'Увімкнути звук у чаті «{chat}»',
+      muteChat: 'Чат',
+      muteChoose: 'Виберіть чат',
+      muteFor: 'На скільки',
+      muteHour: 'На годину',
+      muteMorning: 'До ранку',
+      muteAlways: 'Назавжди',
+      muteButton: 'Вимкнути звук',
+      muteDone: 'Чат «{chat}» тепер без звуку. Акаунт: {name}.',
+      unmuteDone: 'Чат «{chat}» знову зі звуком. Акаунт: {name}.',
+      muteFailed: 'Не вдалося змінити чати без звуку: {error}',
+      eraseAll: 'Стерти всі пристрої…',
+      eraseAllAsk: 'Стерти всі пристрої {name}?',
+      eraseAllNote: 'Усе, що TaoS на них зберігає, буде стерто, щойно вони з’являться в мережі. Це не можна скасувати. Сам акаунт залишиться: видалення — окремо.',
+      confirmEraseAll: 'Стерти всі',
+      eraseAllOrdered: 'Пристрої зітруться, коли будуть у мережі.',
+      erasedTitle: 'Стерті',
+      erasedOn: 'Стерто {date}',
+      wipeBy: { admin: 'адміном', account: 'з акаунта' },
+      address: 'Адреса',
+      noAddress: 'Адресу не задано. Для посилань-запрошень і аватарів у сповіщеннях потрібен TAO_PUBLIC_BASE_URL.',
+      noLinkNote: 'У сервера ще немає адреси (TAO_PUBLIC_BASE_URL), тому запрошення не має посилання: дайте код тому, чий TaoS уже знає цей сервер.',
+      frozenBadge: 'заморожений',
+      frozenTitle: 'Заморожені акаунти',
+      handoverTitle: 'Чекають на передачу',
+      handoverNote: 'Це підписав попередній адміністратор. Доки його TaoS не передасть їх вам, склад ніхто не змінить; листування триває як раніше.',
+      handoverFrom: 'підписав {name}, ревізія {revision}',
+      handoverGone: 'акаунта попереднього адміністратора більше немає: залишиться як є',
+      handoverWe: 'Склад We',
+      frozenOn: 'Заморожено {date}',
+      freezeTitle: 'Заморожування акаунта',
+      freezeButton: 'Заморозити акаунт…',
+      freezeAsk: 'Заморозити {name}?',
+      freezeNote: 'На всіх пристроях акаунта з’явиться повідомлення, що адміністратор сервера його вимкнув, і нічого надіслане йому не доставляється, доки ви його не розморозите. Нічого не видаляється.',
+      confirmFreeze: 'Заморозити',
+      freezing: 'Заморожуємо…',
+      frozenDone: '{name}: акаунт заморожено.',
+      frozenCardNote: 'На його пристроях видно, що адміністратор сервера його вимкнув, і нічого надіслане йому не доставляється. Його повідомлення й файли збережено.',
+      unfreeze: 'Розморозити',
+      unfreezing: 'Розморожуємо…',
+      unfrozenDone: '{name}: акаунт розморожено.',
+      freezeFailed: 'Не вдалося заморозити акаунт: {error}',
+      unfreezeFailed: 'Не вдалося розморозити акаунт: {error}',
+      freezeAdmin: 'Це ваш акаунт адміністратора (TAO_ADMIN_ACCOUNT_ID), його не можна заморозити.',
+      freezeVault: 'Цей акаунт — файлове сховище сервера (TAO_FILE_VAULT_ACCOUNT_ID), його не можна заморозити.',
+      freezeTrusted: 'Цього бота запускає сам сервер, тому його не можна заморозити.',
+      reportFreeze: 'Заморозити й закрити',
+      reportFrozen: 'Акаунт заморожено',
+      reportFrozenDone: 'Акаунт заморожено, скаргу закрито.',
+      errors: {
+        'until_ms must be in the future': 'Цей час уже минув.',
+        'only a person mutes chats': 'У бота немає чатів без звуку.',
+        'group not found': 'Ця людина ніколи не була в тій групі.',
+        'a device cannot wipe itself': 'Пристрій не може стерти сам себе.',
+        'the device of a server-trusted bot cannot be wiped': 'Пристрій серверного бота стерти не можна.',
+        'report not found': 'Такої скарги немає.',
+        'a file scan is already running': 'Перевірка файлів уже триває.',
+        'outer accounts cannot join We': 'Зовнішніх до We додати не можна.',
+        'bots cannot join We': 'Ботів до We додати не можна.',
+        'the server admin (TAO_ADMIN_ACCOUNT_ID) cannot be outer': 'Акаунт адміністратора сервера не може бути зовнішнім.',
+        'invite not found': 'Такого запрошення немає.',
+        'a server-trusted bot cannot be frozen': 'Серверного бота не можна заморозити.',
+        'this account is the server admin (TAO_ADMIN_ACCOUNT_ID) and cannot be frozen': 'Акаунт адміністратора сервера не можна заморозити.',
+        'this account is the file vault (TAO_FILE_VAULT_ACCOUNT_ID) and cannot be frozen': 'Акаунт файлового сховища не можна заморозити.'
+      }
+    }
+  };
+
+  const lang = (() => {
+    const wanted = [...(navigator.languages || []), navigator.language || 'en'];
+    for (const tag of wanted) {
+      const base = String(tag).toLowerCase().split('-')[0];
+      if (STRINGS[base]) return base;
+    }
+    return 'en';
+  })();
+  const t = STRINGS[lang];
+  document.documentElement.lang = lang;
+  const plural = new Intl.PluralRules(lang);
+  const number = new Intl.NumberFormat(lang);
+  const day = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: 'numeric' });
+  const moment = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' });
+  const relative = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
+  const list = new Intl.ListFormat(lang, { style: 'long', type: 'conjunction' });
+  const GROUP_ORDER = ['general', 'files', 'access', 'app_lock', 'push', 'ai', 'maps', 'calls'];
+
+  const bridge = window.tao;
+  const $ = id => document.getElementById(id);
+  const ui = {
+    people: $('people'), count: $('count'), search: $('search'), status: $('status'),
+    refresh: $('refresh'), loading: $('loading'), problem: $('problem'),
+    problemText: $('problem-text'), retry: $('retry'), tabs: $('tabs'),
+    sheet: $('sheet'), sheetBody: $('sheet-body'), back: $('back'), backLabel: $('back-label')
+  };
+  let snapshot = null;
+  let tab = 'people';
+  let filter = 'all';
+  let query = '';
+  let loadingNow = null;
+  let reloadAgain = false;
+  let statusTimer = 0;
+  // What the sheet over the list shows, and the tab it was opened from:
+  // {kind: 'account', accountId, origin, parent} | {kind: 'invite', code, origin} |
+  // {kind: 'new-invite', origin}. `parent` is the card to go back to (an invitation whose uses
+  // opened this account), or null for the list.
+  let card = null;
+  // What the card asks to confirm: {kind: 'account'} | {kind: 'device', device} | {kind: 'asleep'} |
+  // {kind: 'circle'} | {kind: 'revoke'}.
+  let confirming = null;
+  // Keys of what is waiting for the server: `we:<id>`, `delete:<id>`, `device:<id>:<device>`,
+  // `asleep:<id>`, `circle:<id>`, `revoke:<code>`, `invite-create`; `progress` is the
+  // sleeping-device sweep's text.
+  const busy = new Set();
+  let progress = '';
+  // The new invitation being filled in; kept while the form is open.
+  let draft = null;
+
+  const fill = (template, values) =>
+    template.replace(/\{(\w+)\}/g, (match, key) => (key in values ? String(values[key]) : match));
+  const counted = (forms, n) => fill(forms[plural.select(n)] || forms.other, { n: number.format(n) });
+
+  function node(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined && text !== null) element.textContent = text;
+    return element;
+  }
+
+  const epochMs = value => (value < 100000000000 ? value * 1000 : value);
+
+  function ago(value) {
+    const seconds = Math.round((epochMs(value) - Date.now()) / 1000);
+    const units = [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400],
+      ['hour', 3600], ['minute', 60]];
+    for (const [unit, size] of units) {
+      if (Math.abs(seconds) >= size) return relative.format(Math.round(seconds / size), unit);
+    }
+    return relative.format(0, 'minute');
+  }
+
+  const recent = value => Math.abs(Date.now() - epochMs(value)) < 60000;
+  const seenText = value => (recent(value) ? t.seenNow : fill(t.seen, { when: ago(value) }));
+
+  function bytes(value) {
+    const count = Number(value);
+    if (!Number.isFinite(count) || count < 1024) return null;
+    const units = ['KiB', 'MiB', 'GiB', 'TiB'];
+    let size = count / 1024;
+    let unit = 0;
+    while (size >= 1024 && unit < units.length - 1) { size /= 1024; unit += 1; }
+    return `${new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(size)} ${units[unit]}`;
+  }
+
+  // A config value in seconds in the page's language, by the largest unit it is a whole number of:
+  // 3600 → "1 hour", 900 → "15 minutes"; nothing for 0.
+  function seconds(value) {
+    const count = Number(value);
+    if (!Number.isInteger(count) || count <= 0) return null;
+    for (const [unit, size] of [['day', 86400], ['hour', 3600], ['minute', 60], ['second', 1]]) {
+      if (count % size === 0) return new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: 'long' }).format(count / size);
+    }
+    return null;
+  }
+
+  function shortId(id) {
+    return id.length > 14 ? `${id.slice(0, 6)}…${id.slice(-4)}` : id;
+  }
+
+  const nameOf = account => (account.display_name || '').trim() || shortId(account.account_id);
+  const deviceName = device => (device.label || '').trim() || shortId(device.device_id);
+  const isAdmin = account => Boolean(snapshot.admin && account.account_id === snapshot.admin.account_id);
+
+  function configValue(name) {
+    const row = (snapshot.config || []).find(item => item.name === name);
+    return row ? row.value : null;
+  }
+
+  // Accounts that share a name are told apart by the start of their id, as in "Anna #4f2Kq9".
+  function sharedNames(accounts) {
+    const seen = new Map();
+    for (const account of accounts) {
+      const key = nameOf(account).toLowerCase();
+      seen.set(key, (seen.get(key) || 0) + 1);
+    }
+    return new Set([...seen].filter(([, count]) => count > 1).map(([key]) => key));
+  }
+
+  function avatar(account, large) {
+    const element = node('div', large ? 'avatar large' : 'avatar');
+    let hash = 2166136261;
+    for (const char of account.account_id) hash = Math.imul(hash ^ char.codePointAt(0), 16777619) >>> 0;
+    element.style.background = `hsl(${hash % 360} 32% 42%)`;
+    const letters = nameOf(account).split(/\s+/).filter(Boolean).slice(0, 2)
+      .map(word => String.fromCodePoint(word.codePointAt(0)).toUpperCase()).join('');
+    element.textContent = letters || '?';
+    element.setAttribute('aria-hidden', 'true');
+    return element;
+  }
+
+  function chevron() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 8 13');
+    svg.setAttribute('class', 'chevron');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'm1.5 1.5 5 5-5 5');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '2');
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    svg.append(path);
+    return svg;
+  }
+
+  // The broker's refusal in words: its {"error": ...} out of the bridge's message, in this
+  // language when it is one the page knows.
+  function errorText(error) {
+    let message = String((error && error.message) || error || '');
+    const match = message.match(/"error"\s*:\s*("(?:[^"\\]|\\.)*")/);
+    if (match) {
+      try { message = JSON.parse(match[1]); } catch (_) { /* the raw message below */ }
+    }
+    for (const [known, said] of Object.entries(t.errors)) {
+      if (message.includes(known)) return said;
+    }
+    return message || 'unknown error';
+  }
+
+  function showStatus(text, isError, lasting) {
+    clearTimeout(statusTimer);
+    ui.status.textContent = text;
+    ui.status.className = isError ? 'status error' : 'status';
+    ui.status.hidden = false;
+    statusTimer = setTimeout(() => { ui.status.hidden = true; }, lasting || (isError ? 6000 : 2600));
+  }
+
+  // Static text, once.
+  ui.refresh.title = t.refresh;
+  ui.refresh.setAttribute('aria-label', t.refresh);
+  ui.loading.textContent = t.loading;
+  ui.retry.textContent = t.retry;
+  $('tab-people').textContent = t.tabPeople;
+  $('tab-invites').textContent = t.tabInvites;
+  $('tab-server').textContent = t.tabServer;
+  $('reports-lead').innerHTML = t.reportsLead;  // translator markup only, never data
+  $('new-invite-label').textContent = t.newInvite;
+  $('active-title').textContent = t.activeInvites;
+  $('past-title').textContent = t.pastInvites;
+  $('people-lead').innerHTML = t.peopleLead;  // translator markup only, never data
+  ui.search.placeholder = t.search;
+  ui.search.setAttribute('aria-label', t.search);
+  for (const button of $('filters').querySelectorAll('button')) {
+    button.textContent = { all: t.filterAll, in: t.filterIn, out: t.filterOut }[button.dataset.filter];
+  }
+  $('bots-note').textContent = t.botsNote;
+  $('frozen-title').textContent = t.frozenTitle;
+  $('handover-title').textContent = t.handoverTitle;
+  $('handover-note').textContent = t.handoverNote;
+  $('about-title').textContent = t.about;
+  $('stats-title').textContent = t.statistics;
+  $('config-title').textContent = t.configuration;
+  $('config-note').textContent = t.configNote;
+  $('bots-title').textContent = t.bots;
+  $('files-title').textContent = t.filesTitle;
+  $('files-note').textContent = t.filesNote;
+  $('requests-title').textContent = t.requestsTitle;
+  $('requests-note').textContent = t.requestsNote;
+  $('announce-title').textContent = t.announceTitle;
+  $('announce-note').textContent = t.announceNote;
+  $('announce-text').placeholder = t.announcePlaceholder;
+
+  function problem(text, canRetry) {
+    ui.loading.hidden = true;
+    ui.problem.hidden = false;
+    ui.problemText.textContent = text;
+    ui.retry.hidden = !canRetry;
+  }
+
+  // Reads the server again. A call made while a read is under way is answered by one more read
+  // after it, and its promise settles only then: whoever awaits refresh() sees what came after.
+  function refresh() {
+    if (!bridge) { problem(t.noBridge, false); return Promise.resolve(); }
+    if (loadingNow) { reloadAgain = true; return loadingNow; }
+    ui.refresh.classList.add('spinning');
+    loadingNow = (async () => {
+      do {
+        reloadAgain = false;
+        await loadOnce();
+      } while (reloadAgain);
+    })().finally(() => {
+      loadingNow = null;
+      ui.refresh.classList.remove('spinning');
+    });
+    return loadingNow;
+  }
+
+  async function loadOnce() {
+    try {
+      const reply = await bridge.getState();
+      const state = reply && reply.state;
+      if (!state || state.kind !== 'tao-server-admin') throw new Error('not a Server Admin state');
+      snapshot = state;
+      ui.problem.hidden = true;
+      ui.loading.hidden = true;
+      render();
+    } catch (error) {
+      if (snapshot) showStatus(fill(t.loadFailed, { error: errorText(error) }), true);
+      else problem(fill(t.loadFailed, { error: errorText(error) }), true);
+    }
+  }
+
+  // Re-rendering replaces the rows; the element that had focus gets it back by its data-key.
+  function keepingFocus(draw) {
+    const active = document.activeElement;
+    const key = active && active.dataset ? active.dataset.key : null;
+    draw();
+    if (!key) return;
+    const again = document.querySelector(`[data-key="${CSS.escape(key)}"]`);
+    if (again && again !== active) again.focus();
+  }
+
+  // A broker from before invitations sends no `invites`: the page then has no Invitations tab.
+  const invitesOn = () => Array.isArray(snapshot && snapshot.invites);
+  // A broker from before reports sends no `reports`: no Reports tab then.
+  const reportsOn = () => Array.isArray(snapshot && snapshot.reports);
+  const tabsShown = () => ['people', invitesOn() ? 'invites' : null, reportsOn() ? 'reports' : null, 'server']
+    .filter(Boolean);
+  const tabName = name => ({ people: t.tabPeople, invites: t.tabInvites, reports: t.tabReports, server: t.tabServer })[name] || t.tabPeople;
+
+  function render() {
+    keepingFocus(() => {
+      ui.tabs.hidden = false;
+      const shown = tabsShown();
+      if (!shown.includes(tab)) tab = 'people';
+      for (const button of $('tablist').querySelectorAll('button')) {
+        const selected = button.dataset.tab === tab;
+        button.hidden = !shown.includes(button.dataset.tab);
+        button.setAttribute('aria-selected', String(selected));
+        button.tabIndex = selected ? 0 : -1;
+      }
+      $('panel-people').hidden = tab !== 'people';
+      $('panel-invites').hidden = tab !== 'invites';
+      $('panel-reports').hidden = tab !== 'reports';
+      $('panel-server').hidden = tab !== 'server';
+      const server = snapshot.server;
+      $('server-name').textContent = publicHost() || server.name;
+      $('server-meta').textContent = [snapshot.admin ? t.adminMeta : null, server.version,
+        server.implementation].filter(Boolean).join(' · ');
+      renderPeople();
+      renderHandOver();
+      renderFrozen();
+      if (invitesOn()) renderInvites();
+      if (reportsOn()) renderReports();
+      renderServer();
+      renderCard();
+    });
+  }
+
+  // The address people use (docs/protocol.md "The broker's public address"); the broker's name
+  // when it has none.
+  function publicHost() {
+    const value = snapshot.server && snapshot.server.public_url;
+    if (!value) return null;
+    try { return new URL(value).host; } catch (_) { return null; }
+  }
+
+  function renderPeople() {
+    const people = snapshot.people || [];
+    const members = people.filter(person => person.we_member).length;
+    const outer = people.filter(isOuter).length;
+    ui.count.textContent = [fill(t.count, { members: number.format(members), people: number.format(people.length) }),
+      outer ? fill(t.countOuter, { n: number.format(outer) }) : null].filter(Boolean).join(' · ');
+    const needle = query.trim().toLowerCase();
+    const shown = people.filter(person => {
+      if (filter === 'in' && !person.we_member) return false;
+      if (filter === 'out' && person.we_member) return false;
+      if (!needle) return true;
+      return nameOf(person).toLowerCase().includes(needle) || person.account_id.toLowerCase().includes(needle);
+    });
+    const shared = sharedNames(people);
+    const rows = shown.map(person => personRow(person, shared));
+    if (!rows.length) {
+      const text = !people.length ? t.noPeople
+        : needle ? fill(t.noMatch, { query: query.trim() })
+        : filter === 'in' ? t.noMembers : t.allMembers;
+      rows.push(node('li', 'empty', text));
+    }
+    ui.people.replaceChildren(...rows);
+  }
+
+  function nameLine(account, shared, withCircle) {
+    const name = node('div', 'name', nameOf(account));
+    if (shared && shared.has(nameOf(account).toLowerCase())) {
+      name.append(node('span', 'tag-id', `#${account.account_id.slice(0, 6)}`));
+    }
+    if (isAdmin(account)) name.append(node('span', 'badge', t.you));
+    if (withCircle && isOuter(account)) name.append(node('span', 'badge outer', t.outer));
+    if (account.frozen_at) name.append(node('span', 'badge danger', t.frozenBadge));
+    if (account.technical) name.append(node('span', 'badge muted', t.technicalBadge));
+    return name;
+  }
+
+  function personRow(person, shared) {
+    const row = node('li', 'opens');
+    const open = openButton(person, () => openCard(person.account_id, 'people'));
+    const who = node('div', 'who');
+    who.append(nameLine(person, shared));
+    const facts = [];
+    if (shared.has(nameOf(person).toLowerCase())) {
+      facts.push(fill(t.joined, { date: day.format(new Date(epochMs(person.created_at))) }));
+    }
+    if (person.device_count > 0 && person.last_seen_at) facts.push(seenText(person.last_seen_at));
+    facts.push(person.device_count > 0 ? counted(t.devices, person.device_count) : t.noDevices);
+    if (person.we_member && person.we_added_at) facts.push(fill(t.memberSince, { date: day.format(new Date(epochMs(person.we_added_at))) }));
+    // docs/protocol.md "We's signed member list": on the list, in We once the admin's app signs it.
+    if (person.we_member && person.we_signed === false) facts.push(t.unsigned);
+    who.append(node('div', 'meta', facts.join(' · ')));
+    open.append(who);
+    row.append(open, isOuter(person) ? outerPill(person, 'row') : weSwitch(person, 'row'));
+    return row;
+  }
+
+  function openButton(account, onOpen, key) {
+    const open = node('button', 'open');
+    open.type = 'button';
+    open.dataset.key = key || `open:${account.account_id}`;
+    open.addEventListener('click', onOpen);
+    open.append(avatar(account));
+    return open;
+  }
+
+  const isOuter = account => account.circle === 'outer';
+
+  function icon(paths, viewBox) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', viewBox || '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    for (const d of paths) {
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', d);
+      svg.append(path);
+    }
+    return svg;
+  }
+  const infoIcon = () => icon(['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'M12 11v5', 'M12 7.6v.1']);
+
+  // In place of the We switch: an outer account can't be in We, and this says so on hover or tap.
+  function outerPill(account, place) {
+    const why = fill(t.outerWhy, { name: nameOf(account) });
+    const pill = node('button', 'pill');
+    pill.type = 'button';
+    pill.dataset.key = `outer-${place}:${account.account_id}`;
+    pill.title = why;
+    pill.setAttribute('aria-label', `${t.circleOuter}. ${t.outerWhyShort}`);
+    pill.append(document.createTextNode(t.outer), infoIcon());
+    pill.addEventListener('click', () => showStatus(why, false, 7000));
+    return pill;
+  }
+
+  function weSwitch(person, place) {
+    const toggle = node('label', 'switch');
+    const input = node('input');
+    input.type = 'checkbox';
+    input.setAttribute('role', 'switch');
+    input.checked = Boolean(person.we_member);
+    input.disabled = busy.has(`we:${person.account_id}`);
+    input.dataset.key = `we-${place}:${person.account_id}`;
+    input.setAttribute('aria-label', fill(t.memberSwitch, { name: nameOf(person) }));
+    input.addEventListener('change', () => setMember(person, input.checked, input));
+    toggle.append(input, node('span', 'knob'));
+    return toggle;
+  }
+
+  // Runs one command; the page reads the server again afterwards, whatever the answer.
+  async function command(key, event, done, failed) {
+    if (busy.has(key)) return false;
+    busy.add(key);
+    try {
+      await bridge.sendEvent(event);
+      busy.delete(key);
+      if (done) showStatus(done, false);
+      return true;
+    } catch (error) {
+      busy.delete(key);
+      showStatus(fill(failed, { error: errorText(error) }), true);
+      return false;
+    } finally {
+      await refresh();
+    }
+  }
+
+  async function setMember(person, on, input) {
+    const key = `we:${person.account_id}`;
+    if (busy.has(key)) return;
+    input.disabled = true;
+    const ok = await command(key, { type: on ? 'we.add' : 'we.remove', account_id: person.account_id },
+      fill(on ? t.added : t.removed, { name: nameOf(person) }), t.saveFailed);
+    if (!ok && input.isConnected) {
+      input.checked = !on;
+      input.disabled = false;
+    }
+  }
+
+  // ---- The account card ----
+
+  function findAccount(accountId) {
+    for (const person of snapshot.people || []) if (person.account_id === accountId) return { account: person, bot: false };
+    for (const bot of snapshot.bots || []) if (bot.account_id === accountId) return { account: bot, bot: true };
+    return null;
+  }
+
+  function openCard(accountId, origin, parent) {
+    card = { kind: 'account', accountId, origin, parent: parent || null };
+    confirming = null;
+    progress = '';
+    render();
+    ui.back.focus();
+  }
+
+  // The key of the element that opened a card, to focus it again on the way back.
+  function openerKey(of) {
+    if (of.kind === 'invite') return `open-invite:${of.code}`;
+    if (of.kind === 'new-invite') return 'new-invite';
+    return of.parent ? `use:${of.accountId}` : `open:${of.accountId}`;
+  }
+
+  function closeCard() {
+    if (!card) return;
+    const key = openerKey(card);
+    card = card.parent || null;
+    confirming = null;
+    draft = null;
+    render();
+    const opener = document.querySelector(`[data-key="${CSS.escape(key)}"]`);
+    if (opener) opener.focus();
+    else if (card) ui.back.focus();
+  }
+
+  // What the open card shows, or null when it is gone (deleted meanwhile, say).
+  function cardSubject(of) {
+    if (of.kind === 'account') return findAccount(of.accountId);
+    if (of.kind === 'invite') return invitesOn() ? findInvite(of.code) : null;
+    return invitesOn() ? {} : null;
+  }
+
+  function renderCard() {
+    while (card && !cardSubject(card)) {
+      // Gone meanwhile: back to where it was opened from.
+      card = card.parent || null;
+      confirming = null;
+    }
+    ui.sheet.hidden = !card;
+    document.body.classList.toggle('sheet-open', Boolean(card));
+    if (!card) {
+      ui.sheetBody.replaceChildren();
+      ui.sheetBody.dataset.view = '';
+      return;
+    }
+    const parent = card.parent && card.parent.kind === 'invite' ? findInvite(card.parent.code) : null;
+    ui.backLabel.textContent = parent ? inviteName(parent) : tabName(card.origin);
+    if (card.kind === 'new-invite') { renderInviteForm(); return; }
+    ui.sheetBody.dataset.view = card.kind;
+    if (card.kind === 'invite') { ui.sheetBody.replaceChildren(...inviteCard(findInvite(card.code))); return; }
+    const { account, bot } = cardSubject(card);
+    const shared = sharedNames(bot ? snapshot.bots || [] : snapshot.people || []);
+    const title = shared.has(nameOf(account).toLowerCase())
+      ? `${nameOf(account)} #${account.account_id.slice(0, 6)}` : nameOf(account);
+    const parts = [identityBlock(account, bot, title), factsCard(account)];
+    if (account.circle) parts.push(circleCard(account, title));
+    if (!isAdmin(account)) parts.push(technicalCard(account));
+    if (!bot) parts.push(weCard(account));
+    if (!bot && mutesOn()) parts.push(...mutesSection(account));
+    parts.push(...devicesSection(account, bot));
+    if (freezeOn()) parts.push(...freezeSection(account, bot, title));
+    parts.push(...deleteSection(account, title));
+    ui.sheetBody.replaceChildren(...parts);
+  }
+
+  function identityBlock(account, bot, name) {
+    const block = node('div', 'identity');
+    block.append(avatar(account, true));
+    const title = node('div', 'title', name);
+    title.id = 'sheet-title';
+    block.append(title);
+    const badges = node('div', 'badges');
+    if (isAdmin(account)) badges.append(node('span', 'badge', t.you));
+    if (isOuter(account)) badges.append(node('span', 'badge outer', t.outer));
+    if (account.frozen_at) badges.append(node('span', 'badge danger', t.frozenBadge));
+    if (account.technical) badges.append(node('span', 'badge muted', t.technicalBadge));
+    if (bot) {
+      badges.append(node('span', 'badge', t.bot));
+      badges.append(node('span', 'badge', account.server_trusted ? t.serverTrusted : t.endToEnd));
+    }
+    if (badges.childElementCount) block.append(badges);
+    return block;
+  }
+
+  // ---- Circles ----
+
+  function aiLimitOuter() {
+    const value = Number(configValue('TAO_AI_DAILY_LIMIT_OUTER'));
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  }
+  const outerLimits = () => (aiLimitOuter() ? counted(t.outerLimitsAi, aiLimitOuter()) : t.outerLimits);
+  const circleNote = circle => (circle === 'outer' ? `${t.circleOuterNote} ${outerLimits()}` : t.circleMemberNote);
+
+  // Two buttons, Member and Outer, the pressed one the circle in effect.
+  function circleControl(current, keyPrefix, disabled, choose) {
+    const group = node('div', 'segmented small');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', t.circle);
+    for (const value of ['member', 'outer']) {
+      const button = node('button', null, value === 'member' ? t.circleMember : t.circleOuter);
+      button.type = 'button';
+      button.dataset.key = `${keyPrefix}:${value}`;
+      button.dataset.circle = value;
+      button.setAttribute('aria-pressed', String(current === value));
+      button.disabled = disabled;
+      button.addEventListener('click', () => choose(value));
+      group.append(button);
+    }
+    return group;
+  }
+
+  function circleCard(account, name) {
+    const box = node('div', 'card');
+    box.style.marginTop = '14px';
+    const key = `circle:${account.account_id}`;
+    const line = node('div', 'row-line');
+    line.append(node('div', 'grow', t.circle),
+      circleControl(account.circle, key, isAdmin(account) || busy.has(key), circle => setCircle(account, circle, false)));
+    box.append(line);
+    if (confirming && confirming.kind === 'circle') {
+      box.append(confirmPanel(fill(t.circleOuterAsk, { name }), [fill(t.circleOuterWe, { name }), outerLimits()],
+        t.makeOuter, key, () => setCircle(account, 'outer', true)));
+    } else {
+      box.append(node('div', 'card-note', isAdmin(account) ? t.circleAdmin : circleNote(account.circle)));
+    }
+    return box;
+  }
+
+  // ---- Technical accounts (docs/protocol.md "Technical accounts") ----
+
+  function technicalCard(account) {
+    const box = node('div', 'card');
+    box.style.marginTop = '14px';
+    const key = `technical:${account.account_id}`;
+    const group = node('div', 'segmented small');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', t.technical);
+    for (const value of [false, true]) {
+      const button = node('button', null, value ? t.technicalOn : t.technicalOff);
+      button.type = 'button';
+      button.dataset.key = `${key}:${value}`;
+      button.setAttribute('aria-pressed', String(Boolean(account.technical) === value));
+      button.disabled = busy.has(key);
+      button.addEventListener('click', () => setTechnical(account, value));
+      group.append(button);
+    }
+    const line = node('div', 'row-line');
+    line.append(node('div', 'grow', t.technical), group);
+    box.append(line, node('div', 'card-note', t.technicalNote));
+    return box;
+  }
+
+  async function setTechnical(account, technical) {
+    if (Boolean(account.technical) === technical) return;
+    const key = `technical:${account.account_id}`;
+    const pending = command(key, { type: 'technical.set', account_id: account.account_id, technical },
+      fill(technical ? t.nowTechnical : t.nowNotTechnical, { name: nameOf(account) }), t.technicalFailed);
+    render();
+    await pending;
+    render();
+  }
+
+  // Making a member of We outer takes it out of We, so that is asked first.
+  async function setCircle(account, circle, confirmed) {
+    if (account.circle === circle && !confirmed) return;
+    if (circle === 'outer' && account.we_member && !confirmed) {
+      ask({ kind: 'circle' }, `circle:${account.account_id}`);
+      return;
+    }
+    const key = `circle:${account.account_id}`;
+    const done = circle === 'member' ? t.nowMember : account.we_member ? t.nowOuterWe : t.nowOuter;
+    const pending = command(key, { type: 'circle.set', account_id: account.account_id, circle },
+      fill(done, { name: nameOf(account) }), t.circleFailed);
+    render();
+    if (await pending) confirming = null;
+    render();
+  }
+
+  function factsCard(account) {
+    const facts = [];
+    const id = fact(t.accountId, node('span', 'mono', account.account_id));
+    id.className = 'stacked';
+    facts.push(id);
+    facts.push(fact(t.created, day.format(new Date(epochMs(account.created_at)))));
+    const online = (account.devices || []).some(device => device.online);
+    const seen = account.last_seen_at;
+    facts.push(fact(t.lastActive, online ? t.online
+      : !seen ? t.never : recent(seen) ? t.justNow : ago(seen)));
+    facts.push(fact(t.contacts, number.format(account.contact_count || 0)));
+    facts.push(fact(t.contactOf, number.format(account.contact_of_count || 0)));
+    facts.push(fact(t.messages, number.format(account.message_count || 0)));
+    const size = bytes(account.file_bytes);
+    facts.push(fact(t.files, size ? `${number.format(account.file_count || 0)} · ${size}` : number.format(account.file_count || 0)));
+    const box = node('div', 'card');
+    const dl = node('dl', 'facts');
+    dl.append(...facts);
+    box.append(dl);
+    return box;
+  }
+
+  function weCard(person) {
+    const box = node('div', 'card');
+    box.style.marginTop = '14px';
+    const line = node('div', 'row-line');
+    const label = node('div', 'grow', t.inWe);
+    line.append(label, isOuter(person) ? outerPill(person, 'card') : weSwitch(person, 'card'));
+    box.append(line);
+    if (isOuter(person)) box.append(node('div', 'card-note', t.outerWhyShort + '.'));
+    return box;
+  }
+
+  function devicesSection(account, bot) {
+    const devices = account.devices || [];
+    const title = node('h2', null, devices.length ? `${t.devicesTitle} · ${number.format(devices.length)}` : t.devicesTitle);
+    const box = node('div', 'card');
+    const trusted = bot && account.server_trusted;
+    if (!devices.length) box.append(node('div', 'empty', t.noDevicesHere));
+    for (const device of devices) box.append(deviceRow(account, device, trusted, bot));
+    const parts = [title, box];
+    const asleep = sleepingDevices(account, trusted);
+    if (asleep.length > 1) {
+      const sweep = node('div', 'card');
+      sweep.style.marginTop = '10px';
+      if (confirming && confirming.kind === 'asleep') {
+        sweep.append(confirmPanel(counted(t.removeAsleepAsk, asleep.length), [t.removeAsleepNote],
+          t.confirmRemove, `asleep:${account.account_id}`, () => removeSleeping(account, asleep)));
+      } else {
+        const button = node('button', 'wide-button', progress && busy.has(`asleep:${account.account_id}`)
+          ? progress : fill(t.removeAsleep, { n: number.format(asleep.length) }));
+        button.type = 'button';
+        button.dataset.key = `asleep:${account.account_id}`;
+        button.disabled = busy.has(`asleep:${account.account_id}`);
+        button.addEventListener('click', () => ask({ kind: 'asleep' }, `asleep:${account.account_id}`));
+        sweep.append(button);
+      }
+      parts.push(sweep);
+    }
+    const erasable = devices.filter(device => !device.wipe && !isViewer(account, device));
+    if (wipeOn() && !trusted && erasable.length) {
+      const all = node('div', 'card');
+      all.style.marginTop = '10px';
+      const key = `wipe-all:${account.account_id}`;
+      if (confirming && confirming.kind === 'wipe-all') {
+        all.append(confirmPanel(fill(t.eraseAllAsk, { name: nameOf(account) }), [t.eraseAllNote],
+          t.confirmEraseAll, key, () => wipeAllDevices(account)));
+      } else {
+        const button = node('button', 'wide-button', busy.has(key) ? t.erasing : t.eraseAll);
+        button.type = 'button';
+        button.dataset.key = key;
+        button.disabled = busy.has(key);
+        button.addEventListener('click', () => ask({ kind: 'wipe-all' }, key));
+        all.append(button);
+      }
+      parts.push(all);
+    }
+    const erased = account.wiped_devices || [];
+    if (erased.length) {
+      parts.push(node('h2', null, t.erasedTitle));
+      const box = node('div', 'card');
+      for (const device of erased) {
+        const row = node('div', 'device');
+        const grow = node('div', 'grow');
+        grow.append(node('div', 'device-name', deviceName(device)));
+        grow.append(node('div', 'meta', [fill(t.erasedOn, { date: day.format(new Date(epochMs(device.acknowledged_at))) }),
+          t.wipeBy[device.by] || device.by].join(' · ')));
+        grow.append(node('div', 'device-id', device.device_id));
+        row.append(grow);
+        box.append(row);
+      }
+      parts.push(box);
+    }
+    if (trusted) parts.push(node('p', 'note', t.trustedDevice));
+    return parts;
+  }
+
+  const isViewer = (account, device) => isAdmin(account) && device.device_id === snapshot.viewer_device_id;
+
+  function sleepingDevices(account, trusted) {
+    if (trusted) return [];
+    return (account.devices || []).filter(device => device.dormant && !device.online && !isViewer(account, device));
+  }
+
+  function deviceRow(account, device, trusted, bot) {
+    const row = node('div', 'device');
+    const grow = node('div', 'grow');
+    const name = node('div', 'device-name', deviceName(device));
+    if (isViewer(account, device)) name.append(node('span', 'badge', t.thisDevice));
+    if (device.push) name.append(node('span', 'mini-chip', device.push === 'fcm' ? 'FCM' : device.push === 'apns' ? 'APNs' : device.push));
+    grow.append(name);
+    const meta = node('div', 'meta');
+    if (device.online) {
+      meta.append(node('span', 'dot'), document.createTextNode(t.online));
+    } else {
+      const facts = [];
+      if (device.dormant) facts.push(t.asleep);
+      if (device.last_seen_at) facts.push(seenText(device.last_seen_at));
+      if (device.request_canon) facts.push(fill(t.deviceRequests, { canon: device.request_canon }));
+      facts.push(fill(t.deviceAdded, { date: day.format(new Date(epochMs(device.created_at))) }));
+      meta.textContent = facts.join(' · ');
+    }
+    grow.append(meta);
+    // docs/protocol.md "Remote wipe": a device ordered to erase itself waits for it; nothing more is
+    // offered for it, since an erase cannot be withdrawn.
+    if (device.wipe) {
+      grow.append(node('div', 'meta wiping', fill(t.wipePending, { when: moment.format(new Date(epochMs(device.wipe.ordered_at))) })));
+    }
+    grow.append(node('div', 'device-id', device.device_id));
+    if (!bot && !device.wipe && appLockExemptOn()) grow.append(appLockExemptLine(account, device));
+    const key = `device:${account.account_id}:${device.device_id}`;
+    const wipeKey = `wipe:${account.account_id}:${device.device_id}`;
+    const asking = confirming && confirming.device === device.device_id
+      && (confirming.kind === 'device' || confirming.kind === 'wipe');
+    if (asking && confirming.kind === 'device') {
+      grow.append(confirmPanel(fill(t.removeDeviceAsk, { device: deviceName(device), name: nameOf(account) }),
+        [t.removeDeviceNote], t.confirmRemove, key, () => removeDevice(account, device)));
+    }
+    if (asking && confirming.kind === 'wipe') {
+      grow.append(confirmPanel(fill(t.eraseDeviceAsk, { device: deviceName(device), name: nameOf(account) }),
+        [t.eraseDeviceNote], t.confirmErase, wipeKey, () => wipeDevice(account, device)));
+    }
+    row.append(grow);
+    if (!trusted && !isViewer(account, device) && !device.wipe && !asking) {
+      const actions = node('div', 'device-actions');
+      if (wipeOn()) {
+        const erase = node('button', 'text-button', busy.has(wipeKey) ? t.erasing : t.erase);
+        erase.type = 'button';
+        erase.dataset.key = wipeKey;
+        erase.disabled = busy.has(wipeKey) || busy.has(key);
+        erase.setAttribute('aria-label', fill(t.eraseDevice, { device: deviceName(device) }));
+        erase.addEventListener('click', () => ask({ kind: 'wipe', device: device.device_id }, wipeKey));
+        actions.append(erase);
+      }
+      const remove = node('button', 'text-button', t.remove);
+      remove.type = 'button';
+      remove.dataset.key = key;
+      remove.disabled = busy.has(key) || busy.has(wipeKey) || busy.has(`asleep:${account.account_id}`);
+      remove.setAttribute('aria-label', fill(t.removeDevice, { device: deviceName(device) }));
+      remove.addEventListener('click', () => ask({ kind: 'device', device: device.device_id }, key));
+      actions.append(remove);
+      row.append(actions);
+    }
+    return row;
+  }
+
+  // ---- Muted chats (docs/protocol.md "Muted chats") ----
+
+  // A broker from before mutes does not list `chat-mute`: no section then.
+  const mutesOn = () => ((snapshot && snapshot.server && snapshot.server.capabilities) || []).includes('chat-mute');
+  // What is chosen on the open card; a render builds the controls again from it.
+  let muteDraft = { accountId: '', chatId: '', length: 'hour' };
+
+  // Every chat the person can have: We, their groups, and the other people and bots of this server.
+  function muteChoices(account) {
+    const named = other => ({ id: other.account_id, name: nameOf(other) });
+    const others = [...snapshot.people || [], ...snapshot.bots || []]
+      .filter(other => other.account_id !== account.account_id).map(named)
+      .sort((a, b) => a.name.localeCompare(b.name, lang));
+    const shared = new Set(others.map(other => other.name).filter((name, at, all) => all.indexOf(name) !== at));
+    return [...account.we_member ? [{ id: 'we', name: 'We' }] : [],
+      ...(account.group_chats || []).map(chat => ({ id: chat.chat_id, name: chat.title })),
+      ...others.map(other => (shared.has(other.name) ? { ...other, name: `${other.name} #${other.id.slice(0, 6)}` } : other))];
+  }
+
+  const mutedName = mute => (mute.chat_id === 'we' ? 'We' : mute.name || `#${mute.chat_id.slice(0, 6)}`);
+
+  // The end of the mute, as the clients count it: "until morning" is the next 08:00 of this device.
+  function muteEnd(length) {
+    if (length === 'forever') return { forever: true };
+    if (length === 'hour') return { until_ms: Date.now() + 3600000 };
+    const morning = new Date();
+    morning.setHours(8, 0, 0, 0);
+    if (morning.getTime() <= Date.now()) morning.setDate(morning.getDate() + 1);
+    return { until_ms: morning.getTime() };
+  }
+
+  function mutesSection(account) {
+    if (muteDraft.accountId !== account.account_id) muteDraft = { accountId: account.account_id, chatId: '', length: 'hour' };
+    const box = node('div', 'card');
+    // One that ended since the snapshot was made is no mute any more.
+    const mutes = (account.mutes || []).filter(mute => mute.forever || mute.until_ms > Date.now());
+    if (!mutes.length) box.append(node('div', 'empty', t.mutesNone));
+    for (const mute of mutes) box.append(muteRow(account, mute));
+
+    const add = node('div', 'card');
+    add.style.marginTop = '10px';
+    const key = `mute:${account.account_id}`;
+    const select = node('select', 'select');
+    select.dataset.key = `${key}:chat`;
+    select.setAttribute('aria-label', t.muteChat);
+    const choices = [{ id: '', name: t.muteChoose }, ...muteChoices(account)];
+    for (const choice of choices) {
+      const option = node('option', null, choice.name);
+      option.value = choice.id;
+      select.append(option);
+    }
+    if (!choices.some(choice => choice.id === muteDraft.chatId)) muteDraft.chatId = '';
+    select.value = muteDraft.chatId;
+    select.disabled = busy.has(key);
+    const chatLine = node('div', 'row-line');
+    chatLine.append(node('div', 'grow', t.muteChat), select);
+
+    const group = node('div', 'segmented small');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', t.muteFor);
+    for (const [length, label] of [['hour', t.muteHour], ['morning', t.muteMorning], ['forever', t.muteAlways]]) {
+      const button = node('button', null, label);
+      button.type = 'button';
+      button.dataset.key = `${key}:${length}`;
+      button.setAttribute('aria-pressed', String(muteDraft.length === length));
+      button.disabled = busy.has(key);
+      button.addEventListener('click', () => { muteDraft.length = length; render(); });
+      group.append(button);
+    }
+    const lengthLine = node('div', 'row-line');
+    lengthLine.append(group);
+
+    const button = node('button', 'wide-button plain', t.muteButton);
+    button.type = 'button';
+    button.dataset.key = key;
+    button.disabled = busy.has(key) || !muteDraft.chatId;
+    select.addEventListener('change', () => {
+      muteDraft.chatId = select.value;
+      button.disabled = busy.has(key) || !muteDraft.chatId;
+    });
+    button.addEventListener('click', () => {
+      const chosen = choices.find(choice => choice.id === muteDraft.chatId);
+      if (chosen && chosen.id) setMute(account, chosen.id, chosen.name, muteEnd(muteDraft.length), key);
+    });
+    add.append(chatLine, lengthLine, button, node('div', 'card-note', t.mutesNote));
+    return [node('h2', null, t.mutesTitle), box, add];
+  }
+
+  function muteRow(account, mute) {
+    const row = node('div', 'device');
+    const grow = node('div', 'grow');
+    grow.append(node('div', 'device-name', mutedName(mute)));
+    grow.append(node('div', 'meta', [
+      mute.forever ? t.muteForever : fill(t.muteUntil, { when: moment.format(new Date(mute.until_ms)) }),
+      mute.set_by === 'admin' ? t.muteByAdmin : t.muteByAccount,
+    ].join(' · ')));
+    const key = `unmute:${account.account_id}:${mute.chat_id}`;
+    const button = node('button', 'text-button plain', t.unmute);
+    button.type = 'button';
+    button.dataset.key = key;
+    button.disabled = busy.has(key);
+    button.setAttribute('aria-label', fill(t.unmuteChat, { chat: mutedName(mute) }));
+    button.addEventListener('click', () => setMute(account, mute.chat_id, mutedName(mute), null, key));
+    const actions = node('div', 'device-actions');
+    actions.append(button);
+    row.append(grow, actions);
+    return row;
+  }
+
+  // `end` is null to unmute.
+  async function setMute(account, chatId, chat, end, key) {
+    const pending = command(key,
+      { type: end ? 'chat.mute' : 'chat.unmute', account_id: account.account_id, chat_id: chatId, ...end },
+      fill(end ? t.muteDone : t.unmuteDone, { chat, name: nameOf(account) }), t.muteFailed);
+    render();
+    if (await pending && end) muteDraft.chatId = '';
+    render();
+  }
+
+  // ---- Devices that do not lock (docs/protocol.md "App lock interval") ----
+
+  // A broker from before the exemption does not list `app-lock-exempt`: no switch then.
+  const appLockExemptOn = () => ((snapshot && snapshot.server && snapshot.server.capabilities) || []).includes('app-lock-exempt');
+
+  function appLockExemptLine(account, device) {
+    const key = `app-lock:${account.account_id}:${device.device_id}`;
+    const toggle = node('label', 'switch');
+    const input = node('input');
+    input.type = 'checkbox';
+    input.setAttribute('role', 'switch');
+    input.checked = Boolean(device.app_lock_exempt);
+    input.disabled = busy.has(key);
+    input.dataset.key = key;
+    input.setAttribute('aria-label', fill(t.appLockExemptSwitch, { device: deviceName(device) }));
+    input.addEventListener('change', () => setAppLockExempt(account, device, input.checked, input));
+    toggle.append(input, node('span', 'knob'));
+    const line = node('div', 'row-line');
+    line.style.marginTop = '8px';
+    line.append(node('div', 'grow', t.appLockExempt), toggle);
+    const box = node('div');
+    box.append(line, node('div', 'card-note', t.appLockExemptNote));
+    return box;
+  }
+
+  async function setAppLockExempt(account, device, exempt, input) {
+    const key = `app-lock:${account.account_id}:${device.device_id}`;
+    if (busy.has(key)) return;
+    input.disabled = true;
+    const ok = await command(key,
+      { type: 'device.app_lock', account_id: account.account_id, device_id: device.device_id, exempt },
+      fill(exempt ? t.appLockExemptOn : t.appLockExemptOff, { device: deviceName(device) }), t.appLockExemptFailed);
+    if (!ok && input.isConnected) {
+      input.checked = !exempt;
+      input.disabled = false;
+    }
+  }
+
+  // A broker from before remote wipe does not list `device-wipe`: no Erase then.
+  const wipeOn = () => ((snapshot && snapshot.server && snapshot.server.capabilities) || []).includes('device-wipe');
+
+  async function wipeDevice(account, device) {
+    const key = `wipe:${account.account_id}:${device.device_id}`;
+    const pending = command(key, { type: 'device.wipe', account_id: account.account_id, device_id: device.device_id },
+      t.eraseOrdered, t.eraseFailed);
+    render();
+    if (await pending) confirming = null;
+    render();
+  }
+
+  async function wipeAllDevices(account) {
+    const key = `wipe-all:${account.account_id}`;
+    const pending = command(key, { type: 'device.wipe', account_id: account.account_id, all_devices: true },
+      t.eraseAllOrdered, t.eraseFailed);
+    render();
+    if (await pending) confirming = null;
+    render();
+  }
+
+  // ---- Frozen accounts (docs/protocol.md "Frozen accounts") ----
+
+  // A broker from before frozen accounts does not list `account-freeze`: no Freeze then.
+  const freezeOn = () => ((snapshot && snapshot.server && snapshot.server.capabilities) || []).includes('account-freeze');
+  const frozenOn = account => fill(t.frozenOn, { date: moment.format(new Date(epochMs(account.frozen_at))) });
+
+  // Why the broker would refuse to freeze this account, or null when it may.
+  function unfreezable(account, bot) {
+    if (isAdmin(account)) return t.freezeAdmin;
+    if (account.account_id === configValue('TAO_FILE_VAULT_ACCOUNT_ID')) return t.freezeVault;
+    if (bot && account.server_trusted) return t.freezeTrusted;
+    return null;
+  }
+
+  function unfreezeButton(account, place) {
+    const key = `unfreeze:${account.account_id}`;
+    const button = node('button', place === 'row' ? 'text-button plain' : 'wide-button plain', busy.has(key) ? t.unfreezing : t.unfreeze);
+    button.type = 'button';
+    button.dataset.key = `${key}:${place}`;
+    button.disabled = busy.has(key);
+    button.addEventListener('click', () => unfreezeAccount(account));
+    return button;
+  }
+
+  // People › Frozen accounts: people and bots alike, each with Unfreeze; hidden while there are none.
+  // docs/protocol.md "Handing over to a new admin": what an earlier admin signed and has not handed
+  // over yet. Its TaoS does the hand-over; this page only shows what waits.
+  function renderHandOver() {
+    const pending = snapshot.hand_over || {};
+    const chats = [...(pending.we ? [pending.we] : []), ...(pending.groups || [])];
+    $('handover-section').hidden = !chats.length;
+    $('handover').replaceChildren(...chats.map(chat => {
+      const row = node('li');
+      const who = node('div', 'who');
+      who.append(node('div', 'name', chat.chat_id === 'we' ? t.handoverWe : chat.title));
+      const by = chat.admin_display_name || shortId(chat.admin_account_id);
+      who.append(node('div', 'meta', chat.admin_deleted ? t.handoverGone
+        : fill(t.handoverFrom, { name: `${by} #${chat.admin_account_id.slice(0, 6)}`, revision: number.format(chat.revision) })));
+      row.append(who);
+      return row;
+    }));
+  }
+
+  function renderFrozen() {
+    const frozen = [...(snapshot.people || []), ...(snapshot.bots || [])].filter(account => account.frozen_at);
+    $('frozen-section').hidden = !freezeOn() || !frozen.length;
+    const shared = sharedNames(frozen);
+    $('frozen').replaceChildren(...frozen.map(account => {
+      const row = node('li', 'opens');
+      const bot = (snapshot.bots || []).includes(account);
+      const open = openButton(account, () => openCard(account.account_id, bot ? 'server' : 'people'), `open-frozen:${account.account_id}`);
+      const who = node('div', 'who');
+      who.append(node('div', 'name', nameOf(account)));
+      if (shared.has(nameOf(account).toLowerCase())) who.firstChild.append(node('span', 'tag-id', `#${account.account_id.slice(0, 6)}`));
+      who.append(node('div', 'meta', [bot ? t.bot : null, frozenOn(account)].filter(Boolean).join(' · ')));
+      open.append(who);
+      row.append(open, unfreezeButton(account, 'row'));
+      return row;
+    }));
+  }
+
+  function freezeSection(account, bot, name) {
+    const title = node('h2', null, t.freezeTitle);
+    const why = unfreezable(account, bot);
+    if (why) return [title, node('p', 'note', why)];
+    const box = node('div', 'card');
+    const key = `freeze:${account.account_id}`;
+    if (account.frozen_at) {
+      const note = node('div', 'card-note', `${frozenOn(account)}. ${t.frozenCardNote}`);
+      note.style.margin = '0';
+      note.style.paddingTop = '11px';
+      box.append(note);
+      box.append(unfreezeButton(account, 'card'));
+    } else if (confirming && confirming.kind === 'freeze') {
+      box.append(confirmPanel(fill(t.freezeAsk, { name }), [t.freezeNote], t.confirmFreeze, key,
+        () => freezeAccount(account)));
+    } else {
+      const button = node('button', 'wide-button', busy.has(key) ? t.freezing : t.freezeButton);
+      button.type = 'button';
+      button.dataset.key = key;
+      button.disabled = busy.has(key);
+      button.addEventListener('click', () => ask({ kind: 'freeze' }, key));
+      box.append(button);
+    }
+    return [title, box];
+  }
+
+  async function freezeAccount(account) {
+    const key = `freeze:${account.account_id}`;
+    const pending = command(key, { type: 'account.freeze', account_id: account.account_id },
+      fill(t.frozenDone, { name: nameOf(account) }), t.freezeFailed);
+    render();
+    if (await pending) confirming = null;
+    render();
+  }
+
+  async function unfreezeAccount(account) {
+    const key = `unfreeze:${account.account_id}`;
+    const pending = command(key, { type: 'account.unfreeze', account_id: account.account_id },
+      fill(t.unfrozenDone, { name: nameOf(account) }), t.unfreezeFailed);
+    render();
+    await pending;
+    render();
+  }
+
+  function deleteSection(account, name) {
+    const title = node('h2', null, t.deleteTitle);
+    if (isAdmin(account)) return [title, node('p', 'note', t.protectedAdmin)];
+    if (account.account_id === configValue('TAO_FILE_VAULT_ACCOUNT_ID')) return [title, node('p', 'note', t.protectedVault)];
+    const box = node('div', 'card');
+    const key = `delete:${account.account_id}`;
+    if (confirming && confirming.kind === 'account') {
+      const lines = [];
+      const kept = [];
+      if (account.contact_count) kept.push(counted(t.count_contacts, account.contact_count));
+      if (account.message_count) kept.push(counted(t.count_messages, account.message_count));
+      if (account.file_count) {
+        const size = bytes(account.file_bytes);
+        kept.push(counted(t.count_files, account.file_count) + (size ? ` (${size})` : ''));
+      }
+      lines.push(fill(t.deleteWith, { list: list.format([t.profileOnly, ...kept]) }));
+      if (account.contact_of_count) lines.push(fill(t.deleteContactOf, { people: counted(t.count_people, account.contact_of_count) }));
+      lines.push(t.deleteFinal);
+      box.append(confirmPanel(fill(t.deleteAsk, { name }), lines, t.confirmDelete, key,
+        () => deleteAccount(account)));
+    } else {
+      const button = node('button', 'wide-button', busy.has(key) ? t.deleting : t.deleteButton);
+      button.type = 'button';
+      button.dataset.key = key;
+      button.disabled = busy.has(key);
+      button.addEventListener('click', () => ask({ kind: 'account' }, key));
+      box.append(button);
+    }
+    return [title, box];
+  }
+
+  function confirmPanel(question, lines, action, key, run) {
+    const panel = node('div', 'confirm');
+    panel.setAttribute('role', 'group');
+    panel.append(node('p', 'strong', question));
+    for (const line of lines) panel.append(node('p', null, line));
+    const actions = node('div', 'actions');
+    const cancel = node('button', null, t.cancel);
+    cancel.type = 'button';
+    cancel.dataset.key = `cancel:${key}`;
+    cancel.disabled = busy.has(key);
+    cancel.addEventListener('click', () => { confirming = null; render(); });
+    const go = node('button', 'danger', busy.has(key) ? (action === t.confirmDelete ? t.deleting : progress || action) : action);
+    go.type = 'button';
+    go.dataset.key = `confirm:${key}`;
+    go.disabled = busy.has(key);
+    go.addEventListener('click', run);
+    actions.append(cancel, go);
+    panel.append(actions);
+    return panel;
+  }
+
+  // Shows what `what` asks to confirm, its confirming button focused: `key` is the action's key.
+  function ask(what, key) {
+    confirming = what;
+    render();
+    const go = document.querySelector(`[data-key="${CSS.escape(`confirm:${key}`)}"]`);
+    if (go) go.focus();
+  }
+
+  async function deleteAccount(account) {
+    const key = `delete:${account.account_id}`;
+    const pending = command(key, { type: 'account.delete', account_id: account.account_id },
+      fill(t.deleted, { name: nameOf(account) }), t.deleteFailed);
+    render();
+    if (await pending) confirming = null;
+    render();
+  }
+
+  async function removeDevice(account, device) {
+    const key = `device:${account.account_id}:${device.device_id}`;
+    const pending = command(key, { type: 'device.remove', account_id: account.account_id, device_id: device.device_id },
+      fill(t.deviceRemoved, { device: deviceName(device) }), t.removeFailed);
+    render();
+    if (await pending) confirming = null;
+    render();
+  }
+
+  // One command per device, so each is kept as its own record; it stops at the first refusal.
+  async function removeSleeping(account, devices) {
+    const key = `asleep:${account.account_id}`;
+    if (busy.has(key)) return;
+    busy.add(key);
+    confirming = null;
+    let done = 0;
+    try {
+      for (const device of devices) {
+        progress = fill(t.removing, { done: number.format(done + 1), n: number.format(devices.length) });
+        render();
+        await bridge.sendEvent({ type: 'device.remove', account_id: account.account_id, device_id: device.device_id });
+        done += 1;
+      }
+      showStatus(counted(t.asleepRemoved, done), false);
+    } catch (error) {
+      showStatus(fill(t.removeFailed, { error: errorText(error) }), true);
+    } finally {
+      busy.delete(key);
+      progress = '';
+      await refresh();
+    }
+  }
+
+  // ---- Reports (docs/protocol.md "Reports") ----
+
+  function reportName(account) {
+    if (account.deleted) return `${shortId(account.account_id)} (${t.deletedAccount})`;
+    return nameOf(account);
+  }
+
+  function renderReports() {
+    const open = Number(snapshot.reports_open) || 0;
+    $('tab-reports').textContent = open ? `${t.tabReports} · ${number.format(open)}` : t.tabReports;
+    const cards = snapshot.reports.map(report => {
+      const card = node('div', 'card report');
+      const head = node('div', 'report-head');
+      head.append(node('div', 'name', fill(t.reportFromAbout,
+        { reporter: reportName(report.reporter), reported: reportName(report.reported) })));
+      const meta = [t.reasons[report.reason] || report.reason,
+        moment.format(new Date(epochMs(report.created_at)))];
+      if (report.mini_app) meta.push(fill(t.reportApp, { title: report.mini_app.title || shortId(report.mini_app.instance_id) }));
+      head.append(node('div', 'meta', meta.join(' · ')));
+      if (report.reported.frozen) head.firstChild.append(node('span', 'badge danger', t.reportFrozen));
+      card.append(head);
+      if (report.comment) card.append(node('p', 'report-comment', report.comment));
+      const messages = node('ul', 'report-messages');
+      for (const message of report.messages || []) {
+        const item = node('li', message.verified ? 'verified' : null);
+        if (message.text) item.append(node('div', 'text', message.text));
+        const facts = [message.verified ? t.verified : t.unverified];
+        if (message.sent_at) facts.push(moment.format(new Date(epochMs(message.sent_at))));
+        for (const attachment of message.attachments || []) {
+          facts.push(`📎 ${attachment.filename || attachment.kind}${attachment.mime_type ? ` (${attachment.mime_type})` : ''}`);
+        }
+        item.append(node('div', 'meta', facts.join(' · ')));
+        messages.append(item);
+      }
+      if (!(report.messages || []).length) card.append(node('p', 'card-note', t.noReportMessages));
+      else card.append(messages);
+      const key = `report:${report.report_id}`;
+      const resolve = node('button', 'wide-button plain', busy.has(key) ? t.resolvingReport : t.resolveReport);
+      resolve.type = 'button';
+      resolve.disabled = busy.has(key);
+      resolve.dataset.key = key;
+      resolve.addEventListener('click', async () => {
+        const pending = command(key, { type: 'report.resolve', report_id: report.report_id }, t.reportResolved, t.resolveFailed);
+        render();
+        await pending;
+        render();
+      });
+      card.append(resolve);
+      // docs/protocol.md "Frozen accounts": resolving can freeze the reported account, after a question.
+      const reported = findAccount(report.reported.account_id);
+      if (freezeOn() && reported && !report.reported.frozen && !unfreezable(reported.account, reported.bot)) {
+        const freezeKey = `report-freeze:${report.report_id}`;
+        if (confirming && confirming.kind === 'report-freeze' && confirming.report === report.report_id) {
+          card.append(confirmPanel(fill(t.freezeAsk, { name: reportName(report.reported) }), [t.freezeNote],
+            t.confirmFreeze, freezeKey, async () => {
+              const pending = command(freezeKey, { type: 'report.resolve', report_id: report.report_id, action: 'frozen' },
+                t.reportFrozenDone, t.freezeFailed);
+              render();
+              if (await pending) confirming = null;
+              render();
+            }));
+        } else {
+          const freeze = node('button', 'wide-button', busy.has(freezeKey) ? t.freezing : t.reportFreeze);
+          freeze.type = 'button';
+          freeze.disabled = busy.has(freezeKey) || busy.has(key);
+          freeze.dataset.key = freezeKey;
+          freeze.addEventListener('click', () => ask({ kind: 'report-freeze', report: report.report_id }, freezeKey));
+          card.append(freeze);
+        }
+      }
+      return card;
+    });
+    if (!cards.length) {
+      const empty = node('div', 'card');
+      empty.append(node('div', 'empty', t.noReports));
+      cards.push(empty);
+    }
+    $('reports').replaceChildren(...cards);
+    const note = $('reports-note');
+    note.hidden = open <= snapshot.reports.length;
+    note.textContent = fill(t.reportsShown, { shown: number.format(snapshot.reports.length), n: number.format(open) });
+  }
+
+  // ---- Invitations ----
+  // sendEvent() resolves without the command's result, so a new invitation's code and links come
+  // from the snapshot read after it (`invites`, newest first).
+
+  const findInvite = code => (snapshot.invites || []).find(invite => invite.code === code) || null;
+  const inviteName = invite => (invite.label || '').trim() || t.invitation;
+  const TICKET = ['M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v3a2.5 2.5 0 0 0 0 5v3a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-3a2.5 2.5 0 0 0 0-5Z',
+    'M14.5 8.5v1M14.5 11.5v1M14.5 14.5v1'];
+
+  // The broker's status, or the same rules on an older snapshot; one that ran out since the
+  // snapshot was read counts as expired.
+  function inviteStatus(invite) {
+    let status = invite.status;
+    if (!status) {
+      status = invite.revoked_at ? 'revoked' : (invite.use_count || 0) >= (invite.max_uses || 1) ? 'used'
+        : epochMs(invite.expires_at) <= Date.now() ? 'expired' : 'active';
+    }
+    if (status === 'active' && epochMs(invite.expires_at) <= Date.now()) status = 'expired';
+    return status;
+  }
+
+  function ticketIcon(status, large) {
+    const element = node('div', `avatar ticket${large ? ' large' : ''}${status === 'active' ? '' : ' past'}`);
+    element.setAttribute('aria-hidden', 'true');
+    element.append(icon(TICKET));
+    return element;
+  }
+
+  const circleBadge = circle => node('span', circle === 'outer' ? 'badge outer' : 'badge', circle === 'outer' ? t.outer : t.member);
+  const statusBadge = status => node('span', status === 'active' ? 'badge' : status === 'revoked' ? 'badge danger' : 'badge muted', t.status[status] || status);
+
+  function renderInvites() {
+    $('invites-lead').innerHTML = snapshot.registration === 'invite' ? t.invitesLeadInvite : t.invitesLeadOpen;  // translator markup only
+    const invites = snapshot.invites;
+    const active = invites.filter(invite => inviteStatus(invite) === 'active');
+    const past = invites.filter(invite => inviteStatus(invite) !== 'active');
+    const rows = active.map(inviteRow);
+    if (!rows.length) rows.push(node('li', 'empty', invites.length ? t.noActiveInvites : t.noInvites));
+    $('invites-active').replaceChildren(...rows);
+    $('past-title').hidden = !past.length;
+    $('past-card').hidden = !past.length;
+    $('invites-past').replaceChildren(...past.map(inviteRow));
+    const note = $('circles-note');
+    note.replaceChildren(node('b', null, `${t.circleMember}. `), document.createTextNode(t.circleMemberNote),
+      node('br'), node('b', null, `${t.circleOuter}. `), document.createTextNode(`${t.circleOuterNote} ${outerLimits()}`));
+  }
+
+  function inviteRow(invite) {
+    const status = inviteStatus(invite);
+    const row = node('li', 'opens');
+    const open = node('button', 'open');
+    open.type = 'button';
+    open.dataset.key = `open-invite:${invite.code}`;
+    open.addEventListener('click', () => openInvite(invite.code));
+    const name = node('div', 'name', inviteName(invite));
+    if (!(invite.label || '').trim()) name.append(node('span', 'tag-id', `#${invite.code.slice(0, 6)}`));
+    name.append(circleBadge(invite.circle));
+    if (status !== 'active') name.append(statusBadge(status));
+    const who = node('div', 'who');
+    who.append(name, node('div', 'meta', inviteFacts(invite, status).join(' · ')));
+    open.append(ticketIcon(status), who, chevron());
+    row.append(open);
+    return row;
+  }
+
+  function inviteFacts(invite, status) {
+    const facts = [];
+    const used = number.format(invite.use_count || 0);
+    const max = number.format(invite.max_uses || 1);
+    if (status === 'active') {
+      if ((invite.max_uses || 1) > 1) facts.push(fill(t.usesOf, { used, max }));
+      facts.push(fill(t.expiresIn, { when: ago(invite.expires_at) }));
+    } else if (status === 'revoked' && invite.revoked_at) {
+      facts.push(fill(t.revokedOn, { date: day.format(new Date(epochMs(invite.revoked_at))) }));
+    } else if (status === 'expired') {
+      facts.push(fill(t.expiredOn, { date: day.format(new Date(epochMs(invite.expires_at))) }));
+    }
+    const names = (invite.uses || []).map(use => (use.display_name || '').trim() || shortId(use.account_id));
+    if (names.length) {
+      facts.push(fill(t.usedBy, { names: names.length > 3 ? `${names.slice(0, 3).join(', ')}, …` : list.format(names) }));
+    } else if (status === 'used') {
+      facts.push(fill(t.usesOf, { used, max }));
+    }
+    return facts;
+  }
+
+  function openInvite(code) {
+    card = { kind: 'invite', code, origin: 'invites', parent: null };
+    confirming = null;
+    render();
+    ui.back.focus();
+  }
+
+  function openInviteForm() {
+    if (!snapshot || !invitesOn()) return;
+    draft = { label: '', circle: 'member', hours: 168, uses: 1 };
+    card = { kind: 'new-invite', origin: 'invites', parent: null };
+    confirming = null;
+    render();
+    $('invite-label').focus();
+  }
+
+  // The form is built once and then only updated, so a refresh never takes the typing away.
+  function renderInviteForm() {
+    if (!draft) draft = { label: '', circle: 'member', hours: 168, uses: 1 };
+    if (ui.sheetBody.dataset.view !== 'new-invite') {
+      ui.sheetBody.replaceChildren(...inviteForm());
+      ui.sheetBody.dataset.view = 'new-invite';
+    }
+    syncInviteForm();
+  }
+
+  const clampUses = value => Math.min(50, Math.max(1, Math.round(Number(value)) || 1));
+
+  function inviteForm() {
+    const block = node('div', 'identity');
+    const title = node('div', 'title', t.newInvite);
+    title.id = 'sheet-title';
+    block.append(ticketIcon('active', true), title);
+
+    const field = node('label', 'field');
+    const input = node('input');
+    input.type = 'text';
+    input.id = 'invite-label';
+    input.maxLength = 120;
+    input.autocomplete = 'off';
+    input.placeholder = t.forWhomPlaceholder;
+    input.value = draft.label;
+    input.dataset.key = 'invite-label';
+    input.addEventListener('input', () => { draft.label = input.value; });
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter') { event.preventDefault(); createInvite(); }
+    });
+    field.append(node('span', 'field-label', t.forWhom), input, node('span', 'field-note', t.forWhomNote));
+
+    const circleLine = node('div', 'row-line');
+    const circles = circleControl(draft.circle, 'invite-circle', false, circle => { draft.circle = circle; syncInviteForm(); });
+    circles.id = 'invite-circle';
+    circleLine.append(node('div', 'grow', t.circle), circles);
+    const circleText = node('div', 'card-note');
+    circleText.id = 'invite-circle-note';
+
+    const expiryLine = node('label', 'row-line');
+    const select = node('select', 'select');
+    select.id = 'invite-expiry';
+    select.dataset.key = 'invite-expiry';
+    for (const hours of [24, 72, 168, 336, 720]) {
+      const option = node('option', null, t.expiry[hours]);
+      option.value = String(hours);
+      select.append(option);
+    }
+    select.value = String(draft.hours);
+    select.addEventListener('change', () => { draft.hours = Number(select.value); });
+    expiryLine.append(node('div', 'grow', t.worksFor), select);
+
+    const usesLine = node('div', 'row-line');
+    const usesLabel = node('label', 'grow', t.maxUses);
+    usesLabel.htmlFor = 'invite-uses';
+    const step = (text, label, key, by) => {
+      const button = node('button', null, text);
+      button.type = 'button';
+      button.id = key;
+      button.dataset.key = key;
+      button.setAttribute('aria-label', label);
+      button.addEventListener('click', () => { draft.uses = clampUses(draft.uses + by); syncInviteForm(); });
+      return button;
+    };
+    const count = node('input');
+    count.type = 'number';
+    count.id = 'invite-uses';
+    count.min = '1';
+    count.max = '50';
+    count.inputMode = 'numeric';
+    count.dataset.key = 'invite-uses';
+    count.addEventListener('input', () => { if (count.value !== '') draft.uses = clampUses(count.value); });
+    count.addEventListener('change', () => { draft.uses = clampUses(count.value); syncInviteForm(); });
+    const stepper = node('div', 'stepper');
+    stepper.append(step('−', t.fewer, 'invite-fewer', -1), count, step('+', t.more, 'invite-more', 1));
+    usesLine.append(usesLabel, stepper);
+
+    const box = node('div', 'card form');
+    box.append(field, circleLine, circleText, expiryLine, usesLine);
+    const create = node('button', 'primary-button');
+    create.type = 'button';
+    create.id = 'invite-create';
+    create.dataset.key = 'invite-create';
+    create.addEventListener('click', createInvite);
+    return [block, box, create];
+  }
+
+  function syncInviteForm() {
+    const making = busy.has('invite-create');
+    for (const button of $('invite-circle').querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(button.dataset.circle === draft.circle));
+      button.disabled = making;
+    }
+    $('invite-circle-note').textContent = circleNote(draft.circle);
+    if (document.activeElement !== $('invite-uses')) $('invite-uses').value = String(draft.uses);
+    $('invite-fewer').disabled = making || draft.uses <= 1;
+    $('invite-more').disabled = making || draft.uses >= 50;
+    for (const id of ['invite-label', 'invite-expiry', 'invite-uses']) $(id).disabled = making;
+    const create = $('invite-create');
+    create.disabled = making;
+    create.textContent = making ? t.creating : t.create;
+  }
+
+  async function createInvite() {
+    const key = 'invite-create';
+    if (!draft || busy.has(key)) return;
+    const wanted = { ...draft, label: draft.label.trim(), uses: clampUses(draft.uses) };
+    const before = new Set(snapshot.invites.map(invite => invite.code));
+    const event = { type: 'invite.create', circle: wanted.circle, expires_in_hours: wanted.hours, max_uses: wanted.uses };
+    if (wanted.label) event.label = wanted.label;
+    const pending = command(key, event, null, t.createFailed);
+    syncInviteForm();
+    const ok = await pending;
+    if (!card || card.kind !== 'new-invite') {
+      if (ok) showStatus(t.createdElsewhere, false);
+      return;
+    }
+    if (!ok) { syncInviteForm(); return; }
+    // The one this command made: new since the command, with what was asked for.
+    const fresh = (snapshot.invites || []).filter(invite => !before.has(invite.code));
+    const made = fresh.find(invite => (invite.label || '') === wanted.label && invite.circle === wanted.circle
+      && invite.max_uses === wanted.uses) || fresh[0];
+    if (!made) {
+      showStatus(t.createdElsewhere, false);
+      closeCard();
+      return;
+    }
+    card = { kind: 'invite', code: made.code, origin: 'invites', parent: null };
+    draft = null;
+    render();
+    ui.back.focus();
+    showStatus(t.inviteReady, false);
+  }
+
+  function inviteCard(invite) {
+    const status = inviteStatus(invite);
+    const block = node('div', 'identity');
+    const title = node('div', 'title', inviteName(invite));
+    title.id = 'sheet-title';
+    const badges = node('div', 'badges');
+    badges.append(circleBadge(invite.circle), statusBadge(status));
+    block.append(ticketIcon(status, true), title, badges);
+    const parts = [block];
+    if (status === 'active') parts.push(...sendSection(invite));
+    else parts.push(node('p', 'notice', t.notWorking[status] || ''));
+    parts.push(...inviteDetails(invite, status), ...usesSection(invite));
+    if (status === 'active') parts.push(...revokeSection(invite));
+    return parts;
+  }
+
+  // The ready message for an invitation, in the language the admin picks for the person it goes to
+  // (not the page's): the invitation page's link, which explains how to install TaoS, and the sealed
+  // token to paste on first launch. Without a public address there is neither, only the code.
+  const INVITE_MESSAGES = {
+    en: {
+      name: 'English',
+      full: 'Join me on TaoS, a private messenger. Install it from {link} – on first launch choose “I Have an Invitation” and paste:\n{token}',
+      code: 'Join me on TaoS, a private messenger. Ask me how to install it and reach my server; on first launch choose “I Have an Invitation”. The invitation code:\n{code}'
+    },
+    ru: {
+      name: 'Русский',
+      full: 'Присоединяйся ко мне в TaoS — это приватный мессенджер. Установи его отсюда: {link} — при первом запуске выбери «У меня есть приглашение» и вставь:\n{token}',
+      code: 'Присоединяйся ко мне в TaoS — это приватный мессенджер. Спроси у меня, как его установить и подключиться к моему серверу; при первом запуске выбери «У меня есть приглашение». Код приглашения:\n{code}'
+    },
+    uk: {
+      name: 'Українська',
+      full: 'Приєднуйся до мене в TaoS — це приватний месенджер. Встанови його звідси: {link} — під час першого запуску вибери «У мене є запрошення» і встав:\n{token}',
+      code: 'Приєднуйся до мене в TaoS — це приватний месенджер. Запитай у мене, як його встановити й під’єднатися до мого сервера; під час першого запуску вибери «У мене є запрошення». Код запрошення:\n{code}'
+    }
+  };
+  // The owner (2026-12-07): the message to send is written in English unless the admin picks another.
+  let messageLang = 'en';
+
+  function inviteMessage(invite, language) {
+    const templates = INVITE_MESSAGES[language] || INVITE_MESSAGES.en;
+    const paste = invite.token || invite.https_link;
+    if (invite.https_link && paste) return fill(templates.full, { link: invite.https_link, token: paste });
+    return fill(templates.code, { code: invite.code });
+  }
+
+  // The message to send, with its language, a copy button and the system's share sheet.
+  function messageSection(invite) {
+    const box = node('div', 'card message');
+    const choose = node('div', 'segmented small');
+    choose.setAttribute('role', 'group');
+    choose.setAttribute('aria-label', t.messageLanguage);
+    for (const language of Object.keys(INVITE_MESSAGES)) {
+      const button = node('button', null, INVITE_MESSAGES[language].name);
+      button.type = 'button';
+      button.lang = language;
+      button.dataset.key = `message-lang:${invite.code}:${language}`;
+      button.setAttribute('aria-pressed', String(language === messageLang));
+      button.addEventListener('click', () => { messageLang = language; render(); });
+      choose.append(button);
+    }
+    const line = node('div', 'row-line');
+    line.append(choose);
+    const message = inviteMessage(invite, messageLang);
+    const text = node('p', 'text', message);
+    text.lang = messageLang;
+    const actions = node('div', 'share-actions');
+    const copy = node('button', 'main', t.copyMessage);
+    copy.type = 'button';
+    copy.dataset.key = `copy-message:${invite.code}`;
+    copy.addEventListener('click', () => copyText(message, text));
+    actions.append(copy);
+    if (typeof navigator.share === 'function') {
+      const share = node('button', null, t.share);
+      share.type = 'button';
+      share.dataset.key = `share:${invite.code}`;
+      share.addEventListener('click', () => shareMessage(message, text));
+      actions.append(share);
+    }
+    box.append(line, text, actions);
+    const notes = [invite.https_link ? t.messageNote : t.messageNoLinkNote];
+    if (invite.created_by) notes.push(t.messageContact);
+    return [node('h2', null, t.messageTitle), box, node('p', 'note', notes.join(' '))];
+  }
+
+  // The sealed invite token (encrypted server + code) as a QR code and copyable string, plus the
+  // raw code and web link for fallback.
+  function sendSection(invite) {
+    const shareTarget = invite.token || invite.https_link;
+    if (!shareTarget) {
+      // No public address, so no link or token: the admin hands out the code (docs/protocol.md "Invites").
+      const codeBox = node('div', 'card');
+      const line = node('div', 'row-line');
+      const code = codeText(invite.code);
+      code.classList.add('grow');
+      line.append(code, copyButton(invite.code, code, `copy-code:${invite.code}`));
+      codeBox.append(line);
+      return [node('p', 'notice', t.noLinkNote), ...messageSection(invite), node('h2', null, t.codeTitle), codeBox];
+    }
+    const box = node('div', 'card share');
+    const qr = node('div', 'qr');
+    try { qr.append(qrSvg(shareTarget, t.qrLabel)); } catch (_) { qr.hidden = true; }
+    const link = node('div', 'link mono', shareTarget);
+    const actions = node('div', 'share-actions');
+    const copyLink = node('button', 'main', t.copyLink);
+    copyLink.type = 'button';
+    copyLink.dataset.key = `copy-link:${invite.code}`;
+    copyLink.addEventListener('click', () => copyText(shareTarget, link));
+    actions.append(copyLink);
+    box.append(qr, link, actions);
+    const codeBox = node('div', 'card');
+    const line = node('div', 'row-line');
+    const code = codeText(invite.code);
+    code.classList.add('grow');
+    line.append(code, copyButton(invite.code, code, `copy-code:${invite.code}`));
+    codeBox.append(line);
+    return [...messageSection(invite), node('h2', null, t.sendTitle), box, node('p', 'note', t.scanNote),
+      node('h2', null, t.codeTitle), codeBox];
+  }
+
+  // The code in groups of five, to read out and type; selecting it copies it without spaces.
+  function codeText(code) {
+    const element = node('div', 'code-text');
+    for (let i = 0; i < code.length; i += 5) element.append(node('span', null, code.slice(i, i + 5)));
+    return element;
+  }
+
+  function copyButton(text, shown, key) {
+    const button = node('button', 'copy-button', t.copy);
+    button.type = 'button';
+    button.dataset.key = key;
+    button.addEventListener('click', () => copyText(text, shown));
+    return button;
+  }
+
+  // Copies in the click itself first (the sandbox may refuse the async clipboard), then tries the
+  // clipboard API; if both fail, it selects the text for the admin to copy.
+  async function copyText(text, shown) {
+    const focused = document.activeElement;
+    let done = false;
+    const area = node('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+    document.body.append(area);
+    try {
+      area.select();
+      area.setSelectionRange(0, text.length);
+      done = document.execCommand('copy');
+    } catch (_) { done = false; }
+    area.remove();
+    if (focused && focused.focus) focused.focus();
+    if (!done && navigator.clipboard && navigator.clipboard.writeText) {
+      try { await navigator.clipboard.writeText(text); done = true; } catch (_) { done = false; }
+    }
+    if (done) { showStatus(t.copied, false); return; }
+    if (shown) {
+      const range = document.createRange();
+      range.selectNodeContents(shown);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    showStatus(t.copyFailed, true);
+  }
+
+  // Shares the whole message (link and token in its text); a refused share copies it instead.
+  async function shareMessage(message, shown) {
+    try {
+      await navigator.share({ title: 'TaoS', text: message });
+    } catch (error) {
+      if (!error || error.name !== 'AbortError') copyText(message, shown);
+    }
+  }
+
+  function inviteDetails(invite, status) {
+    const facts = [
+      fact(t.circle, invite.circle === 'outer' ? t.circleOuter : t.circleMember),
+      fact(t.used, fill(t.usesValue, { used: number.format(invite.use_count || 0), max: number.format(invite.max_uses || 1) })),
+      fact(t.createdAt, moment.format(new Date(epochMs(invite.created_at))))
+    ];
+    if (invite.revoked_at) facts.push(fact(t.revokedAt, moment.format(new Date(epochMs(invite.revoked_at)))));
+    const expired = epochMs(invite.expires_at) <= Date.now();
+    const expires = moment.format(new Date(epochMs(invite.expires_at)));
+    facts.push(fact(expired ? t.expiredAt : t.expiresAt, status === 'active' ? `${expires} · ${ago(invite.expires_at)}` : expires));
+    if (status === 'active' && invite.https_link && invite.token) {
+      const row = node('div', 'stacked');
+      const cell = node('dd', 'copy-line');
+      const text = node('span', 'mono', invite.https_link);
+      cell.append(text, copyButton(invite.https_link, text, `copy-web:${invite.code}`));
+      row.append(node('dt', null, t.linkLabel || 'Web link'), cell);
+      facts.push(row);
+    }
+    if (status === 'active' && invite.link) {
+      const row = node('div', 'stacked');
+      const cell = node('dd', 'copy-line');
+      const text = node('span', 'mono', invite.link);
+      cell.append(text, copyButton(invite.link, text, `copy-app:${invite.code}`));
+      row.append(node('dt', null, t.appLink), cell);
+      facts.push(row);
+    } else if (status !== 'active') {
+      const row = fact(t.code, node('span', 'mono', invite.code));
+      row.className = 'stacked';
+      facts.push(row);
+    }
+    const box = node('div', 'card');
+    const dl = node('dl', 'facts');
+    dl.append(...facts);
+    box.append(dl);
+    return [node('h2', null, t.details), box];
+  }
+
+  // Who registered with it: tapping one opens their card, which goes back here.
+  function usesSection(invite) {
+    const uses = invite.uses || [];
+    const rows = uses.map(use => {
+      const found = findAccount(use.account_id);
+      const account = found ? found.account : { account_id: use.account_id, display_name: use.display_name };
+      const who = node('div', 'who');
+      who.append(nameLine(account, null, true),
+        node('div', 'meta', fill(t.joinedAt, { date: moment.format(new Date(epochMs(use.used_at))) })));
+      const row = node('li', found ? 'opens' : null);
+      if (found) {
+        const from = card;
+        const open = openButton(account, () => openCard(account.account_id, from.origin, from), `use:${account.account_id}`);
+        open.append(who, chevron());
+        row.append(open);
+      } else {
+        row.append(avatar(account), who);
+      }
+      return row;
+    });
+    if (!rows.length) rows.push(node('li', 'empty', inviteStatus(invite) === 'active' ? t.noUses : t.noUsesPast));
+    const box = node('div', 'card');
+    const ul = node('ul', 'rows');
+    ul.append(...rows);
+    box.append(ul);
+    const parts = [node('h2', null, uses.length ? `${t.usedTitle} · ${number.format(uses.length)}` : t.usedTitle), box];
+    const gone = (invite.use_count || 0) - uses.length;
+    if (gone > 0) parts.push(node('p', 'note', counted(t.deletedUses, gone)));
+    return parts;
+  }
+
+  function revokeSection(invite) {
+    const key = `revoke:${invite.code}`;
+    const box = node('div', 'card');
+    if (confirming && confirming.kind === 'revoke') {
+      box.append(confirmPanel(t.revokeAsk, [t.revokeNote], t.confirmRevoke, key, () => revokeInvite(invite)));
+    } else {
+      const button = node('button', 'wide-button', busy.has(key) ? t.revoking : t.revokeButton);
+      button.type = 'button';
+      button.dataset.key = key;
+      button.disabled = busy.has(key);
+      button.addEventListener('click', () => ask({ kind: 'revoke' }, key));
+      box.append(button);
+    }
+    return [node('h2', null, t.revokeTitle), box];
+  }
+
+  async function revokeInvite(invite) {
+    const key = `revoke:${invite.code}`;
+    const pending = command(key, { type: 'invite.revoke', code: invite.code }, t.revokedDone, t.revokeFailed);
+    render();
+    if (await pending) confirming = null;
+    render();
+  }
+
+  // A QR code for a short text: byte mode, error correction M, versions 1–15. Returns rows of
+  // booleans (true = dark), without the quiet zone. ISO/IEC 18004, after Project Nayuki's encoder.
+  const qrMatrix = (() => {
+    const ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24];
+    const BLOCKS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10];
+    const bit = (value, i) => ((value >>> i) & 1) !== 0;
+    const rawModules = version => {
+      let result = (16 * version + 128) * version + 64;
+      if (version >= 2) {
+        const align = Math.floor(version / 7) + 2;
+        result -= (25 * align - 10) * align - 55;
+        if (version >= 7) result -= 36;
+      }
+      return result;
+    };
+    const dataCodewords = version => Math.floor(rawModules(version) / 8) - ECC[version] * BLOCKS[version];
+    const multiply = (x, y) => {
+      let z = 0;
+      for (let i = 7; i >= 0; i--) {
+        z = (z << 1) ^ ((z >>> 7) * 0x11d);
+        z ^= ((y >>> i) & 1) * x;
+      }
+      return z;
+    };
+    const divisor = degree => {
+      const result = new Array(degree).fill(0);
+      result[degree - 1] = 1;
+      let root = 1;
+      for (let i = 0; i < degree; i++) {
+        for (let j = 0; j < degree; j++) {
+          result[j] = multiply(result[j], root);
+          if (j + 1 < degree) result[j] ^= result[j + 1];
+        }
+        root = multiply(root, 2);
+      }
+      return result;
+    };
+    const remainder = (data, by) => {
+      const result = by.map(() => 0);
+      for (const byte of data) {
+        const factor = byte ^ result.shift();
+        result.push(0);
+        by.forEach((coefficient, i) => { result[i] ^= multiply(coefficient, factor); });
+      }
+      return result;
+    };
+
+    return text => {
+      const bytes = Array.from(new TextEncoder().encode(text));
+      let version = 1;
+      const needBits = v => 4 + (v < 10 ? 8 : 16) + bytes.length * 8;
+      while (version < ECC.length && needBits(version) > dataCodewords(version) * 8) version += 1;
+      if (version >= ECC.length) throw new Error('too long for a QR code');
+
+      // The data codewords: mode, count, bytes, terminator, padding.
+      const bits = [];
+      const push = (value, length) => { for (let i = length - 1; i >= 0; i--) bits.push((value >>> i) & 1); };
+      push(4, 4);
+      push(bytes.length, version < 10 ? 8 : 16);
+      for (const byte of bytes) push(byte, 8);
+      const capacity = dataCodewords(version) * 8;
+      push(0, Math.min(4, capacity - bits.length));
+      push(0, (8 - bits.length % 8) % 8);
+      for (let pad = 0xec; bits.length < capacity; pad ^= 0xec ^ 0x11) push(pad, 8);
+      const data = [];
+      for (let i = 0; i < bits.length; i += 8) data.push(bits.slice(i, i + 8).reduce((a, b) => (a << 1) | b, 0));
+
+      // Error correction per block, then interleaved.
+      const blockCount = BLOCKS[version];
+      const eccLength = ECC[version];
+      const raw = Math.floor(rawModules(version) / 8);
+      const shortBlocks = blockCount - raw % blockCount;
+      const shortLength = Math.floor(raw / blockCount);
+      const by = divisor(eccLength);
+      const blocks = [];
+      for (let i = 0, k = 0; i < blockCount; i++) {
+        const chunk = data.slice(k, k + shortLength - eccLength + (i < shortBlocks ? 0 : 1));
+        k += chunk.length;
+        const ecc = remainder(chunk, by);
+        if (i < shortBlocks) chunk.push(0);
+        blocks.push(chunk.concat(ecc));
+      }
+      const codewords = [];
+      for (let i = 0; i < blocks[0].length; i++) {
+        blocks.forEach((block, j) => {
+          if (i !== shortLength - eccLength || j >= shortBlocks) codewords.push(block[i]);
+        });
+      }
+
+      // The function patterns.
+      const size = version * 4 + 17;
+      const grid = Array.from({ length: size }, () => new Array(size).fill(false));
+      const fixed = Array.from({ length: size }, () => new Array(size).fill(false));
+      const set = (x, y, dark) => { grid[y][x] = dark; fixed[y][x] = true; };
+      for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+      const finder = (cx, cy) => {
+        for (let dy = -4; dy <= 4; dy++) {
+          for (let dx = -4; dx <= 4; dx++) {
+            const x = cx + dx, y = cy + dy;
+            const distance = Math.max(Math.abs(dx), Math.abs(dy));
+            if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, distance !== 2 && distance !== 4);
+          }
+        }
+      };
+      finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+      const positions = [];
+      if (version > 1) {
+        const count = Math.floor(version / 7) + 2;
+        const step = Math.ceil((version * 4 + 4) / (count * 2 - 2)) * 2;
+        positions.push(6);
+        for (let p = size - 7; positions.length < count; p -= step) positions.splice(1, 0, p);
+      }
+      positions.forEach((ax, i) => positions.forEach((ay, j) => {
+        const corner = (i === 0 && j === 0) || (i === 0 && j === positions.length - 1) || (i === positions.length - 1 && j === 0);
+        if (corner) return;
+        for (let dy = -2; dy <= 2; dy++) {
+          for (let dx = -2; dx <= 2; dx++) set(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+        }
+      }));
+      const formatBits = mask => {
+        const value = mask; // level M is 00
+        let rem = value;
+        for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+        const word = ((value << 10) | rem) ^ 0x5412;
+        for (let i = 0; i <= 5; i++) set(8, i, bit(word, i));
+        set(8, 7, bit(word, 6));
+        set(8, 8, bit(word, 7));
+        set(7, 8, bit(word, 8));
+        for (let i = 9; i < 15; i++) set(14 - i, 8, bit(word, i));
+        for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(word, i));
+        for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(word, i));
+        set(8, size - 8, true);
+      };
+      formatBits(0);
+      if (version >= 7) {
+        let rem = version;
+        for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+        const word = (version << 12) | rem;
+        for (let i = 0; i < 18; i++) {
+          const a = size - 11 + i % 3, b = Math.floor(i / 3);
+          set(a, b, bit(word, i));
+          set(b, a, bit(word, i));
+        }
+      }
+
+      // The codewords, in the zigzag.
+      let index = 0;
+      for (let right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (let vertical = 0; vertical < size; vertical++) {
+          for (let j = 0; j < 2; j++) {
+            const x = right - j;
+            const upward = ((right + 1) & 2) === 0;
+            const y = upward ? size - 1 - vertical : vertical;
+            if (!fixed[y][x] && index < codewords.length * 8) {
+              grid[y][x] = bit(codewords[index >>> 3], 7 - (index & 7));
+              index += 1;
+            }
+          }
+        }
+      }
+
+      // The mask with the lowest penalty.
+      const masks = [
+        (x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, x => x % 3 === 0,
+        (x, y) => (x + y) % 3 === 0, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0,
+        (x, y) => (x * y) % 2 + (x * y) % 3 === 0, (x, y) => ((x * y) % 2 + (x * y) % 3) % 2 === 0,
+        (x, y) => ((x + y) % 2 + (x * y) % 3) % 2 === 0
+      ];
+      const apply = mask => {
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) if (!fixed[y][x] && masks[mask](x, y)) grid[y][x] = !grid[y][x];
+        }
+      };
+      const FINDER_LIKE = ['10111010000', '00001011101'];
+      const penalty = () => {
+        let score = 0;
+        let dark = 0;
+        for (let pass = 0; pass < 2; pass++) {
+          for (let a = 0; a < size; a++) {
+            let line = '';
+            for (let b = 0; b < size; b++) line += (pass ? grid[b][a] : grid[a][b]) ? '1' : '0';
+            for (const run of line.match(/0+|1+/g)) if (run.length >= 5) score += run.length - 2;
+            for (const pattern of FINDER_LIKE) {
+              for (let at = line.indexOf(pattern); at !== -1; at = line.indexOf(pattern, at + 1)) score += 40;
+            }
+          }
+        }
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            if (grid[y][x]) dark += 1;
+            if (x < size - 1 && y < size - 1 && grid[y][x] === grid[y][x + 1]
+              && grid[y][x] === grid[y + 1][x] && grid[y][x] === grid[y + 1][x + 1]) score += 3;
+          }
+        }
+        const total = size * size;
+        return score + (Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1) * 10;
+      };
+      let best = 0;
+      let lowest = Infinity;
+      for (let mask = 0; mask < 8; mask++) {
+        apply(mask);
+        formatBits(mask);
+        const score = penalty();
+        if (score < lowest) { lowest = score; best = mask; }
+        apply(mask);
+      }
+      apply(best);
+      formatBits(best);
+      return grid;
+    };
+  })();
+
+  // The QR code as an SVG element: dark modules on white, a four-module quiet zone.
+  function qrSvg(text, label) {
+    const grid = qrMatrix(text);
+    const size = grid.length + 8;
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+    svg.setAttribute('shape-rendering', 'crispEdges');
+    svg.setAttribute('role', 'img');
+    if (label) svg.setAttribute('aria-label', label);
+    const background = document.createElementNS(ns, 'rect');
+    background.setAttribute('width', String(size));
+    background.setAttribute('height', String(size));
+    background.setAttribute('fill', '#fff');
+    let d = '';
+    grid.forEach((row, y) => row.forEach((dark, x) => { if (dark) d += `M${x + 4} ${y + 4}h1v1h-1z`; }));
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('fill', '#000');
+    svg.append(background, path);
+    return svg;
+  }
+
+  function fact(label, value) {
+    const row = node('div');
+    row.append(node('dt', null, label));
+    const cell = node('dd');
+    if (value instanceof Node) cell.append(value); else cell.textContent = value;
+    row.append(cell);
+    return row;
+  }
+
+  // docs/protocol.md "Request canon floor": the oldest canon taken and, per canon, what the server
+  // counted. A server from before the counters sends no `requests`: no section then.
+  function renderRequests() {
+    const requests = snapshot.requests;
+    $('requests-section').hidden = !requests;
+    if (!requests) return;
+    const canons = requests.canons || [];
+    const rows = [fact(t.requestsFloor, requests.min_version)];
+    for (const row of canons) {
+      rows.push(fact(row.canon, fill(t.requestsCanon, {
+        n: number.format(row.request_count),
+        devices: number.format(row.device_count),
+        recent: number.format(row.recent_device_count),
+        when: moment.format(new Date(epochMs(row.last_at)))
+      })));
+    }
+    if (!canons.length) rows.push(fact('', t.requestsNone));
+    $('requests').replaceChildren(...rows);
+  }
+
+  function renderServer() {
+    const server = snapshot.server;
+    const facts = [];
+    // A broker from before "any domain" sends no `public_url` at all: no Address row then.
+    if ('public_url' in server) {
+      const address = fact(t.address, server.public_url || t.noAddress);
+      if (!server.public_url) address.className = 'stacked';
+      facts.push(address);
+    }
+    facts.push(
+      fact(t.serverName, server.name),
+      fact(t.version, server.version),
+      fact(t.implementation, server.implementation),
+      fact(t.protocol, server.protocol_version),
+      fact(t.serverTime, moment.format(new Date(epochMs(server.server_time)))));
+    if (snapshot.admin) facts.push(fact(t.admin, nameOf(snapshot.admin)));
+    if (snapshot.registration) {
+      facts.push(fact(t.registration, snapshot.registration === 'invite' ? t.registrationInvite : t.registrationOpen));
+    }
+    const chips = node('div', 'chips');
+    for (const capability of server.capabilities || []) chips.append(node('span', 'chip', capability));
+    facts.push(fact(t.capabilities, chips));
+    $('facts').replaceChildren(...facts);
+
+    const stats = [];
+    for (const [key, value] of Object.entries(snapshot.stats || {})) {
+      const cell = node('div', 'stat');
+      cell.append(node('div', 'value', number.format(value)), node('div', 'label', t.stats[key] || key));
+      stats.push(cell);
+    }
+    $('stats').replaceChildren(...stats);
+
+    const groups = new Map();
+    for (const row of snapshot.config || []) {
+      if (!groups.has(row.group)) groups.set(row.group, []);
+      groups.get(row.group).push(row);
+    }
+    const order = [...GROUP_ORDER.filter(group => groups.has(group)),
+      ...[...groups.keys()].filter(group => !GROUP_ORDER.includes(group))];
+    const config = [];
+    for (const group of order) {
+      config.push(node('div', 'config-group', t.groups[group] || group));
+      for (const row of groups.get(group)) config.push(configRow(row));
+    }
+    $('config').replaceChildren(...config);
+    renderRequests();
+
+    const shared = sharedNames(snapshot.bots || []);
+    const bots = (snapshot.bots || []).map(bot => {
+      const row = node('li', 'opens');
+      const open = openButton(bot, () => openCard(bot.account_id, 'server'));
+      const who = node('div', 'who');
+      who.append(nameLine(bot, shared, true));
+      who.append(node('div', 'meta', [bot.server_trusted ? t.serverTrusted : t.endToEnd,
+        fill(t.botAdded, { date: day.format(new Date(epochMs(bot.created_at))) })].join(' · ')));
+      open.append(who, chevron());
+      row.append(open);
+      return row;
+    });
+    if (!bots.length) bots.push(node('li', 'empty', t.noBots));
+    $('bots').replaceChildren(...bots);
+    renderFiles();
+  }
+
+  // docs/protocol.md "Orphan files": the latest check, with each owner of files no message points
+  // at. A broker from before the check sends no `files_report` at all: no section then.
+  function renderFiles() {
+    const shown = Object.prototype.hasOwnProperty.call(snapshot, 'files_report');
+    $('files-section').hidden = !shown;
+    if (!shown) return;
+    const sized = (count, size) => [number.format(count), bytes(size)].filter(Boolean).join(' · ');
+    const report = snapshot.files_report;
+    const rows = [];
+    if (!report) {
+      rows.push(fact(t.filesScanned, t.filesNever));
+    } else {
+      rows.push(fact(t.filesScanned, moment.format(new Date(epochMs(report.scanned_at)))));
+      rows.push(fact(t.filesUnreferenced, sized(report.unreferenced.count, report.unreferenced.bytes)));
+      const owners = new Map();
+      for (const file of report.unreferenced.files || []) {
+        const owner = owners.get(file.owner_account_id) || { count: 0, size: 0 };
+        owner.count += 1;
+        owner.size += Number(file.size_bytes) || 0;
+        owners.set(file.owner_account_id, owner);
+      }
+      const accounts = [...(snapshot.people || []), ...(snapshot.bots || [])];
+      for (const [accountId, owner] of owners) {
+        const account = accounts.find(item => item.account_id === accountId);
+        const row = fact(`· ${account ? nameOf(account) : shortId(accountId)}`, sized(owner.count, owner.size));
+        rows.push(row);
+      }
+      rows.push(fact(t.filesUntracked, sized(report.untracked.count, report.untracked.bytes)));
+      rows.push(fact(t.filesMissing, number.format(report.missing_blobs.count)));
+      rows.push(fact(t.filesStray, sized(report.stray_blobs.count, report.stray_blobs.bytes)));
+    }
+    $('files').replaceChildren(...rows);
+    const scanning = busy.has('files-scan');
+    $('scan-files').disabled = scanning;
+    $('scan-files-label').textContent = scanning ? t.scanning : t.scanFiles;
+    // docs/protocol.md "The admin's announcement": only a broker with system messages takes it.
+    $('announce-section').hidden =
+      !((snapshot && snapshot.server && snapshot.server.capabilities) || []).includes('system-messages');
+    const sending = busy.has('announce');
+    const text = $('announce-text').value.trim();
+    $('announce-send').disabled = sending || !text;
+    $('announce-send-label').textContent = sending ? t.announceSending : announceArmed ? t.announceConfirm : t.announceSend;
+  }
+
+  // The first tap arms the button for a few seconds, the second sends.
+  let announceArmed = false;
+  let announceDisarm = null;
+  async function announce() {
+    const text = $('announce-text').value.trim();
+    if (!text || busy.has('announce')) return;
+    if (!announceArmed) {
+      announceArmed = true;
+      clearTimeout(announceDisarm);
+      announceDisarm = setTimeout(() => { announceArmed = false; render(); }, 5000);
+      render();
+      return;
+    }
+    announceArmed = false;
+    clearTimeout(announceDisarm);
+    const pending = command('announce', { type: 'system.announce', text }, t.announceDone, t.announceFailed);
+    render();
+    if (await pending) $('announce-text').value = '';
+    render();
+  }
+
+  async function scanFiles() {
+    const pending = command('files-scan', { type: 'files.scan' }, t.scanDone, t.scanFailed);
+    render();
+    await pending;
+    render();
+  }
+
+  function configRow(row) {
+    const element = node('div', 'config-row');
+    element.append(node('div', 'config-name', row.name));
+    let tag;
+    let value;
+    if (row.secret) {
+      tag = row.is_set ? t.set : t.notSet;
+      value = row.is_set ? `•••••••• (${t.hidden})` : '—';
+    } else {
+      tag = row.is_set ? t.set : row.value === null ? t.notSet : t.byDefault;
+      value = row.value === null ? '—' : row.value;
+      const size = /_BYTES$/.test(row.name) && row.value !== null ? bytes(row.value) : null;
+      if (size) value = `${value} (${size})`;
+      const span = /_SECONDS$/.test(row.name) && row.value !== null ? seconds(row.value) : null;
+      if (span) value = `${value} (${span})`;
+    }
+    element.append(node('div', row.is_set ? 'tag set' : 'tag', tag));
+    element.append(node('div', 'config-value', value));
+    // docs/protocol.md "Admin token": what is wrong with the value, which stays hidden.
+    if (row.problem) element.append(node('div', 'config-problem', t.tokenTooShort));
+    return element;
+  }
+
+  $('tablist').addEventListener('click', event => {
+    const button = event.target.closest('button[data-tab]');
+    if (!button || !snapshot) return;
+    tab = button.dataset.tab;
+    render();
+  });
+  $('tablist').addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' || !snapshot) return;
+    const order = tabsShown();
+    const at = Math.max(0, order.indexOf(tab));
+    tab = order[(at + (event.key === 'ArrowRight' ? 1 : order.length - 1)) % order.length];
+    render();
+    $(`tab-${tab}`).focus();
+  });
+  $('new-invite').addEventListener('click', openInviteForm);
+  $('scan-files').addEventListener('click', scanFiles);
+  $('announce-send').addEventListener('click', announce);
+  $('announce-text').addEventListener('input', () => { announceArmed = false; render(); });
+  $('filters').addEventListener('click', event => {
+    const button = event.target.closest('button[data-filter]');
+    if (!button) return;
+    filter = button.dataset.filter;
+    for (const item of $('filters').querySelectorAll('button')) {
+      item.setAttribute('aria-pressed', String(item === button));
+    }
+    if (snapshot) renderPeople();
+  });
+  ui.search.addEventListener('input', () => {
+    query = ui.search.value;
+    if (snapshot) renderPeople();
+  });
+  ui.back.addEventListener('click', closeCard);
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !card) return;
+    if (confirming) { confirming = null; render(); } else closeCard();
+  });
+  ui.refresh.addEventListener('click', refresh);
+  ui.retry.addEventListener('click', () => {
+    ui.problem.hidden = true;
+    ui.loading.hidden = false;
+    refresh();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && snapshot) refresh();
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>

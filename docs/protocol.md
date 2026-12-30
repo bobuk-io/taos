@@ -7035,7 +7035,7 @@ here.
   its import page as the scanner ([Confirmation](#account-transfer-qr)).
 
 The broker neither makes nor reads Baukodes. Its pages (`Server/web/invite.html`, `Server/web/server-admin.html`)
-carry a small encoder for the kind *invite*, which `node --test Server/web/test/` holds to the shared vectors.
+carry a small encoder for the kind *invite*, which `node --test Server/web/test/*.test.js` holds to the shared vectors.
 
 ## Saved Messages and encrypted lazy files (schema 16)
 

@@ -13,7 +13,7 @@ computer (another device needs https):
 
 ```sh
 python3 -m http.server 8080 --bind 127.0.0.1   # then http://127.0.0.1:8080
-node --test test/                              # codec, vectors and pictures (these need ImageMagick)
+node --test test/*.test.js                  # codec, vectors and pictures (these need ImageMagick)
 node bench/bench.js                            # reading the 9 x 9; --set sizes, --set traps: the rest
 node bench/make-shared.js                      # writes shared/ again (ImageMagick, rsvg-convert)
 ```

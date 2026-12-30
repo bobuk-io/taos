@@ -20,7 +20,7 @@ The codes the apps scan (`Baukode/`) and the small copy of their encoder in the 
 with ImageMagick 7 the pictures are read too:
 
 ```bash
-node --test Baukode/test Server/web/test
+node --test Baukode/test/*.test.js Server/web/test/*.test.js
 ```
 
 The bot library needs Python 3.12 and [uv](https://docs.astral.sh/uv/):

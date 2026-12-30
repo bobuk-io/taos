@@ -69,7 +69,7 @@ A bot is an ordinary encrypted account and registers with an invitation, like a 
 cd Server && cargo test      # the broker
 cd Bot && uv run pytest      # the bot library
 cd Client/tao-core && cargo test
-node --test Baukode/test Server/web/test
+node --test Baukode/test/*.test.js Server/web/test/*.test.js
 ```
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the rest; [docs/protocol.md](docs/protocol.md) is the contract

@@ -413,7 +413,7 @@ fn the_server_admin_page_has_the_ready_message_in_three_languages() {
     assert!(!page.contains("testflight"));
 }
 
-/// What the figures hold is checked by `node --test Server/web/test/`.
+/// What the figures hold is checked by `node --test Server/web/test/*.test.js`.
 #[test]
 fn the_pages_draw_a_baukode_of_an_invitation_in_three_languages() {
     let encoder = |html: &'static str| {

@@ -1,5 +1,5 @@
 'use strict';
-// node --test test/
+// node --test test/*.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');

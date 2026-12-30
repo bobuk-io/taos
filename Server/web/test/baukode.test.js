@@ -1,5 +1,5 @@
 'use strict';
-// node --test Server/web/test/
+// node --test Server/web/test/*.test.js
 // The pages are single files, so invite.html and server-admin.html carry a small Baukode encoder of
 // their own, between <baukode> and </baukode>. It must give the cells of the reference in Baukode/.
 const test = require('node:test');

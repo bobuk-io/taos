@@ -569,6 +569,8 @@ internal data class TaoGroupView(
     val serverAdminName: String? = null
 ) {
     val people: Int get() = members.count { !it.isBot }
+    /** Leave Group… is for the members; the group's own admin does not leave it (docs/group-chats.md §6.3). */
+    val canLeave: Boolean get() = member && members.none { it.isSelf && it.accountId == adminAccountId }
     /** The members whose key changed, for the banner over the timeline. */
     val changedKeys: List<TaoGroupMemberView> get() = members.filter { it.keyChanged && !it.isSelf }
 }

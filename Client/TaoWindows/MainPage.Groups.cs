@@ -889,7 +889,7 @@ public sealed partial class MainPage
                 open.Content = text;
                 open.Click += (_, _) => { ShowMember(accountId); };
                 line.Children.Add(open);
-                if (manages)
+                if (manages && accountId != own) // The admin does not take itself out (docs/group-chats.md §6.3).
                 {
                     var remove = new Button { Content = TaoText.Get("group_remove") };
                     remove.Click += (_, _) => Choose("remove", accountId);
@@ -970,7 +970,7 @@ public sealed partial class MainPage
                 message.Click += (_, _) => Choose("message", accountId);
                 root.Children.Add(message);
             }
-            if (manages)
+            if (manages && accountId != own)
             {
                 var remove = new Button { Content = TaoText.Get("group_remove") };
                 remove.Click += (_, _) => Choose("remove", accountId);

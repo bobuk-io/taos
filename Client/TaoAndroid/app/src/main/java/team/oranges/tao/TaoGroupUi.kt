@@ -273,7 +273,7 @@ private fun TaoGroupInfoPage(state: TaoAppState, repository: TaoRepository, grou
             }
         }
         if (group.hasChat && chatOpen) TaoSharedItemsPreview(state, repository, onSeeAll)
-        if (group.member) TaoInfoActionRow(stringResource(R.string.group_leave_action), TaoIcons.Leave, destructive = true) { confirmLeave = true }
+        if (group.canLeave) TaoInfoActionRow(stringResource(R.string.group_leave_action), TaoIcons.Leave, destructive = true) { confirmLeave = true }
         if (group.manageable) {
             if (group.archived) TaoInfoActionRow(stringResource(R.string.group_unarchive_action), TaoIcons.Archive, destructive = false) {
                 scope.launch { repository.setGroupArchived(id, false) }

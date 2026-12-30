@@ -51,7 +51,7 @@ class TaoGroupScreenTest {
     @Test fun aGroupRowHasGroupInfoAndLeaveButNoTalkOrRemove() {
         val summary = TaoChatSummary(TaoGroups.contact(group, "Family"), null, 0, false)
         assertEquals(listOf(TaoChatRowAction.PIN, TaoChatRowAction.MARK_UNREAD, TaoChatRowAction.CONTACT_INFO, TaoChatRowAction.LEAVE_GROUP),
-            taoChatRowActions(summary, groupMember = true))
+            taoChatRowActions(summary, canLeaveGroup = true))
         assertEquals(listOf(TaoChatRowAction.PIN, TaoChatRowAction.MARK_UNREAD, TaoChatRowAction.CONTACT_INFO), taoChatRowActions(summary))
     }
 

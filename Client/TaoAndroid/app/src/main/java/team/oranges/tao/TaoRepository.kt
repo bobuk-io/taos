@@ -4287,8 +4287,7 @@ internal class TaoRepository(val space: TaoAccountScope, private val accounts: T
     /**
      * Leave Group… (docs/client.md "Groups"): this account's statement against the latest revision it
      * knows, signed here and sent; the broker answers a stale revision with 409, and the statement is
-     * signed again against the group read anew. The group's own admin leaves by a revision without itself
-     * instead (docs/protocol.md "Leaving a group"). The chat then goes from this device (the account's
+     * signed again against the group read anew. The group's own admin does not leave it. The chat then goes from this device (the account's
      * other devices see the statement at their next sync) and nothing more is sent there.
      */
     suspend fun leaveGroup(groupId: String): Boolean = detached {
@@ -4296,13 +4295,10 @@ internal class TaoRepository(val space: TaoAccountScope, private val accounts: T
         val title = chats(current) { groups.record(groupId)?.title } ?: return@detached false
         try {
             var attempt = 0
-            var statement: GroupLeave? = null
+            var statement: GroupLeave
             while (true) {
                 val record = chats(current) { groups.record(groupId) } ?: return@detached false
-                if (record.adminAccountId == current.accountId) {
-                    changeGroup(current, groupId) { it.copy(members = it.members - current.accountId) }
-                    break
-                }
+                if (record.adminAccountId == current.accountId) return@detached false
                 val signed = current.identity.signGroupLeave(groupId, record.document.revision, System.currentTimeMillis())
                 try { current.server.leaveGroup(signed); statement = signed; break }
                 catch (error: TaoServerException) {
@@ -4311,7 +4307,7 @@ internal class TaoRepository(val space: TaoAccountScope, private val accounts: T
                 }
             }
             chats(current) { commit ->
-                groups.record(groupId)?.let { groups.put(it.copy(left = true, member = false, leaves = it.leaves + listOfNotNull(statement))) }
+                groups.record(groupId)?.let { groups.put(it.copy(left = true, member = false, leaves = it.leaves + statement)) }
                 applyGroupChats()
                 // What was still to go there goes nowhere now.
                 current.store.outboxHeads().filter { it.contactId == groupId || it.contactId.startsWith("$groupId:") }.forEach { commit.sent += it.id }

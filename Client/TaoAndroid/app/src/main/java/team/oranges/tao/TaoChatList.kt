@@ -117,9 +117,9 @@ internal enum class TaoChatRowAction {
 
 /**
  * A chat row's actions, in the menu's order. We is no contact: it has no Contact Info, Talk or Remove.
- * A group has Group Info and, while this account is in it, Leave Group… (docs/group-chats.md §6.3).
+ * A group has Group Info and, for a member that is not its admin, Leave Group… (docs/group-chats.md §6.3).
  */
-internal fun taoChatRowActions(summary: TaoChatSummary, groupMember: Boolean = false,
+internal fun taoChatRowActions(summary: TaoChatSummary, canLeaveGroup: Boolean = false,
                                /** The broker keeps muted chats (docs/client.md "Muting a chat"), and this one is muted now. */
                                canMute: Boolean = false, muted: Boolean = false): List<TaoChatRowAction> {
     val kind = summary.contact.kind
@@ -131,7 +131,7 @@ internal fun taoChatRowActions(summary: TaoChatSummary, groupMember: Boolean = f
         TaoChatRowAction.CONTACT_INFO.takeUnless { kind == TaoWe.KIND },
         TaoChatRowAction.TALK.takeUnless { shared },
         TaoChatRowAction.REMOVE.takeUnless { shared },
-        TaoChatRowAction.LEAVE_GROUP.takeIf { kind == TaoGroups.KIND && groupMember }
+        TaoChatRowAction.LEAVE_GROUP.takeIf { kind == TaoGroups.KIND && canLeaveGroup }
     )
 }
 
@@ -325,7 +325,7 @@ internal fun TaoChatListScreen(
                     TaoChatRow(summary, previews.getValue(id), open = openRow == id,
                         onOpenChange = { opened -> if (opened) openRow = id else if (openRow == id) openRow = null },
                         onClick = { open(id) }, onAction = { perform(it, summary.contact) }, frozen = id in state.frozenContacts,
-                        groupMember = state.groups[id]?.member == true, canMute = state.supportsChatMute, muted = id in state.muted)
+                        canLeaveGroup = state.groups[id]?.canLeave == true, canMute = state.supportsChatMute, muted = id in state.muted)
                 }
                 if (feed == null || feedAt == null) items(rows, key = { it.contact.accountId }) { chatRow(it) }
                 else {
@@ -477,7 +477,7 @@ private fun TaoChatRow(
     /** docs/client.md "Frozen accounts": `frozen_contact_badge` after the name, the avatar at 50 %. */
     frozen: Boolean = false,
     /** A group this account is in: its menu offers Leave Group…. */
-    groupMember: Boolean = false,
+    canLeaveGroup: Boolean = false,
     /** docs/client.md "Muting a chat": the menu offers Mute, or Unmute for a chat `muted` now, which has the crossed bell and a grey badge. */
     canMute: Boolean = false,
     muted: Boolean = false
@@ -486,7 +486,7 @@ private fun TaoChatRow(
     val colors = TaoTheme.colors
     val message = summary.lastMessage
     val unread = summary.unread > 0
-    val actions = taoChatRowActions(summary, groupMember, canMute, muted)
+    val actions = taoChatRowActions(summary, canLeaveGroup, canMute, muted)
     // TalkBack has no submenu: its actions name each length of a mute.
     val spoken = actions.flatMap { if (it == TaoChatRowAction.MUTE) TaoChatRowAction.muteChoices.keys else listOf(it) }
     var menu by remember { mutableStateOf(false) }

@@ -1565,7 +1565,7 @@ the pickers list groups after the other chats as "Groups · {title}".
   (`taos://safety-code/{own}/{member}/{digits}`, 160 pt) and how to compare it, **Mark as Verified**,
   the held key with **Accept New Key**, **Message** for a contact; **Media / Files / Voice** of the
   chat as Contact Info shows them (§4.15: the segments, the first six, **See All** pushed in Group
-  Info's navigation), when the group has a chat here; **Leave Group…** at the bottom. On the Mac
+  Info's navigation), when the group has a chat here; **Leave Group…** at the bottom (not for the admin). On the Mac
   Group Info draws its pages in place — a 36 pt header with Back, the page's title and Close over
   the page — because a `NavigationStack` inside the inspector hands its pushes to the window's split
   view (the card replaced the whole chat); it sets no `navigationTitle`, so the window keeps the

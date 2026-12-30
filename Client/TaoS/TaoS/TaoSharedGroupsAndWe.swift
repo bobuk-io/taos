@@ -589,8 +589,8 @@ extension TaoSharedGroupsAndWeModel {
         return groupRecord(chatID)?.isBot(accountID) == true
     }
 
-    /// Leave Group… is offered to a member that is not the group's admin (the admin issues a
-    /// revision without itself instead).
+    /// Leave Group… is offered to a member that is not the group's admin: the admin does not leave
+    /// its own group (docs/group-chats.md §6.3).
     func canLeaveGroup(_ groupID: String) -> Bool {
         guard let own = account?.accountID, let record = groupRecord(groupID) else { return false }
         return record.member && record.membership().members.contains(own) && record.adminAccountID != own

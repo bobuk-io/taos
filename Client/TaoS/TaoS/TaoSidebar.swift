@@ -83,12 +83,8 @@ struct TaoChatsSidebar: View {
             await applyPendingOrder()
         }
         .confirmationDialog(
-            contactPendingRemoval.map { String(localized: "Remove \($0.displayName)?", comment: "Title of the remove-contact confirmation") }
-                ?? String(localized: "Remove contact?", comment: "Title of the remove-contact confirmation"),
-            isPresented: Binding(
-                get: { contactPendingRemoval != nil },
-                set: { if !$0 { contactPendingRemoval = nil } }
-            ),
+            Self.removalTitle(contactPendingRemoval),
+            isPresented: isAskingRemoval,
             titleVisibility: .visible
         ) {
             Button("Remove", role: .destructive) {
@@ -105,64 +101,79 @@ struct TaoChatsSidebar: View {
             TaoHistorySearchView(documents: model.historySearchDocuments, open: model.openHistorySearchResult)
         }
         .sheet(isPresented: $isShowingMiniApps) { TaoMiniAppLaunchpad(model: model) }
-        .task(id: model.serverURL + "|" + (model.account?.accountID ?? "") + "|" + model.deviceID) {
+        .task(id: model.miniAppsOwner) {
             try? await model.refreshMiniApps()
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { try? await model.refreshMiniApps() } }
         }
         .navigationTitle("TaoS")
-        .toolbar {
-            ToolbarItemGroup {
-                Menu {
-                    Button { isShowingHistorySearch = true } label: {
-                        Label(String(localized: "Search messages"), systemImage: "magnifyingglass")
-                    }
-                    Button { model.openSavedMessages() } label: {
-                        Label("Saved Messages", systemImage: "bookmark.fill")
-                    }
-                } label: {
-                    Label("Quick Actions", systemImage: "ellipsis.circle")
-                }
-                .help(String(localized: "Quick actions"))
-                // Mini Apps are a first-class door, never an item of the ⋯ menu: shown whenever the
-                // server has them, an empty launchpad included (§4.3.2).
-                if model.supportsMiniApps {
-                    Button {
-                        isShowingMiniApps = true
-                    } label: {
-                        Label(
-                            String(localized: "Mini Apps", comment: "Sidebar toolbar button"),
-                            systemImage: "square.grid.2x2"
-                        )
-                    }
-                    .help(String(localized: "Mini Apps", comment: "Help of the sidebar Mini Apps button"))
-                }
-                Button {
-                    model.beginNewChat()
-                } label: {
-                    Label(
-                        String(localized: "New Chat", comment: "Sidebar toolbar button"),
-                        systemImage: "square.and.pencil"
-                    )
-                }
-                .help("New chat")
-                // §6.1 Voice Control: "New chat" and "Compose" both reach the ✎ (M5 fix 2 → M6).
-                .accessibilityInputLabels([
-                    Text(String(localized: "New chat", comment: "Voice Control name of the New Chat button")),
-                    Text(String(localized: "Compose", comment: "Voice Control name of the New Chat button")),
-                ])
+        .toolbar { toolbarButtons }
+    }
 
+    // The title, the binding and the toolbar stand apart from `body`: as one expression a slower Mac's
+    // compiler gives up on it.
+    static func removalTitle(_ contact: TaoContact?) -> String {
+        guard let contact else {
+            return String(localized: "Remove contact?", comment: "Title of the remove-contact confirmation")
+        }
+        return String(localized: "Remove \(contact.displayName)?", comment: "Title of the remove-contact confirmation")
+    }
+
+    private var isAskingRemoval: Binding<Bool> {
+        Binding(get: { contactPendingRemoval != nil }, set: { if !$0 { contactPendingRemoval = nil } })
+    }
+
+    @ToolbarContentBuilder private var toolbarButtons: some ToolbarContent {
+        ToolbarItemGroup {
+            Menu {
+                Button { isShowingHistorySearch = true } label: {
+                    Label(String(localized: "Search messages"), systemImage: "magnifyingglass")
+                }
+                Button { model.openSavedMessages() } label: {
+                    Label("Saved Messages", systemImage: "bookmark.fill")
+                }
+            } label: {
+                Label("Quick Actions", systemImage: "ellipsis.circle")
+            }
+            .help(String(localized: "Quick actions"))
+            // Mini Apps are a first-class door, never an item of the ⋯ menu: shown whenever the
+            // server has them, an empty launchpad included (§4.3.2).
+            if model.supportsMiniApps {
                 Button {
-                    model.beginAddingContact()
+                    isShowingMiniApps = true
                 } label: {
                     Label(
-                        String(localized: "Add Contact", comment: "Sidebar toolbar button"),
-                        systemImage: "person.badge.plus"
+                        String(localized: "Mini Apps", comment: "Sidebar toolbar button"),
+                        systemImage: "square.grid.2x2"
                     )
                 }
-                .help("Add bot or contact")
+                .help(String(localized: "Mini Apps", comment: "Help of the sidebar Mini Apps button"))
             }
+            Button {
+                model.beginNewChat()
+            } label: {
+                Label(
+                    String(localized: "New Chat", comment: "Sidebar toolbar button"),
+                    systemImage: "square.and.pencil"
+                )
+            }
+            .help("New chat")
+            // §6.1 Voice Control: "New chat" and "Compose" both reach the ✎ (M5 fix 2 → M6).
+            .accessibilityInputLabels([
+                Text(String(localized: "New chat", comment: "Voice Control name of the New Chat button")),
+                Text(String(localized: "Compose", comment: "Voice Control name of the New Chat button")),
+            ])
+
+            Button {
+                model.beginAddingContact()
+            } label: {
+                Label(
+                    String(localized: "Add Contact", comment: "Sidebar toolbar button"),
+                    systemImage: "person.badge.plus"
+                )
+            }
+            .help("Add bot or contact")
         }
     }
 

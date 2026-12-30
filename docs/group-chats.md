@@ -779,7 +779,7 @@ action, the same words and symbols on every platform.
 - **Chat list.** An ordinary row: a round avatar in a palette colour picked by `group_id`, with the
   group glyph (`person.2.fill`; Android `Icons.Filled.Group`; Windows Segoe Fluent `People`), the
   title, the time, a preview "Anna: text" / "You: …", unread, pin. Menu and swipes: Pin Chat, Mark
-  Unread/Read, Group Info, "Leave Group…" (no Talk, no Remove). Groups are neither in the People/Bots
+  Unread/Read, Group Info, "Leave Group…" (not for the group's admin; no Talk, no Remove). Groups are neither in the People/Bots
   filters nor in the contacts directory; the forward picker and Share Contact… have a "Groups"
   section.
 - **Chat header.** The avatar and the title, without a status line; a tap opens Group Info.
@@ -799,6 +799,8 @@ action, the same words and symbols on every platform.
   tap on a row opens the **member card**: name, account id, safety code, "Mark as Verified", the
   banner of a changed key, "Message" if it is a contact. Then Media / Files / Voice (not on Windows) and "Leave
   Group…". The selected chat does not change while the card is open.
+- **The admin does not leave its own group**: it has no "Leave Group…" and no "Remove from Group" for
+  itself, on every platform. It can archive the group, or make one without itself (§6.4).
 - **Banners.** A member's key changed: a banner over the timeline (not instead of the composer), and
   sending to that member is paused. Another admin manages the group (§4.1, rule 3): a banner instead
   of the composer, and sending to the group is paused until "Accept Admin".
@@ -820,7 +822,7 @@ They are visible only when `GET /v1/groups` says `manager: true` and the broker 
   build revision 1, sign it, `PUT` it, and open the chat (if the admin is a member) or Group Info.
 - **Group Info when managing.** The admin also gets: "Rename…" at the title (a sheet with a field),
   "Add Members…" in the "Members" section (the same picker, with the present members checked and
-  disabled), "Remove from Group" in a member row's menu and swipe, "Archive Group…" / "Unarchive
+  disabled), "Remove from Group" in another member's row menu and swipe, "Archive Group…" / "Unarchive
   Group" at the bottom. Each action is a new revision; the confirmations are in §6.5.
 - **Settings › Groups.** The list of all groups of the server (those the admin is not in and the
   archived ones included): title, member count, "archived". A tap opens Group Info for managing. An
@@ -964,9 +966,7 @@ tests of the model; Windows: the interop tests):
 - **A held copy** for a member with a changed key is an outbox entry `group-held` with a `contactId`
   of its own (`grp_…:account`), so that it does not hold up the group's other messages; after "Accept
   New Key" it is sealed to the accepted key and sent.
-- **The admin leaves with a revision without itself** (the broker takes no leave statement from the
-  admin), and the chat goes from its own device; "left" is kept until a new revision names the
-  account again.
+- **"Left" is kept** until a new revision names the account again.
 - **We's members are in the shared pin store.** `GET /v1/we` puts the signed members and their admin
   into `member_pins` (a contact keeps its own pin). A We copy goes to the pinned key
   (`taoWeSealTargets`); a member whose key is held aside gets none until the key is accepted (as on

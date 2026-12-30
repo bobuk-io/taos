@@ -75,27 +75,31 @@ struct ContentView: View {
         return String(localized: "Secret from \(secret.senderName)", comment: "secret_alert_title: the alert of a received secret answer")
     }
 
-    var body: some View {
-        Group {
-            // docs/client.md "Frozen accounts": the frozen notice fills the main window, with no way
-            // past it but the unfreeze — no chat list and no toolbar behind it.
-            if let notice = model.frozenNotice, model.account != nil {
-                TaoMacFrozenNotice(model: model, notice: notice)
-            } else if let notice = model.keysLeftOutNotice, notice.isShown, model.account != nil {
-                // docs/client.md "Key rotation" (client-ui.md §4.22.8): left out of a rotation, or an
-                // order the server gave unsigned (§4.22.13), the window asks before anything else.
-                TaoMacKeysLeftOutNotice(model: model, notice: notice)
-            } else if let notice = model.deviceKeyBoundNotice, model.account != nil {
-                // docs/client.md "Device request keys": another installation bound this Mac's id.
-                TaoDeviceKeyBoundContent(notice: notice, move: { Task { await model.moveToNewDeviceID() } })
-                    .frame(maxWidth: 440)
-                    .padding(TaoUIMetrics.space[8])
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(TaoUIColor.chatBackground)
-            } else {
-                splitView
-            }
+    // The window in three steps, each a type of its own: as one expression a slower Mac's compiler
+    // gives up on it.
+    @ViewBuilder private var windowContent: some View {
+        // docs/client.md "Frozen accounts": the frozen notice fills the main window, with no way
+        // past it but the unfreeze — no chat list and no toolbar behind it.
+        if let notice = model.frozenNotice, model.account != nil {
+            TaoMacFrozenNotice(model: model, notice: notice)
+        } else if let notice = model.keysLeftOutNotice, notice.isShown, model.account != nil {
+            // docs/client.md "Key rotation" (client-ui.md §4.22.8): left out of a rotation, or an
+            // order the server gave unsigned (§4.22.13), the window asks before anything else.
+            TaoMacKeysLeftOutNotice(model: model, notice: notice)
+        } else if let notice = model.deviceKeyBoundNotice, model.account != nil {
+            // docs/client.md "Device request keys": another installation bound this Mac's id.
+            TaoDeviceKeyBoundContent(notice: notice, move: { Task { await model.moveToNewDeviceID() } })
+                .frame(maxWidth: 440)
+                .padding(TaoUIMetrics.space[8])
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(TaoUIColor.chatBackground)
+        } else {
+            splitView
         }
+    }
+
+    private var windowWithSheets: some View {
+        Group { windowContent }
         .frame(minWidth: 860, minHeight: 560)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { windowWidth = $0 }
         .sheet(isPresented: $model.isAddingContact) {
@@ -157,6 +161,10 @@ struct ContentView: View {
         // Groups (docs/group-chats.md §6.4): New Group, the admin's Group Info outside a chat, and
         // the Leave Group… confirmation.
         .modifier(TaoGroupPresentations(model: model))
+    }
+
+    var body: some View {
+        windowWithSheets
         .background(TaoKeyboardShortcutBridge(model: model))
         // §3.8: the weak registry of main windows. The delegate asks it whether one is visible (open
         // one if not) and whether one is key (suppress this chat's banner, N-02).
@@ -186,8 +194,7 @@ struct ContentView: View {
         // Resigning active flushes too — that half now belongs to the app delegate's
         // `applicationDidResignActive()` (G-09), so it runs once per app rather than once per window.
         .confirmationDialog(
-            contactPendingRemoval.map { String(localized: "Remove \($0.displayName)?", comment: "Title of the remove-contact confirmation") }
-                ?? String(localized: "Remove contact?", comment: "Title of the remove-contact confirmation"),
+            TaoChatsSidebar.removalTitle(contactPendingRemoval),
             isPresented: Binding(
                 get: { contactPendingRemoval != nil },
                 set: { if !$0 { contactPendingRemoval = nil } }

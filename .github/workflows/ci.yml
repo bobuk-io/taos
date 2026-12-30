@@ -130,7 +130,7 @@ jobs:
       - name: The Mac app's unit tests
         run: >
           xcodebuild test -project Client/TaoS/TaoS.xcodeproj -scheme TaoS -destination platform=macOS
-          -only-testing:TaoSTests -derivedDataPath build/mac CODE_SIGNING_ALLOWED=NO SWIFT_EMIT_LOC_STRINGS=YES
+          -IDEBuildingContinueBuildingAfterErrors=YES -only-testing:TaoSTests -derivedDataPath build/mac CODE_SIGNING_ALLOWED=NO SWIFT_EMIT_LOC_STRINGS=YES
       - name: The iPhone app
         run: >
           xcodebuild build -project Client/TaoS/TaoS.xcodeproj -scheme TaoSiOS -configuration Debug

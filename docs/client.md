@@ -2135,7 +2135,7 @@ in the store We already kept (`we_state` `pin:`) — docs/group-chats.md §6.10.
   `after_sequence` — "Group created", "Now in the group: …", "No longer in the group: …", "{name}
   left the group", "Group renamed to “…”", "The group is archived", "The group is open again" —
   never messages, never unread.
-- **Leaving.** **Leave Group…** signs the statement against the latest revision
+- **Leaving.** **Leave Group…** (for every member but the group's admin) signs the statement against the latest revision
   (`POST /v1/groups/{id}/leave`, a `409` reads the group and signs again), removes the chat with
   what it held and owed; the account's other devices see their own statement in `GET /v1/groups`
   and remove theirs. A member the admin removed, or of an archived group, keeps the chat read-only

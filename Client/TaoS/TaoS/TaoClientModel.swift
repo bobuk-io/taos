@@ -13725,7 +13725,8 @@ private nonisolated enum TaoDemoSeed {
 
     /// 32 deterministic bytes, base64url — the shape of a Curve25519 public key.
     static func publicKey(seed: UInt8) -> String {
-        Data((0..<32).map { UInt8((Int(seed) &* 37 &+ $0 &* 11 &+ 7) % 251) }).base64URLString()
+        let start = Int(seed) * 37 + 7
+        return Data((0..<32).map { (index: Int) -> UInt8 in UInt8((start + index * 11) % 251) }).base64URLString()
     }
 
     @MainActor

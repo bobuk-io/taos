@@ -19,7 +19,7 @@ internal static class TaoBlobTransportTests
         using var listener = new HttpListener();
         listener.Prefixes.Add(url + "/");
         listener.Start();
-        using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(120)); // A guard against a hang; a slow build machine needs more than 20 s.
         var root = Path.Combine(Path.GetTempPath(), "tao-transport-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         byte[]? encrypted = null;

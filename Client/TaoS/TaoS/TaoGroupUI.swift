@@ -510,13 +510,13 @@ struct TaoGroupInfoView: View {
                     ForEach(members, id: \.self) { accountID in
                         memberRow(accountID, record: record)
                             .contextMenu {
-                                if manages, accountID != own || record.membership().members.count > 1 {
+                                if manages, accountID != own { // The admin does not take itself out (docs/group-chats.md §6.3).
                                     Button(TaoGroupText.removeFromGroup, role: .destructive) { removing = accountID }
                                 }
                             }
                             #if os(iOS)
                             .swipeActions {
-                                if manages {
+                                if manages, accountID != own {
                                     Button(TaoGroupText.removeFromGroup, role: .destructive) { removing = accountID }
                                 }
                             }

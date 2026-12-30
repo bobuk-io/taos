@@ -398,7 +398,7 @@ struct TaoIOSChatsSplitView: View {
     private func miniAppsEntry<Content: View>(_ content: Content) -> some View {
         content
             .sheet(isPresented: $isShowingMiniApps) { TaoMiniAppLaunchpad(model: model) }
-            .task(id: model.serverURL + "|" + (model.account?.accountID ?? "") + "|" + model.deviceID) {
+            .task(id: model.miniAppsOwner) {
                 try? await model.refreshMiniApps()
             }
     }

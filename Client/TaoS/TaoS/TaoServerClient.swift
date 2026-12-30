@@ -443,6 +443,11 @@ protocol TaoMiniAppHost: TaoScopedHost, Observable {
 }
 
 extension TaoMiniAppHost {
+    /// Whose Mini Apps are on screen: they are read again when the server, account or device changes.
+    var miniAppsOwner: String { "\(serverURL)|\(account?.accountID ?? "")|\(deviceID)" }
+}
+
+extension TaoMiniAppHost {
     func miniAppLeavingIfDeleted<T>(_ request: @escaping () async throws -> T) async throws -> T {
         try await request()
     }
@@ -714,7 +719,7 @@ struct TaoMiniAppAppsButton<Model: TaoMiniAppHost>: View {
         }
         // The presentation owner must not be the conditional button removed by capability refresh.
         .sheet(isPresented: $presented) { TaoMiniAppLaunchpad(model: model) }
-        .task(id: model.serverURL + "|" + (model.account?.accountID ?? "") + "|" + model.deviceID) {
+        .task(id: model.miniAppsOwner) {
             try? await model.refreshMiniApps()
         }
         .onChange(of: scenePhase) { _, phase in

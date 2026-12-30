@@ -335,7 +335,12 @@ extension View {
                     Text(request.message)
                 }
         }
-        .background {
+        .taoQRPickers(model: model, isTopmost: isTopmost)
+    }
+
+    /// The other half of `taoQRPresenters`: as one expression a slower Mac's compiler gives up on it.
+    private func taoQRPickers(model: TaoIOSModel, isTopmost: Bool) -> some View {
+        background {
             Color.clear
                 .frame(width: 0, height: 0)
                 .photosPicker(

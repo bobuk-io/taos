@@ -1,0 +1,22 @@
+<resources>
+    <string name="mini_apps">Застосунки</string>
+    <string name="mini_apps_pinned">Закріплені</string>
+    <string name="mini_apps_other">Інші застосунки</string>
+    <string name="mini_apps_pin">Закріпити</string>
+    <string name="mini_apps_unpin">Відкріпити</string>
+    <string name="mini_apps_empty">Тут з’являться застосунки ботів, на яких ви підписані.</string>
+    <string name="mini_apps_privacy">Вміст і дані застосунку доступні серверу та боту.</string>
+    <string name="mini_apps_close">Закрити</string>
+    <string name="mini_apps_refresh">Оновити</string>
+    <string name="mini_apps_open">Відкрити</string>
+    <string name="mini_apps_edit">Редагувати</string>
+    <string name="mini_apps_done">Готово</string>
+    <string name="mini_apps_earlier">Перемістити раніше</string>
+    <string name="mini_apps_later">Перемістити далі</string>
+    <string name="mini_apps_move_hint">Змінюйте порядок значків усередині групи стрілками.</string>
+    <string name="mini_apps_delete">Видалити застосунок</string>
+    <string name="mini_apps_cancel">Скасувати</string>
+    <string name="mini_apps_delete_confirmation">Видалити «%1$s» та його дані для цього акаунта на всіх пристроях? Цю дію не можна скасувати.</string>
+    <string name="mini_app_not_e2e">без наскрізного шифрування</string>
+    <string name="mini_apps_webview_outdated">Оновіть Android System WebView, щоб відкривати застосунки ботів.</string>
+</resources>

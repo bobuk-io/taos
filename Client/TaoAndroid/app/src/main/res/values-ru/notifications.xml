@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Notification channels, one per sound (TaoNotificationSounds, docs/client.md "Notifications"): their groups and the sounds' names, from docs/notification-sounds.json -->
+    <string name="notification_group_people">Люди</string>
+    <string name="notification_group_bots">Боты</string>
+    <string name="notification_sound_family">Семья</string>
+    <string name="notification_sound_friends">Друзья</string>
+    <string name="notification_sound_rise">Подъём</string>
+    <string name="notification_sound_ladder">Лесенка</string>
+    <string name="notification_sound_high_ladder">Высокая лесенка</string>
+    <string name="notification_sound_repeat_step">Повтор и шаг</string>
+    <string name="notification_sound_question">Вопрос</string>
+    <string name="notification_sound_swing">Качели</string>
+    <string name="notification_sound_long_short">Долгий — короткие</string>
+    <string name="notification_sound_short_long">Короткие — долгий</string>
+    <string name="notification_sound_low_fish">Низкая рыба</string>
+    <string name="notification_sound_run">Пробежка</string>
+    <string name="notification_sound_down_to_d">Спуск к ре</string>
+    <string name="notification_sound_fifth_up">Квинта вверх</string>
+    <string name="notification_sound_woodpecker">Дятел</string>
+    <string name="notification_sound_grace_up">Форшлаг вверх</string>
+    <string name="notification_sound_two_tones">Два тона</string>
+    <string name="notification_sound_e_g_e">Ми-соль-ми</string>
+</resources>

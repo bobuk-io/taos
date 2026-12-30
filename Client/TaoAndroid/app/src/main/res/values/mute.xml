@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Muting a chat, and Reply and Mark as Read in a notification (docs/client.md "Muting a chat", "Acting on a notification") -->
+<resources>
+    <string name="mute">Mute</string>
+    <string name="unmute">Unmute</string>
+    <string name="mute_hour">For an hour</string>
+    <string name="mute_morning">Until morning</string>
+    <string name="mute_forever">Forever</string>
+    <string name="notifications_on">On</string>
+    <string name="mute_until">Muted until %1$s</string>
+    <string name="muted_forever">Muted</string>
+    <string name="muted_label">Muted chat</string>
+    <string name="muted_by_admin">Set by the server admin. You can change it.</string>
+    <string name="mute_footer">You will not be notified of new messages in this chat on any of your devices. Calls still ring. The server and its admin can see which chats you muted.</string>
+    <string name="mute_failed">Couldn\'t change the notifications of this chat: %1$s</string>
+    <string name="activity_mutes_failed">Muted chats could not be read: %1$s</string>
+    <string name="unlock_to_reply">Unlock TaoS to send your reply.</string>
+    <string name="reply_not_sent">Your reply was not sent. Open the chat to try again.</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Video messages -->
+    <string name="attach_video">Снять видео</string>
+    <string name="camera_video_failed">Не удалось взять видео: %1$s</string>
+    <string name="video_preparing">Подготовка видео… %1$d%%</string>
+    <string name="video_sent_as_file">Видео не удалось перекодировать, поэтому оно ушло файлом. %1$s</string>
+    <string name="video_play">Воспроизвести видео, %1$s</string>
+    <string name="video_play_untimed">Воспроизвести видео</string>
+    <string name="video_resume">Воспроизвести</string>
+    <string name="video_pause">Пауза</string>
+    <string name="video_position">Позиция воспроизведения</string>
+    <string name="video_loading">Загрузка видео… %1$d%%</string>
+    <string name="video_unavailable">Это видео нельзя воспроизвести здесь.</string>
+    <string name="video_open_elsewhere">Открыть в другом приложении</string>
+    <!-- Video avatars -->
+    <string name="add_photo_or_video">Добавить фото или видео</string>
+    <string name="choose_photo_or_video">Выбрать фото или видео</string>
+    <string name="avatar_video_unusable">Это видео не может быть аватаром.</string>
+    <string name="event_avatar_video_unsupported">Этот сервер пока не хранит видеоаватары: фото — первый кадр видео.</string>
+    <string name="play_video_avatar">Воспроизвести видеоаватар</string>
+    <string name="stop_video_avatar">Остановить видеоаватар</string>
+    <string name="activity_avatar_video_failed">Не удалось загрузить видеоаватар: %1$s</string>
+</resources>

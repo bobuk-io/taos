@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Muting a chat, and Reply and Mark as Read in a notification (docs/client.md "Muting a chat", "Acting on a notification") -->
+<resources>
+    <string name="mute">Вимкнути звук</string>
+    <string name="unmute">Увімкнути звук</string>
+    <string name="mute_hour">На годину</string>
+    <string name="mute_morning">До ранку</string>
+    <string name="mute_forever">Назавжди</string>
+    <string name="notifications_on">Увімкнено</string>
+    <string name="mute_until">Без звуку до %1$s</string>
+    <string name="muted_forever">Без звуку</string>
+    <string name="muted_label">Чат без звуку</string>
+    <string name="muted_by_admin">Так налаштував адміністратор сервера. Ви можете це змінити.</string>
+    <string name="mute_footer">Про нові повідомлення цього чату не буде сповіщень на жодному вашому пристрої. Дзвінки, як і раніше, звучать. Сервер і його адміністратор бачать, у яких чатах ви вимкнули звук.</string>
+    <string name="mute_failed">Не вдалося змінити сповіщення цього чату: %1$s</string>
+    <string name="activity_mutes_failed">Не вдалося прочитати список чатів без звуку: %1$s</string>
+    <string name="unlock_to_reply">Розблокуйте TaoS, щоб надіслати відповідь.</string>
+    <string name="reply_not_sent">Відповідь не надіслано. Відкрийте чат, щоб повторити.</string>
+</resources>

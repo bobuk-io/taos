@@ -1,0 +1,120 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Photos from the camera, QR codes and voice messages; asked for when first used. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- While sharing a location from a chat; the person picks precise or approximate. Never in the background. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- A live location (docs/client.md "Live locations"): a foreground service of type location, started by a tap in a chat,
+         so the location stays "while in use" and no background location permission is asked for. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- Calls (docs/client.md "Calls"): Telecom, the ringing screen, and the service that keeps a call with the app away. -->
+    <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-feature android:name="android.software.telecom" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- LiveKit's own, for sharing a screen: calls share none. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" tools:node="remove" />
+    <!-- Updates from the download page (TaoUpdater): installing them, from Android 12 without asking each time. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+
+    <!-- largeHeap: the platform's AES-GCM (Conscrypt) holds a file of up to 64 MiB, or one part of a
+         bigger one, about four times over while it seals or opens it (docs/client.md "File transfer"). -->
+    <application
+        android:name=".TaoApplication"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="TaoS"
+        android:largeHeap="true"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Tao"
+        android:usesCleartextTraffic="false">
+        <provider android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/attachment_paths" />
+        </provider>
+        <!-- Firebase is started by TaoPush, and only in a build given a Firebase app (README "Push"). -->
+        <provider android:name="com.google.firebase.provider.FirebaseInitProvider"
+            android:authorities="${applicationId}.firebaseinitprovider" tools:node="remove" />
+        <!-- FCM: a message for this device wakes the app to check its inbox. -->
+        <service android:name=".TaoPushService" android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <!-- A live location's moves while it is shared, with its notification and Stop. -->
+        <service android:name=".TaoLiveLocationService" android:exported="false" android:foregroundServiceType="location" />
+        <!-- A call: its service, its notification's and picture in picture's buttons, and its screen — a task of its own,
+             over the lock screen, that shows the call and nothing else of TaoS. -->
+        <service android:name=".TaoCallService" android:exported="false" android:foregroundServiceType="phoneCall|microphone|camera" />
+        <receiver android:name=".TaoCallReceiver" android:exported="false" />
+        <activity
+            android:name=".TaoCallActivity"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity="team.oranges.tao.call"
+            android:supportsPictureInPicture="true"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden|uiMode" />
+        <!-- PackageInstaller's word on an update TaoUpdater installs. -->
+        <receiver android:name=".TaoUpdateReceiver" android:exported="false" />
+        <!-- Reply and Mark as Read in a chat's notification (docs/client.md "Acting on a notification"). -->
+        <receiver android:name=".TaoNotificationActionReceiver" android:exported="false" />
+        <!-- Calls share no screen, so LiveKit's service for it is left out. -->
+        <service android:name="io.livekit.android.room.track.screencapture.ScreenCaptureService" tools:node="remove" />
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- The chats that stand in the system's share sheet (docs/client.md "Chats in the share sheet"). -->
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/share_targets" />
+            <!-- taos://contact-bundle/CODE asks whether to add its contacts; taos://transfer-account?payload=… starts an import, taos://link-device?v=2… a transfer through the broker;
+                 taos://invite?server=…&code=… creates an account by invitation (docs/client.md "Registration by invitation"). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="taos" android:host="contact-bundle" />
+                <data android:scheme="taos" android:host="transfer-account" />
+                <data android:scheme="taos" android:host="link-device" />
+                <data android:scheme="taos" android:host="invite" />
+            </intent-filter>
+            <!-- Another app's Share: photos, videos, files and text, for a chat the person picks (docs/client.md "Sharing into TaoS"). -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

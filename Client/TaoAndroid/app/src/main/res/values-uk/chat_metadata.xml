@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pinned messages and bot banners (docs/client-ui.md §4.7.3–4.7.5) -->
+    <string name="pinned_bar">Закріплене</string>
+    <string name="pinned_count">Закріплене %1$d з %2$d</string>
+    <string name="show_all_pinned">Усі закріплені повідомлення</string>
+    <string name="pinned_message">Закріплене повідомлення</string>
+    <string name="pins_updating">Оновлення закріплених повідомлень</string>
+    <string name="pin_jump_hint">перейти до закріпленого повідомлення</string>
+    <string name="event_pinned">Закріплено.</string>
+    <string name="event_unpinned">Відкріплено.</string>
+    <string name="event_pin_failed">Не вдалося закріпити: %1$s</string>
+    <string name="event_pin_not_loaded">Закріплене повідомлення не завантажено.</string>
+    <string name="event_pin_not_available">Закріплене повідомлення недоступне.</string>
+    <string name="event_pin_jump_failed">Не вдалося відкрити закріплене повідомлення: %1$s</string>
+    <string name="banner_expand">Розгорнути банер</string>
+    <string name="banner_collapse">Згорнути банер</string>
+    <string name="event_button_failed">Кнопка не спрацювала: %1$s</string>
+</resources>

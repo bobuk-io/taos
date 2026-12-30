@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Updates from the download page (TaoUpdater, README "Updates"): the Settings card and the notification -->
+    <string name="update_section">Updates</string>
+    <string name="update_check">Check for Updates</string>
+    <string name="update_install">Install Update</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_current">Up to date</string>
+    <string name="update_downloading">Downloading…</string>
+    <string name="update_ready">Ready</string>
+    <string name="update_installing">Installing…</string>
+    <string name="update_failed">Didn’t work</string>
+    <string name="update_channel">Updates</string>
+    <string name="update_ready_title">A TaoS update is ready</string>
+    <string name="update_ready_text">Tap to install it.</string>
+    <string name="update_footnote">TaoS looks for a new version every few hours and installs it once you leave the app. Android may ask once to let TaoS install apps.</string>
+</resources>

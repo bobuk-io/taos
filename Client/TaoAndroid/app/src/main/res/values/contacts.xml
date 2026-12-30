@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- New Chat: the contacts directory (docs/client-ui.md §4.4) -->
+    <string name="new_chat">New Chat</string>
+    <string name="my_qr_code">My QR Code</string>
+    <string name="search_contacts">Search contacts</string>
+    <string name="directory_people">People</string>
+    <string name="directory_bots">Bots</string>
+    <string name="contacts_empty_title">No contacts yet</string>
+    <string name="contacts_empty">Add the people you want to talk to, or show them your QR code.</string>
+    <string name="contacts_no_results">No results for “%1$s”</string>
+    <string name="message_contact">Message</string>
+    <string name="remove_contact_ellipsis">Remove Contact…</string>
+</resources>

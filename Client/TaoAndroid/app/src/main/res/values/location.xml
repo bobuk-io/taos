@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Locations (docs/protocol.md "Locations", "Maps") -->
+    <string name="attach_location">Location</string>
+    <string name="preview_location">📍 Location</string>
+    <string name="preview_location_named">📍 %1$s</string>
+    <!-- Also the fallback line a location goes with: the number is always written with Latin digits. -->
+    <string name="location_accuracy">±%1$s m</string>
+    <string name="location_title">Location</string>
+    <string name="location_card">Location, %1$s</string>
+    <string name="location_finding">Finding your location…</string>
+    <string name="location_send_title">Send your location?</string>
+    <string name="location_denied">TaoS needs your location to share it. Allow it in Settings.</string>
+    <string name="location_off">Location is turned off on this phone.</string>
+    <string name="location_turn_on">Turn On</string>
+    <string name="location_unavailable">Could not find your location. Try again outdoors or by a window.</string>
+    <string name="location_open_in_maps">Open in Maps</string>
+    <string name="location_copy_coordinates">Copy Coordinates</string>
+    <string name="location_no_maps_app">No app here can open a map.</string>
+    <!-- Live locations (docs/client.md "Live locations", "Strings") -->
+    <string name="live_fallback">Live location</string>
+    <string name="notif_live_location">📍 Live location</string>
+    <string name="preview_live_location">📍 Live location</string>
+    <string name="live_share">Share Live Location</string>
+    <string name="live_period_title">Share your location for…</string>
+    <string name="live_15m">For 15 minutes</string>
+    <string name="live_1h">For 1 hour</string>
+    <string name="live_8h">For 8 hours</string>
+    <string name="live_24h">For 24 hours</string>
+    <string name="live_mark">Live</string>
+    <string name="live_until">Until %1$s</string>
+    <string name="live_updated">Updated %1$s</string>
+    <string name="live_updated_now">Updated just now</string>
+    <string name="live_ended">Live location ended</string>
+    <string name="live_stop">Stop Sharing</string>
+    <string name="live_bar">Sharing your location · until %1$s</string>
+    <string name="live_notification_title">Sharing your location</string>
+    <string name="live_notification_text">With %1$s until %2$s</string>
+    <string name="live_channel">Live location</string>
+</resources>

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="message_details">Подробиці</string>
+    <string name="delivery_sending">Надсилається…</string>
+    <string name="delivery_sent">Надіслано</string>
+    <string name="delivery_read">Прочитано</string>
+    <string name="delivery_failed">Не надіслано</string>
+    <string name="forward">Переслати…</string>
+    <string name="select_text">Виділити текст</string>
+    <string name="copied">Скопійовано ✓</string>
+    <string name="copy_image">Копіювати зображення</string>
+    <string name="copy_video">Копіювати відео</string>
+    <string name="copy_album">Копіювати альбом</string>
+    <string name="copy_link">Копіювати посилання</string>
+    <string name="copy_transcript">Копіювати розшифровку</string>
+    <string name="copy_code">Копіювати код</string>
+    <string name="share_message">Поділитися…</string>
+    <string name="save_to_gallery">Зберегти в галерею</string>
+    <string name="event_saved_to_gallery">Збережено в галерею.</string>
+    <string name="event_file_failed">Не вдалося відкрити файл.</string>
+
+    <string name="forward_to">Переслати</string>
+    <string name="event_forwarded">Переслано: %1$s.</string>
+    <string name="event_forward_failed">Не вдалося переслати повідомлення: %1$s</string>
+
+    <string name="ai_translate">Перекласти</string>
+    <string name="ai_extract_tasks">Виділити завдання</string>
+    <string name="ai_warning">Цей текст буде надіслано на ваш сервер і в OpenRouter. Він не захищений наскрізним шифруванням.</string>
+    <string name="ai_send">Надіслати ШІ</string>
+    <string name="ai_sending">Надсилаємо…</string>
+    <string name="ai_waiting">Чекаємо на відповідь ШІ…</string>
+    <string name="ai_copy_result">Копіювати відповідь</string>
+    <string name="ai_result">Відповідь ШІ</string>
+
+    <string name="reaction_you">Ви</string>
+    <string name="reactions_header">Реакції %1$s</string>
+    <string name="reaction_remove_mine">Прибрати мою реакцію</string>
+    <string name="reaction_add">Додати %1$s</string>
+    <string name="reaction_action_remove">прибрати свою реакцію</string>
+    <string name="reaction_action_add">додати свою реакцію</string>
+    <string name="reaction_action_who">показати, хто відреагував</string>
+
+    <string name="file_open">Відкрити файл %1$s</string>
+    <string name="video_open">Відкрити відео %1$s</string>
+    <string name="file_open_failed">Не вдалося відкрити файл: %1$s</string>
+    <string name="keep_offline">Зберігати на пристрої</string>
+    <string name="available_offline">Доступно офлайн</string>
+    <string name="keep_offline_failed">Не вдалося зберегти файл на пристрої: %1$s</string>
+    <string name="image_open">Відкрити %1$s</string>
+    <string name="paste_failed">Не вдалося вставити зображення: %1$s</string>
+    <string name="paste_video_failed">Не вдалося вставити відео: %1$s</string>
+
+    <!-- Видалення повідомлень в обох сторін (docs/client-ui.md §4.14.1, §4.14.8) -->
+    <string name="delete_message">Видалити…</string>
+    <string name="delete_message_title">Видалити повідомлення?</string>
+    <string name="delete_message_direct">Його буде видалено у вас і в %1$s на всіх пристроях.</string>
+    <string name="delete_message_saved">Його буде видалено на всіх ваших пристроях.</string>
+    <string name="delete_message_we">Його буде видалено в усіх у We.</string>
+    <string name="delete_thread_title">Видалити тред?</string>
+    <plurals name="delete_thread_direct">
+        <item quantity="one">Це повідомлення і %1$d відповідь на нього буде видалено у вас і в %2$s на всіх пристроях.</item>
+        <item quantity="few">Це повідомлення і %1$d відповіді на нього буде видалено у вас і в %2$s на всіх пристроях.</item>
+        <item quantity="many">Це повідомлення і %1$d відповідей на нього буде видалено у вас і в %2$s на всіх пристроях.</item>
+        <item quantity="other">Це повідомлення і %1$d відповіді на нього буде видалено у вас і в %2$s на всіх пристроях.</item>
+    </plurals>
+    <plurals name="delete_thread_saved">
+        <item quantity="one">Це повідомлення і %1$d відповідь на нього буде видалено на всіх ваших пристроях.</item>
+        <item quantity="few">Це повідомлення і %1$d відповіді на нього буде видалено на всіх ваших пристроях.</item>
+        <item quantity="many">Це повідомлення і %1$d відповідей на нього буде видалено на всіх ваших пристроях.</item>
+        <item quantity="other">Це повідомлення і %1$d відповіді на нього буде видалено на всіх ваших пристроях.</item>
+    </plurals>
+    <plurals name="delete_thread_we">
+        <item quantity="one">Це повідомлення і %1$d відповідь на нього буде видалено в усіх у We.</item>
+        <item quantity="few">Це повідомлення і %1$d відповіді на нього буде видалено в усіх у We.</item>
+        <item quantity="many">Це повідомлення і %1$d відповідей на нього буде видалено в усіх у We.</item>
+        <item quantity="other">Це повідомлення і %1$d відповіді на нього буде видалено в усіх у We.</item>
+    </plurals>
+    <string name="delete">Видалити</string>
+    <string name="activity_delete_refused">Сервер не видалив повідомлень: %1$d — їх написав хтось інший.</string>
+    <string name="activity_delete_failed">Не вдалося видалити повідомлення на сервері: %1$s</string>
+    <string name="activity_unpin_deleted_failed">Не вдалося відкріпити видалене повідомлення: %1$s</string>
+    <!-- Replies (docs/client.md "Replies", "Strings"). -->
+    <string name="reply">Відповісти</string>
+    <string name="reply_to_name">Відповідь: %1$s</string>
+    <string name="reply_you">Ви</string>
+    <string name="reply_message">Повідомлення</string>
+    <string name="reply_deleted">Видалене повідомлення</string>
+    <string name="reply_not_found">Цього повідомлення немає в історії чату.</string>
+    <string name="reply_show_original">Показати оригінал</string>
+    <string name="reply_cancel">Скасувати відповідь</string>
+    <string name="reply_mode_title">Швидка відповідь</string>
+    <string name="reply_mode_hint">Що робить свайп по повідомленню (на Mac — подвійний клік).</string>
+    <string name="reply_mode_auto">Авто: людям у чат, ботам у тред</string>
+    <string name="reply_mode_thread">У тред</string>
+    <string name="reply_mode_chat">У чат, з цитатою</string>
+</resources>

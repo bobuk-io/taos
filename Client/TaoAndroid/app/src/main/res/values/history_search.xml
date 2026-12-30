@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_search">Search messages</string>
+    <string name="history_search_all">All chats</string>
+    <string name="history_search_done">Done</string>
+    <string name="history_search_local">Searches decrypted history on this device only. Older messages not retained here cannot be recovered by search.</string>
+    <string name="history_search_empty">No messages found</string>
+    <string name="history_search_error">Could not search local history</string>
+</resources>

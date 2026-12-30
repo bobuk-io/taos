@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Link previews and the YouTube player (docs/client-ui.md §4.9.1) and their switches in Settings › Chats -->
+    <string name="settings_link_previews">Превью ссылок</string>
+    <string name="settings_link_previews_footer">В личных чатах TaoS загружает заголовок и картинку ссылок с этого устройства, и сайт видит ваш IP-адрес. Выключено: никаких запросов, ссылки остаются текстом. Действует на всех ваших устройствах.</string>
+    <string name="settings_youtube_in_app">Смотреть YouTube в TaoS</string>
+    <string name="settings_youtube_in_app_footer">Видео играют в TaoS без вашего аккаунта YouTube. Выключено: они открываются в приложении YouTube или в браузере. Действует на всех ваших устройствах.</string>
+    <string name="link_preview_remove">Убрать превью ссылки</string>
+    <string name="link_preview_a11y">Ссылка: %1$s, %2$s</string>
+    <string name="link_open_browser">Открыть в браузере</string>
+    <string name="youtube_a11y">Видео YouTube: %1$s</string>
+    <string name="youtube_watch">Смотреть в TaoS</string>
+    <string name="youtube_open">Открыть в YouTube</string>
+    <string name="youtube_unavailable">Видео недоступно</string>
+    <string name="youtube_cant_play">Это видео нельзя посмотреть в TaoS.</string>
+</resources>

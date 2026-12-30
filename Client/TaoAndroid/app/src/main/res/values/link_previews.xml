@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Link previews and the YouTube player (docs/client-ui.md §4.9.1) and their switches in Settings › Chats -->
+    <string name="settings_link_previews">Link Previews</string>
+    <string name="settings_link_previews_footer">In personal chats, TaoS loads the title and picture of links from this device, and the site sees your IP address. Off: no requests, links stay plain text. Applies to all your devices.</string>
+    <string name="settings_youtube_in_app">Play YouTube in TaoS</string>
+    <string name="settings_youtube_in_app_footer">Videos play in TaoS without your YouTube account. Off: they open in the YouTube app or the browser. Applies to all your devices.</string>
+    <string name="link_preview_remove">Remove Link Preview</string>
+    <string name="link_preview_a11y">Link: %1$s, %2$s</string>
+    <string name="link_open_browser">Open in Browser</string>
+    <string name="youtube_a11y">YouTube video: %1$s</string>
+    <string name="youtube_watch">Watch in TaoS</string>
+    <string name="youtube_open">Open in YouTube</string>
+    <string name="youtube_unavailable">Video unavailable</string>
+    <string name="youtube_cant_play">This video can\'t be played in TaoS.</string>
+</resources>

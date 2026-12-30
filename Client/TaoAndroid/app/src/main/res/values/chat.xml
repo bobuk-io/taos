@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation -->
+    <string name="tab_chats">Chats</string>
+    <string name="tab_settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="more">More</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="done">Done</string>
+    <string name="save">Save</string>
+    <string name="send">Send</string>
+    <string name="add">Add</string>
+    <string name="copy">Copy</string>
+    <string name="edit">Edit</string>
+    <string name="share">Share</string>
+    <string name="remove">Remove</string>
+    <string name="you">you</string>
+    <string name="you_prefix">You: %1$s</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">TaoS</string>
+    <string name="onboarding_subtitle">A private messenger for people and bots. Messages are end-to-end encrypted; the server only relays them.</string>
+    <string name="onboarding_import_hint">On a device that already has your account, open Settings › Account › Transfer to Another Device (Export Account QR on a Mac) and scan its QR code here — or copy the transfer link and paste it below.</string>
+    <string name="onboarding_transfer_field">Transfer link</string>
+    <string name="onboarding_transfer_warning">The transfer link contains your private keys. Only paste a link you created yourself on a trusted device.</string>
+    <string name="onboarding_import_action">Import account</string>
+    <string name="server_line">Server: %1$s</string>
+    <string name="status_creating_account">Creating your account…</string>
+    <string name="status_importing_account">Importing your account…</string>
+    <string name="status_account_failed">Could not set up the account.</string>
+    <!-- Registration by invitation (docs/client.md) -->
+    <string name="invite_code_field">Invitation code</string>
+    <string name="invite_hint">%1$s creates accounts by invitation. Enter the code from your invitation, or paste the invitation link.</string>
+    <string name="invite_enter_code">Enter the invitation code, or paste the invitation link.</string>
+    <string name="invite_required">This server creates accounts by invitation only. Enter the code from your invitation.</string>
+    <string name="invite_invalid">This invitation doesn’t work: it may have expired, been used up or been revoked. Ask for a new one.</string>
+    <string name="invite_rate_limited">Too many invitation checks right now. Try again in a minute.</string>
+    <string name="invite_check_failed">Couldn’t check the invitation with %1$s: %2$s</string>
+    <string name="invite_already_have_account">This phone already has an account. An invitation is for creating a new one.</string>
+    <string name="invite_not_contact">This is an invitation to create an account, not a contact link.</string>
+
+    <!-- Connection -->
+    <string name="status_offline">Offline</string>
+    <string name="status_offline_reason">Offline · %1$s</string>
+
+    <!-- Chat list -->
+    <string name="saved_messages">Saved Messages</string>
+    <string name="bot_badge">Bot</string>
+    <string name="typing">typing…</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="preview_photo">Photo</string>
+    <string name="preview_voice">Voice message</string>
+    <string name="preview_video">Video</string>
+    <string name="preview_file">File</string>
+    <string name="preview_message">Message</string>
+    <string name="chats_empty">Add the people you want to talk to, or show them your QR code.</string>
+    <string name="chats_loading">Loading your chats…</string>
+    <string name="add_contact">Add Contact</string>
+    <string name="add_contact_explanation">Paste a contact link (taos://contact-bundle/…) or an account ID.</string>
+    <string name="add_contact_field">Link or account ID</string>
+    <string name="contact_requests">Requests</string>
+    <string name="contact_request_subtitle">Wants to add you</string>
+    <string name="contact_request_accept">Accept</string>
+    <string name="contact_request_decline">Decline</string>
+    <string name="contact_request_description">%1$s wants to add you</string>
+
+    <!-- Chat -->
+    <string name="message_placeholder">Message</string>
+    <string name="attach">Attach</string>
+    <string name="editing_message">Editing message</string>
+    <string name="edited">edited</string>
+    <string name="unread_messages">Unread messages</string>
+    <string name="jump_to_latest">Jump to latest</string>
+    <string name="saved_empty">Notes, links and files you keep for yourself. They sync to your other devices.</string>
+    <string name="waiting_for_accept">Waiting for %1$s to accept you</string>
+    <string name="forwarded_from">Forwarded from %1$s</string>
+    <string name="origin_browser">from the browser</string>
+    <string name="origin_web">from the web</string>
+    <string name="retry_send">Not sent · Retry</string>
+    <string name="reply_in_thread">Reply in Thread</string>
+    <string name="long_text_more">Show More</string>
+    <string name="long_text_less">Show Less</string>
+    <string name="thread_title">Thread</string>
+    <plurals name="thread_replies">
+        <item quantity="one">%d Reply</item>
+        <item quantity="other">%d Replies</item>
+    </plurals>
+    <string name="threads">Threads</string>
+    <string name="recent_threads">Recent threads</string>
+    <string name="image_unavailable">Image unavailable</string>
+    <!-- A remote image written into a message is not fetched; a tap opens it in the browser. %1$s is its host. -->
+    <string name="image_show_remote">Show image · %1$s</string>
+    <string name="copy_account_id">Copy Account ID</string>
+    <string name="remove_contact_title">Remove %1$s?</string>
+    <string name="remove_contact_explanation">The contact and this chat are removed from every device signed into your account. Messages already stored on the server are kept, so re-adding the contact restores the chat.</string>
+    <string name="file_pick_failed">Could not open the file: %1$s</string>
+    <string name="file_send_failed">Could not send the file: %1$s</string>
+    <string name="mini_app_failed">Could not open the Mini App.</string>
+    <string name="mini_apps_unsupported">This TaoS server does not support Mini Apps yet.</string>
+    <!-- The chat's states, presence and thread notices (docs/client-ui.md §4.7) -->
+    <string name="bot_online">Bot · online</string>
+    <string name="online">Online</string>
+    <string name="chat_empty_bot">Send a message to get started.</string>
+    <string name="chat_empty_bot_note">%1$s is a bot. Whoever runs it can read what you send.</string>
+    <string name="chat_loading">Loading messages…</string>
+    <string name="contact_missing_title">Contact Missing</string>
+    <string name="contact_missing_explanation">This contact is no longer in the roster.</string>
+    <string name="back_to_chats">Back to Chats</string>
+    <string name="new_thread_replies">New Replies in a Thread</string>
+    <string name="new_replies">New replies</string>
+    <plurals name="new_thread_replies_description">
+        <item quantity="one">New replies in a thread, %d new</item>
+        <item quantity="other">New replies in a thread, %d new</item>
+    </plurals>
+    <plurals name="jump_to_latest_new">
+        <item quantity="one">Jump to latest, %d new message</item>
+        <item quantity="other">Jump to latest, %d new messages</item>
+    </plurals>
+
+    <!-- Secrets -->
+    <string name="secret_enter">Enter secret</string>
+    <string name="secret_sent">Sent</string>
+    <string name="secret_explanation">Goes only to this chat: never stored, never copied to your other devices.</string>
+    <string name="secret_from">Secret from %1$s</string>
+    <string name="secret_server_reads_title">Send the secret?</string>
+    <string name="secret_server_reads_question">This bot runs on the server, and the server\'s operator can read the secret. Send it anyway?</string>
+
+    <!-- Settings -->
+    <string name="profile_name">Your name</string>
+    <string name="contact_link_show">Share my contact</string>
+    <string name="contact_link_share_text">Add me on TaoS: %1$s</string>
+    <string name="settings_account">Account</string>
+    <string name="account_id">Account ID</string>
+    <string name="settings_transfer">Transfer to Another Device</string>
+    <string name="transfer_show">Show transfer QR code</string>
+    <string name="transfer_title">Account transfer QR code</string>
+    <string name="transfer_warning">This code carries your private keys: whoever scans it can read and write as you. Show it only to your own device and never send it in a chat.</string>
+    <string name="transfer_scan_hint">Scan it with the camera of your other device. Close this when you are done.</string>
+    <string name="transfer_lifetime">The code works for ten minutes.</string>
+    <string name="transfer_hidden">Ten minutes have passed, so the code is hidden. Show a new one to move the account.</string>
+    <string name="transfer_show_new">Show New Code</string>
+    <string name="files_explanation">Downloaded file cache on this device, and whether the server may read files in Saved Messages.</string>
+    <string name="files_open">File settings</string>
+    <string name="about_line">TaoS for Android %1$s</string>
+
+    <string name="event_message_not_sent">Message not sent: %1$s</string>
+    <string name="event_no_new_contacts">No new contacts in this link.</string>
+    <!-- A contact link opened from outside or tapped in a message asks before it adds anyone. %1$s is the list of names. -->
+    <string name="contact_bundle_question_title">Add Contacts?</string>
+    <string name="contact_bundle_question_message">This link adds: %1$s.</string>
+    <plurals name="event_contacts_added">
+        <item quantity="one">Added %d contact.</item>
+        <item quantity="other">Added %d contacts.</item>
+    </plurals>
+    <string name="event_contact_failed">Could not add the contact: %1$s</string>
+    <string name="event_request_failed">Could not answer the request: %1$s</string>
+    <string name="event_link_failed">Could not create the link: %1$s</string>
+    <string name="event_profile_saved">Profile saved.</string>
+    <string name="event_profile_failed">Could not save the profile: %1$s</string>
+    <string name="notification_new_messages">New messages</string>
+    <string name="notification_sender_syncing">Message from a new contact is still syncing.</string>
+
+    <!-- Camera, voice and QR codes -->
+    <string name="attach_camera">Camera</string>
+    <string name="attach_photos">Photos and videos</string>
+    <string name="attach_file">File</string>
+    <string name="caption_placeholder">Add a caption…</string>
+    <string name="remove_attachment">Remove attachment</string>
+    <string name="attachments_limit">A message can carry up to 10 attachments.</string>
+    <string name="camera_failed">Could not use the photo: %1$s</string>
+    <string name="camera_unavailable">There is no camera app on this device.</string>
+    <string name="camera_denied">TaoS needs the camera to take photos and scan QR codes. Allow it in Settings.</string>
+    <string name="open_settings">Open Settings</string>
+    <string name="voice_record">Record a voice message</string>
+    <string name="voice_send">Send the voice message</string>
+    <string name="voice_cancel">Cancel recording</string>
+    <string name="voice_slide_to_cancel">‹ Slide to cancel</string>
+    <string name="voice_hold_to_record">Hold to record</string>
+    <string name="voice_cancelled">Cancelled</string>
+    <string name="voice_failed">Recording failed: %1$s</string>
+    <string name="voice_nothing_recorded">nothing was recorded</string>
+    <string name="voice_mic_denied">TaoS needs the microphone to record voice messages. Allow it in Settings.</string>
+    <string name="voice_play">Play voice message</string>
+    <string name="voice_pause">Pause voice message</string>
+    <string name="qr_scan">Scan QR Code</string>
+    <string name="qr_scan_transfer">Scan the transfer QR code</string>
+    <string name="qr_point_camera">Point the camera at a TaoS QR code</string>
+    <string name="qr_from_photo">Choose from photos</string>
+    <string name="qr_not_in_picture">No QR code found in this picture.</string>
+    <string name="qr_camera_needed">Camera access needed</string>
+    <string name="qr_camera_needed_explanation">Allow camera access in Settings to scan QR codes, or choose the code from your photos.</string>
+    <string name="qr_camera_unavailable">Camera unavailable</string>
+    <string name="qr_camera_unavailable_explanation">This device has no camera. Choose the code from your photos instead.</string>
+    <string name="qr_torch_on">Turn on the torch</string>
+    <string name="qr_torch_off">Turn off the torch</string>
+    <string name="qr_transfer_not_contact">This code moves an account to a new device. Use it when you set TaoS up, not to add a contact.</string>
+    <string name="qr_contact_not_transfer">This is a contact code. Set up your account first, then add the contact.</string>
+    <string name="qr_key_export">This is an old key export. Show a transfer QR code on your other device instead.</string>
+    <string name="qr_unsupported">This is not a TaoS QR code.</string>
+    <!-- We, the server's shared chat (docs/client-ui.md §4.17.1). "We" is its name in every language. -->
+    <string name="we_not_member">You are not in We.</string>
+    <!-- docs/client.md "Key pinning and the safety code": the composer's place while a contact's offered key is held aside -->
+    <string name="key_changed_bar">%1$s\'s security key has changed. Sending is paused until you compare the safety code or accept the new key.</string>
+    <string name="key_changed_compare">Compare safety code</string>
+    <string name="key_changed_accept">Accept new key</string>
+    <string name="we_empty">Messages here go to everyone in We.</string>
+
+    <!-- Sharing into Tao from another app (docs/client.md "Sharing into TaoS") -->
+    <string name="share_to">Send to</string>
+    <plurals name="share_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="share_videos">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <plurals name="share_files">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
+    <string name="share_unreadable">Some of what was shared could not be read.</string>
+    <string name="share_while_editing">Finish editing, then share again.</string>
+    <!-- docs/client.md "Key rotation" (a contact reissued its keys) and "Key pinning" (no signed key yet) -->
+    <string name="key_reissued_footnote">%1$s reissued their keys. Compare the safety code again to mark them verified.</string>
+    <string name="key_reissued_ok">OK</string>
+    <string name="key_unsigned_footnote">%1$s has no signed key yet. Sending is paused until you compare the safety code or accept the key.</string>
+    <string name="key_unsigned_accept">Accept Key</string>
+    <string name="key_unsigned_toast">%1$s has no signed key yet.</string>
+    <string name="quote_not_found">Not found in this chat</string>
+    <string name="secret_answer_goes_to">Your answer goes to %1$s (%2$s)</string>
+    <string name="try_again">Try Again</string>
+    <string name="server_unreachable">No connection to the server.</string>
+    <string name="files_kept_offline">No connection to the server. The files stay here: send them when you are back online.</string>
+    <string name="inline_too_large">This server takes only small files.</string>
+    <string name="voice_kept">The voice message was not sent. It is kept here: tap Send to try again.</string>
+    <string name="voice_kept_reason">The voice message was not sent: %1$s It is kept in the chat: tap Send there to try again.</string>
+    <string name="voice_not_sent">Not sent</string>
+    <string name="voice_load_failed">Could not load the voice message.</string>
+    <string name="event_profile_saved_offline">Saved on this device. It will be published when the server can be reached.</string>
+</resources>

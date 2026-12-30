@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Several accounts on one device (docs/client.md "Several accounts") -->
+<resources>
+    <string name="accounts">Accounts</string>
+    <string name="account_add">Add Account</string>
+    <string name="account_switch_to">Switch to %1$s</string>
+    <string name="account_local_name">Name on This Device</string>
+    <string name="account_shown">Shown now</string>
+    <string name="account_move_up">Move Up</string>
+    <string name="account_move_down">Move Down</string>
+    <string name="accounts_footer">All accounts receive messages at the same time. The servers are not told about each other, but both see the same phone\'s address and notification token.</string>
+    <string name="composer_as">Message as %1$s</string>
+    <string name="choose_account">Which account?</string>
+    <string name="link_other_server">This link is for the server %1$s, and you have no account there.</string>
+    <string name="sign_out">Sign Out…</string>
+    <string name="sign_out_title">Sign out of %1$s?</string>
+    <string name="sign_out_text">Its keys and messages are erased from this device. To come back you need another device with this account. Without one the account is lost.</string>
+    <string name="sign_out_only_device">This is the only device of this account. If you sign out here, the account is lost for good.</string>
+    <string name="sign_out_button">Sign Out</string>
+    <string name="sign_out_lose">Sign Out and Lose the Account</string>
+    <string name="sign_out_offline">The server can\'t be reached. This device stays in the account\'s list until you erase it from another device.</string>
+    <string name="sign_out_here">Erase Here Anyway</string>
+    <string name="sign_out_failed">Couldn\'t sign out: %1$s</string>
+    <string name="space_erased">The account “%1$s” was erased from this device.</string>
+    <string name="space_deleted">The account “%1$s” was deleted and is gone from this device.</string>
+    <string name="erase_one_account_note">Only this account is erased there. Other accounts on that device stay.</string>
+    <string name="space_damaged">This account\'s keys can\'t be read on this device.</string>
+    <string name="space_remove">Remove from This Device</string>
+    <string name="lock_not_exempt_by">The server %1$s requires the app lock.</string>
+    <plurals name="accounts_limit">
+        <item quantity="one">This device already has %d account.</item>
+        <item quantity="other">This device already has %d accounts.</item>
+    </plurals>
+</resources>

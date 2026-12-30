@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="file_settings_title">Файлы</string>
+    <string name="file_cache_this_device">Кэш файлов · это устройство</string>
+    <string name="file_vault_title">Разрешить серверу доступ к файлам</string>
+    <string name="file_vault_explanation">Файлы из Избранного станут доступны серверу %1$s: их можно будет открыть в браузере и показать ассистентам. Переписка серверу по-прежнему не видна. Если выключить, уже переданные файлы останутся на сервере.</string>
+    <string name="file_vault_shared">Передано файлов: %1$d</string>
+    <string name="file_vault_retry">Предоставление доступа повторится после подключения.</string>
+    <string name="file_cache_explanation">Удаляются только незакреплённые файлы. Файлы, закреплённые для работы без сети, и файлы внутри сообщений автоматически не удаляются.</string>
+    <string name="file_cache_max_age">Срок хранения (дней)</string>
+    <string name="file_cache_budget">Место для незакреплённых файлов (МиБ)</string>
+    <string name="file_cache_invalid">Введите целые числа от нуля. Срок — не больше 36500 дней.</string>
+</resources>

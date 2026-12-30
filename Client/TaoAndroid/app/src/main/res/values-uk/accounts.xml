@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Several accounts on one device (docs/client.md "Several accounts") -->
+<resources>
+    <string name="accounts">Акаунти</string>
+    <string name="account_add">Додати акаунт</string>
+    <string name="account_switch_to">Перейти до акаунта «%1$s»</string>
+    <string name="account_local_name">Назва на цьому пристрої</string>
+    <string name="account_shown">Відкритий зараз</string>
+    <string name="account_move_up">Вище</string>
+    <string name="account_move_down">Нижче</string>
+    <string name="accounts_footer">Повідомлення надходять до всіх акаунтів одразу. Сервери не дізнаються один про одного, але бачать ту саму адресу й токен сповіщень телефону.</string>
+    <string name="composer_as">Повідомлення від «%1$s»</string>
+    <string name="choose_account">Для якого акаунта?</string>
+    <string name="link_other_server">Це посилання для сервера %1$s, а у вас там немає акаунта.</string>
+    <string name="sign_out">Вийти…</string>
+    <string name="sign_out_title">Вийти з акаунта «%1$s»?</string>
+    <string name="sign_out_text">Ключі та повідомлення цього акаунта буде стерто з пристрою. Щоб повернутися, знадобиться інший пристрій із цим акаунтом. Без нього акаунт втрачено.</string>
+    <string name="sign_out_only_device">Це єдиний пристрій цього акаунта. Якщо вийти тут, акаунт буде втрачено назавжди.</string>
+    <string name="sign_out_button">Вийти</string>
+    <string name="sign_out_lose">Вийти і втратити акаунт</string>
+    <string name="sign_out_offline">Сервер недоступний. Пристрій залишиться у списку акаунта, доки ви не зітрете його з іншого.</string>
+    <string name="sign_out_here">Усе одно стерти тут</string>
+    <string name="sign_out_failed">Не вдалося вийти: %1$s</string>
+    <string name="space_erased">Акаунт «%1$s» стерто з цього пристрою.</string>
+    <string name="space_deleted">Акаунт «%1$s» видалено, на цьому пристрої його більше немає.</string>
+    <string name="erase_one_account_note">Там буде стерто лише цей акаунт. Інші акаунти на тому пристрої залишаться.</string>
+    <string name="space_damaged">Ключі цього акаунта на пристрої не читаються.</string>
+    <string name="space_remove">Прибрати з цього пристрою</string>
+    <string name="lock_not_exempt_by">Блокування застосунку вимагає сервер %1$s.</string>
+    <plurals name="accounts_limit">
+        <item quantity="one">На цьому пристрої вже %d акаунт.</item>
+        <item quantity="few">На цьому пристрої вже %d акаунти.</item>
+        <item quantity="many">На цьому пристрої вже %d акаунтів.</item>
+        <item quantity="other">На цьому пристрої вже %d акаунта.</item>
+    </plurals>
+</resources>

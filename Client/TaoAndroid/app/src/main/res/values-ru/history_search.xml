@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_search">Поиск сообщений</string>
+    <string name="history_search_all">Все чаты</string>
+    <string name="history_search_done">Готово</string>
+    <string name="history_search_local">Поиск только в расшифрованной истории на этом устройстве. Старые сообщения, не сохранённые здесь, восстановить поиском нельзя.</string>
+    <string name="history_search_empty">Сообщения не найдены</string>
+    <string name="history_search_error">Не удалось найти сообщения в локальной истории</string>
+</resources>

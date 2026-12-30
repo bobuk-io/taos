@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Contact Info (docs/client-ui.md §4.15) -->
+    <string name="contact_info">Про контакт</string>
+    <string name="contact_info_action">відкрити відомості про контакт</string>
+    <string name="contact_kind_person">Людина</string>
+    <string name="contact_kind_unknown">Контакт</string>
+    <string name="contact_info_security">Безпека</string>
+    <string name="key_fingerprint">Відбиток ключа</string>
+    <string name="fingerprint_compare">Порівняйте його з відбитком на пристрої співрозмовника (%1$s): Налаштування › Акаунт. Якщо вони збігаються, ви листуєтеся з потрібним акаунтом.</string>
+    <string name="safety_code">Код безпеки</string>
+    <string name="safety_code_compare">Порівняйте ці цифри з тими, що %1$s бачить для вас у своїй картці контакту — прочитайте їх одне одному або покладіть телефони поруч. Якщо вони збігаються, між вами нікого немає.</string>
+    <string name="safety_code_mark_verified">Позначити як перевірений</string>
+    <string name="safety_code_verified">Перевірено %1$s</string>
+    <string name="safety_code_unmark">Зняти позначку</string>
+    <string name="key_changed_notice">Для %1$s надійшов інший ключ (%2$s). Його відкладено, надсилання призупинено; порівняйте код нижче, потім прийміть його або залиште старий ключ.</string>
+    <string name="about_bots">Про ботів</string>
+    <string name="about_bots_text">Це автоматичний акаунт. Той, хто ним керує, може читати й зберігати все, що ви йому надсилаєте.</string>
+    <string name="server_bot">Серверний бот</string>
+    <string name="server_reads_explanation">Цей бот працює на сервері, тому оператор сервера може читати те, що ви йому надсилаєте.</string>
+    <string name="other_apps">Інші застосунки</string>
+    <string name="other_apps_switch">Показувати тут мої повідомлення з інших застосунків</string>
+    <string name="other_apps_footnote">%1$s зможе публікувати в цей чат як ваші власні повідомлення те, що ви пишете йому в браузері.</string>
+    <string name="event_other_apps_failed">Не вдалося змінити налаштування інших застосунків: %1$s</string>
+    <string name="pinned_messages_count">Закріплені повідомлення (%1$d)</string>
+    <string name="shared_media">Медіа</string>
+    <string name="shared_files">Файли</string>
+    <string name="shared_voice">Голосові</string>
+    <string name="shared_media_empty">Фотографій поки немає</string>
+    <string name="shared_files_empty">Файлів поки немає</string>
+    <string name="shared_voice_empty">Голосових повідомлень поки немає</string>
+    <string name="see_all">Усі</string>
+
+    <!-- The media viewer (docs/client-ui.md §4.20) -->
+    <string name="viewer_you">Ви</string>
+    <string name="viewer_share">Поділитися</string>
+    <string name="viewer_save">Зберегти</string>
+    <string name="viewer_reply">Відповісти</string>
+    <string name="show_in_chat">Показати в чаті</string>
+    <string name="viewer_info">Відомості</string>
+    <string name="viewer_type_image">Зображення</string>
+
+    <!-- Картки контактів (docs/client-ui.md §4.9, §4.15) -->
+    <string name="share_contact">Поділитися контактом…</string>
+    <string name="share_contact_title">Поділитися контактом</string>
+    <string name="event_contact_shared">Контакт %1$s надіслано в чат «%2$s».</string>
+    <string name="contact_card">Контакт %1$s</string>
+    <string name="contact_card_you">Це ви</string>
+    <string name="event_card_added">Додано: %1$s.</string>
+    <string name="event_card_keys_mismatch">Ключі %1$s не збігаються з ключами на сервері. Контакт не додано.</string>
+    <string name="preview_contact">Контакт: %1$s</string>
+</resources>

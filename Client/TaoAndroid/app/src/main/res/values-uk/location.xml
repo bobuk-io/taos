@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Locations (docs/protocol.md "Locations", "Maps") -->
+    <string name="attach_location">Геопозиція</string>
+    <string name="preview_location">📍 Геопозиція</string>
+    <string name="preview_location_named">📍 %1$s</string>
+    <!-- Also the fallback line a location goes with: the number is always written with Latin digits. -->
+    <string name="location_accuracy">±%1$s м</string>
+    <string name="location_title">Геопозиція</string>
+    <string name="location_card">Геопозиція, %1$s</string>
+    <string name="location_finding">Визначаємо геопозицію…</string>
+    <string name="location_send_title">Надіслати геопозицію?</string>
+    <string name="location_denied">TaoS потрібен доступ до геопозиції, щоб нею поділитися. Дозвольте доступ у налаштуваннях.</string>
+    <string name="location_off">Геолокацію на цьому телефоні вимкнено.</string>
+    <string name="location_turn_on">Увімкнути</string>
+    <string name="location_unavailable">Не вдалося визначити геопозицію. Спробуйте надворі або біля вікна.</string>
+    <string name="location_open_in_maps">Відкрити в картах</string>
+    <string name="location_copy_coordinates">Копіювати координати</string>
+    <string name="location_no_maps_app">Тут немає застосунку, який відкриє карту.</string>
+    <!-- Live locations (docs/client.md "Live locations", "Strings") -->
+    <string name="live_fallback">Трансляція геопозиції</string>
+    <string name="notif_live_location">📍 Трансляція геопозиції</string>
+    <string name="preview_live_location">📍 Трансляція геопозиції</string>
+    <string name="live_share">Транслювати геопозицію</string>
+    <string name="live_period_title">Транслювати геопозицію…</string>
+    <string name="live_15m">15 хвилин</string>
+    <string name="live_1h">1 годину</string>
+    <string name="live_8h">8 годин</string>
+    <string name="live_24h">24 години</string>
+    <string name="live_mark">Live</string>
+    <string name="live_until">До %1$s</string>
+    <string name="live_updated">Оновлено %1$s</string>
+    <string name="live_updated_now">Оновлено щойно</string>
+    <string name="live_ended">Трансляцію завершено</string>
+    <string name="live_stop">Зупинити трансляцію</string>
+    <string name="live_bar">Ви транслюєте геопозицію · до %1$s</string>
+    <string name="live_notification_title">Трансляція геопозиції</string>
+    <string name="live_notification_text">Для %1$s до %2$s</string>
+    <string name="live_channel">Трансляція геопозиції</string>
+</resources>

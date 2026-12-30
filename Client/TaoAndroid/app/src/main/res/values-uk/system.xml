@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="system_feed_subtitle">Сервер</string>
+    <string name="push_system">Повідомлення від сервера</string>
+    <string name="system_device_added">До вашого акаунта підключено новий пристрій: %1$s. Якщо це не ви, зітріть його в «Налаштування › Пристрої».</string>
+    <string name="system_keys_rotated">Ключі вашого акаунта перевипущено з пристрою %1$s.</string>
+    <string name="system_device_wiped_account">%1$s стирається за командою з іншого вашого пристрою.</string>
+    <string name="system_device_wiped_admin">%1$s стирається за командою адміністратора сервера.</string>
+    <string name="system_device_signed_out">%1$s: на цьому пристрої вийшли з вашого акаунта. Якщо це були не ви, перевірте Налаштування › Пристрої.</string>
+    <string name="system_device_removed">Адміністратор сервера відключив %1$s від вашого акаунта.</string>
+    <string name="system_app_lock_off">Адміністратор сервера вимкнув блокування застосунку на %1$s.</string>
+    <string name="system_app_lock_on">Адміністратор сервера знову ввімкнув блокування застосунку на %1$s.</string>
+    <string name="system_account_joined">%1$s приєднався до сервера за запрошенням.</string>
+    <string name="system_admin_token_failures">Токен оператора за хвилину введено неправильно %1$s разів. Запити з токеном чекають хвилину; перевірте, у кого є токен.</string>
+    <string name="system_clock_skew">Годинник цього пристрою відрізняється на %1$s хв. TaoS врахував це; виправте час у налаштуваннях системи.</string>
+    <string name="system_chat_muted_until">Адміністратор сервера вимкнув звук чату «%1$s» до %2$s.</string>
+    <string name="system_chat_muted">Адміністратор сервера вимкнув звук чату «%1$s».</string>
+    <string name="system_chat_unmuted">Адміністратор сервера увімкнув звук чату «%1$s».</string>
+</resources>

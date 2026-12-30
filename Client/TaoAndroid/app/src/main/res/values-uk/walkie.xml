@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="talk">Рація</string>
+    <string name="walkie_talkie">Рація</string>
+    <string name="walkie_opens">відкрити рацію</string>
+    <string name="walkie_hint">Утримуйте кнопку й говоріть.\nВідпустіть, щоб надіслати.</string>
+    <string name="walkie_recording">Запис…</string>
+    <string name="walkie_slide_away">‹ Зсуньте вбік, щоб скасувати</string>
+    <string name="walkie_sending">Надсилання…</string>
+    <string name="walkie_record_audio">Записати звук</string>
+    <string name="walkie_stop_recording">Зупинити запис</string>
+    <string name="walkie_hold_hint">Утримуйте, щоб надіслати голосове повідомлення: %1$s</string>
+    <string name="walkie_playing">Грає голосове повідомлення: %1$s…</string>
+    <string name="walkie_reading">Читаю відповідь: %1$s…</string>
+    <string name="walkie_stop">Стоп</string>
+    <string name="walkie_stop_hint">зупинити відповідь</string>
+    <string name="walkie_mic_denied">Немає доступу до мікрофона.</string>
+    <string name="walkie_playback_failed">Не вдалося відтворити: %1$s</string>
+    <!-- §4.19 "Tiles": what arrived while it is open -->
+    <string name="walkie_shared">Показано в рації: %1$d</string>
+    <string name="walkie_tiles_more">ще %1$d</string>
+
+    <string name="settings_section_audio">Звук</string>
+    <string name="speech_language">Мова мовлення</string>
+    <string name="speech_language_footnote">Мова, якою голосові повідомлення розшифровуються на цьому пристрої перед надсиланням.</string>
+    <string name="speech_ready">Голосові повідомлення розшифровуються на цьому телефоні, нічого не йде назовні.</string>
+    <string name="speech_not_downloaded">%1$s ще не завантажено на цей телефон.</string>
+    <string name="speech_download">Завантажити</string>
+    <string name="speech_downloading">Завантаження: %1$s…</string>
+    <string name="speech_language_unavailable">Цей телефон не вміє розшифровувати %1$s. Голосові повідомлення йдуть без розшифровки.</string>
+    <string name="speech_takes_no_recordings">Розпізнавач мовлення цього телефона не читає записи. Голосові повідомлення йдуть без розшифровки.</string>
+    <string name="speech_no_recognizer">На цьому телефоні немає розпізнавача мовлення на пристрої. Голосові повідомлення йдуть без розшифровки.</string>
+    <string name="speech_needs_android_13">Для розшифровки голосових повідомлень потрібен Android 13 або новіший. Голосові повідомлення йдуть без розшифровки.</string>
+    <string name="activity_transcription_failed">Не вдалося розшифрувати аудіо: %1$s</string>
+</resources>

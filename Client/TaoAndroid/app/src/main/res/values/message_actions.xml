@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The message menu (docs/client-ui.md §4.14.1) -->
+    <string name="message_details">Message Details</string>
+    <string name="delivery_sending">Sending...</string>
+    <string name="delivery_sent">Sent</string>
+    <string name="delivery_read">Read</string>
+    <string name="delivery_failed">Not sent</string>
+    <string name="forward">Forward…</string>
+    <string name="select_text">Select Text</string>
+    <string name="copied">Copied ✓</string>
+    <string name="copy_image">Copy Image</string>
+    <string name="copy_video">Copy Video</string>
+    <string name="copy_album">Copy Album</string>
+    <string name="copy_link">Copy Link</string>
+    <string name="copy_transcript">Copy Transcript</string>
+    <string name="copy_code">Copy Code</string>
+    <string name="share_message">Share…</string>
+    <string name="save_to_gallery">Save to Gallery</string>
+    <string name="event_saved_to_gallery">Saved to Gallery.</string>
+    <string name="event_file_failed">Couldn\'t open the file.</string>
+
+    <!-- Forwarding -->
+    <string name="forward_to">Forward to</string>
+    <string name="event_forwarded">Forwarded to %1$s.</string>
+    <string name="event_forward_failed">Could not forward the message: %1$s</string>
+
+    <!-- AI actions -->
+    <string name="ai_translate">Translate</string>
+    <string name="ai_extract_tasks">Extract Tasks</string>
+    <string name="ai_warning">This text will be sent to your server and OpenRouter. It is not end-to-end encrypted.</string>
+    <string name="ai_send">Send to AI</string>
+    <string name="ai_sending">Sending…</string>
+    <string name="ai_waiting">Waiting for AI…</string>
+    <string name="ai_copy_result">Copy Result</string>
+    <string name="ai_result">AI result</string>
+
+    <!-- Reactions -->
+    <string name="reaction_you">You</string>
+    <string name="reactions_header">%1$s Reactions</string>
+    <string name="reaction_remove_mine">Remove My Reaction</string>
+    <string name="reaction_add">Add %1$s</string>
+    <string name="reaction_action_remove">remove your reaction</string>
+    <string name="reaction_action_add">add your reaction</string>
+    <string name="reaction_action_who">show who reacted</string>
+
+    <!-- Files, inline images and pasted images -->
+    <string name="file_open">Open file %1$s</string>
+    <string name="video_open">Open video %1$s</string>
+    <string name="file_open_failed">Couldn\'t open the file: %1$s</string>
+    <string name="keep_offline">Keep Offline</string>
+    <string name="available_offline">Available Offline</string>
+    <string name="keep_offline_failed">Couldn\'t keep the file offline: %1$s</string>
+    <string name="image_open">Open %1$s</string>
+    <string name="paste_failed">Image paste failed: %1$s</string>
+    <string name="paste_video_failed">Video paste failed: %1$s</string>
+
+    <!-- Deleting messages, for both sides (docs/client-ui.md §4.14.1 item 12, §4.14.8) -->
+    <string name="delete_message">Delete…</string>
+    <string name="delete_message_title">Delete message?</string>
+    <string name="delete_message_direct">It will be deleted for you and %1$s on every device.</string>
+    <string name="delete_message_saved">It will be deleted on all your devices.</string>
+    <string name="delete_message_we">It will be deleted for everyone in We.</string>
+    <string name="delete_thread_title">Delete thread?</string>
+    <plurals name="delete_thread_direct">
+        <item quantity="one">This message and its %1$d reply will be deleted for you and %2$s on every device.</item>
+        <item quantity="other">This message and its %1$d replies will be deleted for you and %2$s on every device.</item>
+    </plurals>
+    <plurals name="delete_thread_saved">
+        <item quantity="one">This message and its %1$d reply will be deleted on all your devices.</item>
+        <item quantity="other">This message and its %1$d replies will be deleted on all your devices.</item>
+    </plurals>
+    <plurals name="delete_thread_we">
+        <item quantity="one">This message and its %1$d reply will be deleted for everyone in We.</item>
+        <item quantity="other">This message and its %1$d replies will be deleted for everyone in We.</item>
+    </plurals>
+    <string name="delete">Delete</string>
+    <string name="activity_delete_refused">The server kept %1$d of the deleted messages: someone else wrote them.</string>
+    <string name="activity_delete_failed">Deleting messages on the server failed: %1$s</string>
+    <string name="activity_unpin_deleted_failed">Could not unpin a deleted message: %1$s</string>
+    <!-- Replies (docs/client.md "Replies", "Strings"). -->
+    <string name="reply">Reply</string>
+    <string name="reply_to_name">Reply to %1$s</string>
+    <string name="reply_you">You</string>
+    <string name="reply_message">Message</string>
+    <string name="reply_deleted">Deleted message</string>
+    <string name="reply_not_found">The message is not in this chat\'s history.</string>
+    <string name="reply_show_original">Show original</string>
+    <string name="reply_cancel">Cancel reply</string>
+    <string name="reply_mode_title">Quick reply</string>
+    <string name="reply_mode_hint">What swiping a message does (on the Mac, double-clicking it).</string>
+    <string name="reply_mode_auto">Auto: in the chat with people, in a thread with bots</string>
+    <string name="reply_mode_thread">In a thread</string>
+    <string name="reply_mode_chat">In the chat, with a quote</string>
+</resources>

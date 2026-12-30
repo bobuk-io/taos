@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Updates from the download page (TaoUpdater, README "Updates"): the Settings card and the notification -->
+    <string name="update_section">Оновлення</string>
+    <string name="update_check">Перевірити оновлення</string>
+    <string name="update_install">Встановити оновлення</string>
+    <string name="update_checking">Перевіряю…</string>
+    <string name="update_current">Остання версія</string>
+    <string name="update_downloading">Завантажую…</string>
+    <string name="update_ready">Готово</string>
+    <string name="update_installing">Встановлюю…</string>
+    <string name="update_failed">Не вдалося</string>
+    <string name="update_channel">Оновлення</string>
+    <string name="update_ready_title">Оновлення TaoS готове</string>
+    <string name="update_ready_text">Торкніться, щоб встановити.</string>
+    <string name="update_footnote">TaoS раз на кілька годин шукає нову версію й ставить її, коли ви виходите із застосунку. Android може один раз попросити дозволити TaoS встановлювати застосунки.</string>
+</resources>

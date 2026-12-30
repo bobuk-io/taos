@@ -80,7 +80,7 @@ struct TaoVideoTests {
         let partial = TaoVideoDetails(poster: nil, durationMS: 3000, width: 1280, height: nil)
         #expect(partial?.durationMS == 3000)
         #expect(partial?.width == nil, "a size needs both sides")
-        #expect(partial?.aspectRatio == 16.0 / 9.0)
+        #expect(abs((partial?.aspectRatio ?? 0) - 16.0 / 9.0) < 0.0001)
     }
 
     @Test func aFileIsNeverAVideoMessage() throws {

@@ -6,9 +6,7 @@ A push reaches an app only when it is sent with the keys of **whoever published 
 Google bind them together; no setting on the server gets around it. So with the TaoS apps published by
 the project, a server of your own **cannot send pushes**. There are two ways to have them: publish your
 own builds of the apps with your own keys (below), or a [relay](#a-relay), which does not exist yet.
-
-The apps' sources are not in this repository yet. Until they are, the first way is not open to you
-either, and the table below is what your people will have.
+With the published apps, the table below is what your people will have.
 
 Everything else works without push: messages wait on the server and arrive when the app is opened.
 
@@ -33,7 +31,8 @@ time, and the sender's account id. See
 You need a paid Apple Developer account.
 
 1. Under *Certificates, Identifiers & Profiles › Identifiers*, register your own bundle ids for the
-   apps, with the **Push Notifications** capability, and build the apps with them.
+   apps, with the **Push Notifications** capability, and build the apps with them: two lines in a
+   settings file ([Client/TaoS/README.md](../Client/TaoS/README.md#your-own-build)).
 2. Under *Keys*, make a key with **Apple Push Notifications service (APNs)**, for both the sandbox and
    production. Download the `.p8` file; Apple gives it only once. Note the Key ID, and your Team ID
    from *Membership*.
@@ -67,7 +66,9 @@ The app tells the broker which, and the broker sends each to the right place.
 ## With your own builds: Android
 
 1. Create a project in the [Firebase console](https://console.firebase.google.com) and add an Android
-   app with your application id. Download `google-services.json` and build the app with it.
+   app with the application id `team.oranges.tao`, or with your own if you change `applicationId` in
+   `Client/TaoAndroid/app/build.gradle.kts`. Download `google-services.json` and build the app with it
+   ([Client/TaoAndroid/README.md](../Client/TaoAndroid/README.md#push)).
 2. *Project settings › Service accounts › Generate new private key* gives a JSON file for the server.
 3. Put it beside the Apple key, with the same owner and mode, and name it in `.env`:
 

@@ -1262,7 +1262,7 @@ What a handler returns, and what it `chat.send`s, goes into the group:
   `chat_id`), and every copy carries the same descriptor — its key is the member's own
   sealed copy. `chat.reply_file()` and the rest work as in a direct chat; an inline
   attachment (`chat.reply_audio()`, an image the reply links) is uploaded as a group file
-  too. (Files over 64 MiB in parts are `#file-parts`, still to come.)
+  too.
 - A stream — an async generator handler, `chat.stream()` — is collected and goes as one
   message when it ends: in a group every delta would be a copy in every member's
   history.

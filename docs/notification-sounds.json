@@ -1,5 +1,5 @@
 {
- "_doc": "TaoS notification sounds (docs/protocol.md \"Notification sounds\"). Apple apps ship tao-<id>.caf, Android res/raw/tao_<id with _>.wav; masters in docs/design-proposals/notification-sounds/sounds/<id>.wav.",
+ "_doc": "TaoS notification sounds (docs/protocol.md \"Notification sounds\"). Apple apps ship tao-<id>.caf, Android res/raw/tao_<id with _>.wav; masters in docs/notification-sounds/sounds/<id>.wav.",
  "circles": {
   "member": "family",
   "outer": "friends"

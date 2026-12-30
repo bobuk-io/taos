@@ -145,7 +145,7 @@ messages knock with. `"accepts_calls": true` is present when the account
 admin has [switched it off](#frozen-accounts), and absent otherwise.
 
 <a id="who-sees-an-accounts-devices"></a>
-**Who sees an account's devices** (December 2026, S-45). `active_device_ids` is filled
+**Who sees an account's devices** (since December 2026). `active_device_ids` is filled
 only for a signer close to the account: the account itself, an account with an
 accepted [subscription](#subscriptions) with it, or a fellow member of
 [We](#we-the-servers-shared-chat) or of one [group](#groups-schema-33). Anybody else gets
@@ -636,7 +636,7 @@ account is deleted; `key_rotation_due` (below) is cleared. The live sockets of t
 account's other devices close, so they reconnect, are told `key_rotated` and fetch their
 package. The answer is the account's public data, with the new `key_chain`.
 
-**No device is left behind by silence** (December 2026, S-02). `leave_out` (optional,
+**No device is left behind by silence** (since December 2026). `leave_out` (optional,
 default `[]`, at most 100 ids) names the account's other devices the rotation gives no
 package on purpose. Every device of the account other than the signer that is active
 and has no wipe order (an erased device or one being erased does not count) must be
@@ -751,8 +751,7 @@ and the broker run them.
 Until schema 44 every request was signed with the account's key, and `x-tao-device-id` was only a
 header: a device that was erased or left out of a rotation, while it still held a key the broker
 took, could name a sibling's id, read and acknowledge its inbox, replace its device key with
-`PUT /v1/devices/{sibling}/key` and fetch the next package sealed to the replacement (finding S-03 of
-the December 2026 review). Brokers that list the capabilities **`device-keys-v2`** and
+`PUT /v1/devices/{sibling}/key` and fetch the next package sealed to the replacement. Brokers that list the capabilities **`device-keys-v2`** and
 **`request-v3`** give every device a key of its own to sign with.
 
 **Two keys per device.** Besides the X25519 device key of [key rotation](#key-rotation) — called the
@@ -890,7 +889,7 @@ A retired key verifies what it signed **before** it was retired, and "before" wa
 signed `sent_at` / `issued_at` alone — times the signer picks. Whoever kept a retired key (a thief,
 with the broker or not) could sign "in the past" anything: a message, a group revision with the
 admin's old key, a leave statement; and a client replaced a chain it held with any chain at least as
-long, a fork after the key it had pinned included (finding S-14 of the December 2026 review). Since
+long, a fork after the key it had pinned included. Since
 then a retired key is bounded in time as well, and only the **current** key makes what a device
 applies as the latest state. There is no capability and no switch: the broker's rule ships with the
 broker, the clients' with the clients.
@@ -1270,8 +1269,7 @@ describes it:
 
 A platform whose `info.json` is missing, unreadable, bigger than 64 KiB or wrong, or whose
 file is missing, is simply not offered. Neither `info.json` nor the file may be a symbolic
-link. `scripts/publish-download.sh` writes this layout; an operator can also fill it by
-hand (the file first, then `info.json`).
+link. An operator, or a release script, writes the file first and then `info.json`.
 
 - **Listing.** `GET /v1/invites/{code}` carries `downloads` — one entry per platform
   there is a build for, in the order `mac`, `windows`, `android`, with `platform`,
@@ -1530,7 +1528,7 @@ an environment changes only with a restart.
   old switch still counts), and the Server Admin configuration row says so.
 - The floor is **never raised by the broker itself**, nor by default: the operator sets
   it. `v2` once no device has signed v1 for a week (the counters below); `v3` only after
-  per-device request keys (sec-wave 3.1) have shipped to **every** client — every client of
+  per-device request keys have shipped to **every** client — every client of
   this repository signs canon v3 since 22 December 2026, the browser `/app` last — and the
   counters show no device on v1 or v2 for a week. Under `v3` only
   [canon v3](#request-canon-v3) requests are taken: older clients and bots on an older
@@ -2120,8 +2118,7 @@ DELETE CASCADE, device_id, request_public_key, signed_out_at (Unix ms), PRIMARY 
 <a id="signed-orders"></a>
 ## Signed orders (schema 43)
 
-The broker's word alone no longer erases anything on a device (December 2026, finding S-04 of
-`docs/review-2026-12/security-audit.md`). The broker still **cuts a device off** on its own —
+The broker's word alone no longer erases anything on a device (December 2026). The broker still **cuts a device off** on its own —
 it refuses what the device signs and delivers nothing to it, as above — but a client erases its
 keys and data, or leaves a deleted account, only on a **signed order**: a wipe order or a
 deletion statement signed by the account itself or by the server admin the client pinned. A
@@ -2698,7 +2695,7 @@ open it — the broker's history, Saved Messages, a new device after a transfer,
 report about an old message all hand them out — and nothing writes one. Reading them
 stays allowed for good: they are people's history.
 
-**Where a v1 envelope is taken** (sec-wave 3.7). Only from a stored page — a history
+**Where a v1 envelope is taken**. Only from a stored page — a history
 page, `history/around`, Saved Messages, a report, a bot's chat banner — and only when its
 signed `sent_at` (in ms; an old client's seconds scaled, [Timestamp units](#timestamp-units-and-legacy-messages))
 is before **2026-11-11T00:00:00Z** (`1794355200000`, the day after the flag day). From
@@ -3397,8 +3394,7 @@ finished message.
 ### The order of updates
 
 The broker may deliver any stored envelope again, and copies of one message's updates
-arrive in any order. A receiver therefore orders the updates to a message itself
-(S-16 of the December 2026 audit); the shared vectors are `Bot/tests/update_order_vectors.json`
+arrive in any order. A receiver therefore orders the updates to a message itself; the shared vectors are `Bot/tests/update_order_vectors.json`
 (run by the bot library's reference implementation, both Apple clients, Android and Windows):
 
 - **The key** of an edit or a reaction is `(t, message_id)`: `t` is the payload's
@@ -4635,7 +4631,7 @@ right after answering; a device that needs to join again later answers again (th
 same device gets a fresh token). Only the caller's device and the answering device
 ever get tokens for a call.
 
-**The room closes with the call** (December 2026, S-46). When a call ends — either party
+**The room closes with the call** (since December 2026). When a call ends — either party
 ends it, it is missed, it runs past 12 hours — the broker deletes its LiveKit room
 through the server API (`POST {TAO_LIVEKIT_URL as http(s)}/twirp/livekit.RoomService/DeleteRoom`
 `{"room": "call-…"}`, with its own one-minute token for that room, `roomCreate` and
@@ -5637,7 +5633,7 @@ otherwise.
 ### We's signed member list (schema 34)
 
 Who is in We is signed by the server admin, as a group's members are
-([Groups](#groups-schema-33), P6 of the 2026 review): the broker cannot add a reader
+([Groups](#groups-schema-33)): the broker cannot add a reader
 to We, because members' clients seal We copies only to the people of the list the
 admin signed. Brokers with it list the capability `we-signed`.
 
@@ -5671,8 +5667,9 @@ admin signed. Brokers with it list the capability `we-signed`.
   seal copies only to the people of the latest document they applied, the sender
   included, among the `members` the broker names. Once a device applied a document it
   never goes back to the broker's word: `document: null` or a document that fails the
-  checks keeps the applied one. A device that never saw a document seals to `members`
-  as before.
+  checks keeps the applied one. A device that never saw a document
+  seals nothing: it does not know who is in We. Only on a broker without `we-signed` does it seal
+  to `members`, as before.
 - **The chain and the authors.** `GET /v1/we/revisions` (below) lists every signed list
   with its `after_sequence`. A client reads it when the applied list is new to it, checks
   each list as above (a hand-over under the previous admin's key), and counts a We copy
@@ -5776,9 +5773,9 @@ it — it is in the signed canon and the AAD — and the broker refuses a copy w
 set it, unsigned.
 
 A We copy is announced like any message, and the push rate limit per recipient
-device and sender counts We apart from direct messages. APNs: the alert title is
-`We`, its subtitle the author's name and its body the preview or `New message`;
-`thread-id` and `apns-collapse-id` are `taos-we`, and the payload has
+device and sender counts We apart from direct messages. The alert is the same neutral one
+(["What a push carries"](#what-a-push-carries-schema-27)): it names neither We nor the author.
+APNs: `thread-id` and `apns-collapse-id` are `taos-we`, and the payload has
 `"chat_id": "we"`. FCM: `data.chat_id` is `we` and the collapse key `taos-we`.
 
 ### The payload
@@ -5825,8 +5822,8 @@ A group is a chat whose member list the server admin signs. It rides We's transp
 one sealed copy per member, all sent in one request, stored and delivered by the
 broker without being read — and adds one thing: **the member list is a document the
 admin's account key signs**, so clients and bots seal copies only to the accounts a
-checked document lists, and the broker cannot add a reader. `docs/group-chats.md` is
-the plan and the reasons behind it. Brokers with groups list the capability
+checked document lists, and the broker cannot add a reader. `docs/group-chats.md` has
+the design and the reasons behind it. Brokers with groups list the capability
 `groups`; there is no other switch, because only the admin makes a group.
 
 - **Only the server admin** (`TAO_ADMIN_ACCOUNT_ID`, a person account) makes groups,
@@ -5905,7 +5902,7 @@ the bot), less those with a valid leave statement against *r*, less deleted acco
 The broker, the clients and the bot all count it so. A [frozen](#frozen-accounts-schema-29)
 member stays a member, but no copy for it is stored.
 
-Clients and bots check documents with the shared code of `#groups-core` (the admin's
+Clients and bots check documents with the same rules (the admin's
 key by the rules of [Key bundle v2](#key-bundle-v2-schema-26), the group's admin and
 the server's admin pinned, revisions only growing, `previous` matching the applied
 revision when it is exactly the next one; docs/group-chats.md §4.1). The broker checks
@@ -6141,7 +6138,7 @@ copies share, exactly as in We ([The payload](#the-payload)). One field is new:
 - **`addressed_to`** are the accounts the message is addressed to, set by the sender's
   client: whoever the user picked in the composer's `@` suggestions (while the `@Name`
   token stays in the draft), and the group bot when the message replies in a thread
-  whose root the bot wrote or whose root was addressed to it. A recipient guesses
+  whose root the bot wrote or whose root was addressed to it, or quotes a message of the bot. A recipient guesses
   nothing: a message is addressed to it when its own account id is in the list. Only
   `tao-silence-message` has it; a reaction, edit or delete is addressed by its target.
   Addressing a person only addresses; the group notifies everyone anyway.
@@ -6167,8 +6164,7 @@ and calls.
 
 Whether the author of a group or We copy was in the chat is decided by the member list
 the **sender** sealed under, which it names inside the ciphertext — not by the broker's
-`server_sequence` and `after_sequence`, which the broker sets (S-17 of the December 2026
-audit). Every payload a client or a bot sends into a group or We — a message, a
+`server_sequence` and `after_sequence`, which the broker sets. Every payload a client or a bot sends into a group or We — a message, a
 reaction, an edit, a delete — carries:
 
 ```json
@@ -6832,8 +6828,7 @@ device already has, imports at once.
 ### Account transfer v2 (schema 46)
 
 The QR above carries the account's private keys in the clear: a screenshot, a photo over a shoulder
-or a saved picture is the account until its keys are reissued (finding S-05 of the December 2026
-review). Brokers that list the capability **`transfer-v2`** carry a transfer through a **rendezvous**
+or a saved picture is the account until its keys are reissued. Brokers that list the capability **`transfer-v2`** carry a transfer through a **rendezvous**
 instead: the QR is an **invitation** with no keys in it, the new device answers it with a one-time key
 of its own, both devices show the same **six-digit code**, and the account's payload goes through the
 broker sealed to the new device's one-time key. Who scans whom is as before: the new device (**N**)

@@ -87,7 +87,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: >-
-          uv run --no-project --python 3.13 --with-editable '.[phone]' --with-editable '../Bot[calls]'
+          uv run --no-project --python 3.13 --with-editable '.[telegram,phone]' --with-editable '../Bot[calls]'
           --with pytest --with pytest-asyncio pytest -q -o asyncio_mode=auto examples/taos
 
   baukode:

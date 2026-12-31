@@ -1,7 +1,7 @@
 """The example bot against the real Taps service (without a phone or Telegram) and, when they are there, a real
 TaoS server and a real LiveKit: a phone call rings in TaoS and is carried both ways. In Taps/:
 
-    uv run --no-project --python 3.13 --with-editable '.[phone]' --with-editable '../Bot[calls]' --with pytest --with pytest-asyncio \\
+    uv run --no-project --python 3.13 --with-editable '.[telegram,phone]' --with-editable '../Bot[calls]' --with pytest --with pytest-asyncio \\
         pytest -q -o asyncio_mode=auto examples/taos
 """
 

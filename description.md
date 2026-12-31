@@ -1,0 +1,1 @@
+spruce: three public files are no secrets

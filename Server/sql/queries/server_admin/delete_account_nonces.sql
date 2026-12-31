@@ -1,1 +1,0 @@
-DELETE FROM request_nonces WHERE account_id = ?1;

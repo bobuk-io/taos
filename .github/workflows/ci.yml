@@ -59,6 +59,37 @@ jobs:
       - run: uv sync --locked --all-groups
       - run: uv run --locked pytest -q
 
+  taps:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    defaults:
+      run:
+        working-directory: Taps
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked --all-extras
+      - run: uv run --locked --all-extras pytest -q
+      - run: uv run --locked --all-extras mypy
+      - run: bash -n scripts/install.sh
+
+  # The bot that brings Taps into TaoS, against the real Taps. Its test with a real server and LiveKit is skipped here.
+  taps-bot:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Taps
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: >-
+          uv run --no-project --python 3.13 --with-editable '.[phone]' --with-editable '../Bot[calls]'
+          --with pytest --with pytest-asyncio pytest -q -o asyncio_mode=auto examples/taos
+
   baukode:
     runs-on: ubuntu-latest
     steps:

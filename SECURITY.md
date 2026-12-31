@@ -18,4 +18,5 @@ Only the latest version on `main` gets fixes.
   read that history. This is a decision, explained in
   [docs/protocol.md](docs/protocol.md#key-rotation-and-device-keys-schema-32).
 - Chats with token bots (`/v1/bot-api`) are readable by the server. So are texts sent to the AI gateway.
+- Taps holds a Telegram session and one-time codes; what it keeps and sends is in [Taps/SECURITY.md](Taps/SECURITY.md).
 - TaoS has not had an outside audit.

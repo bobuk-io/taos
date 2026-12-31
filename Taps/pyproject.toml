@@ -1,0 +1,58 @@
+[project]
+name = "taos-taps"
+version = "0.1.0"
+description = "A small home service that watches a Telegram account and a phone, and hands on what your rules want"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "aiohttp>=3.9",
+    "cryptography>=42",
+    "httpx>=0.27",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: No Input/Output (Daemon)",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Communications :: Telephony",
+    "Topic :: Communications :: Chat",
+]
+
+[project.optional-dependencies]
+telegram = ["tdjson>=1.8.58"]
+phone = ["dbus-fast>=2.21", "livekit==1.1.21"]
+
+[project.scripts]
+taps = "taps.cli:main"
+
+[project.urls]
+Repository = "https://github.com/bobuk-io/taos"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "mypy>=1.11",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/taps"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["tdjson"]
+ignore_missing_imports = true

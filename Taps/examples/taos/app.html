@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Taps</title>
+<!--
+  The settings of Taps as a Mini App of taps_bot.py. The TaoS server keeps this page and what it shows and
+  can read both, so no secret is ever typed here: the bot asks for those in its encrypted chat. The bot
+  writes the state (getState) and does what the events say (sendEvent). Names only reach the page as text.
+-->
+<style>
+  :root {
+    --paper: #f6f4ef; --card: #fff; --ink: #191b1a; --muted: #5d625e; --line: rgba(25, 27, 26, .13);
+    --accent: #234b3a; --on-accent: #fff; --soft: rgba(35, 75, 58, .1); --danger: #b3261e; --good: #248a4d; --bad: #b26a00;
+    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif; -webkit-text-size-adjust: 100%;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #111312; --card: #1b1e1c; --ink: #eef0ec; --muted: #a2aaa4; --line: rgba(238, 240, 236, .15);
+      --accent: #89c4a8; --on-accent: #10201a; --soft: rgba(137, 196, 168, .14); --danger: #ff7b70; --good: #5ad083; --bad: #e8b46c;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0 auto; max-width: 640px; padding: 16px 16px calc(32px + env(safe-area-inset-bottom)); background: var(--paper); color: var(--ink); }
+  h2 { margin: 24px 4px 8px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .small { font-size: 14px; color: var(--muted); }
+  .dot { flex: none; width: 10px; height: 10px; border-radius: 5px; background: var(--bad); }
+  .dot.good { background: var(--good); }
+  button, input, select { font: inherit; color: inherit; }
+  button { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 10px; background: var(--soft); color: var(--accent); font-weight: 600; cursor: pointer; }
+  button.main { background: var(--accent); color: var(--on-accent); }
+  button.danger { color: var(--danger); background: transparent; }
+  button:disabled { opacity: .5; cursor: progress; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px 14px; }
+  .buttons:empty { display: none; }
+  form { display: grid; gap: 14px; padding: 14px; }
+  label { display: grid; gap: 5px; font-size: 14px; color: var(--muted); }
+  label.check { display: flex; align-items: center; gap: 10px; min-height: 32px; color: var(--ink); font-size: 16px; }
+  label.check input { width: 20px; height: 20px; accent-color: var(--accent); }
+  input:not([type=checkbox]), select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font-size: 16px; }
+  #note { position: sticky; top: 8px; z-index: 1; margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--accent); color: var(--on-accent); }
+  #note.error { background: var(--danger); color: #fff; }
+  @media (prefers-color-scheme: dark) { #note.error { color: #2a0d0a; } }
+  .code { font: 600 28px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .08em; }
+</style>
+</head>
+<body>
+<p id="note" role="status" hidden></p>
+<main id="main" hidden>
+  <h2 data-t="service"></h2><div class="card"><div class="row"><span class="dot" id="service-dot"></span><div id="service"></div></div><div class="buttons" id="service-buttons"></div></div>
+  <h2>Telegram</h2><div class="card"><div class="row"><span class="dot" id="telegram-dot"></span><div id="telegram"></div></div><div class="buttons" id="telegram-buttons"></div></div>
+  <h2 data-t="phone"></h2><div class="card"><div class="row"><span class="dot" id="phone-dot"></span><div id="phone"></div></div><div class="buttons" id="phone-buttons"></div></div>
+  <h2 data-t="rules"></h2><div class="card" id="rules"></div>
+  <h2 data-t="newRule"></h2>
+  <form class="card" id="form" autocomplete="off">
+    <label><span data-t="what"></span><select id="source"><option value="telegram">Telegram</option><option value="sms">SMS</option><option value="call" data-t="calls"></option></select></label>
+    <label><span id="sender-label"></span><input id="sender" maxlength="80" autocapitalize="off" spellcheck="false"></label>
+    <label class="text-only"><span data-t="words"></span><input id="words" maxlength="300" autocapitalize="off" spellcheck="false"></label>
+    <label class="text-only"><span data-t="pattern"></span><input id="pattern" maxlength="300" autocapitalize="off" spellcheck="false"></label>
+    <label><span data-t="to"></span><select id="to"></select></label>
+    <label class="check call-only"><input type="checkbox" id="ring" checked><span data-t="ring"></span></label>
+    <button class="main" data-t="add"></button>
+  </form>
+  <p class="small" data-t="seen"></p>
+</main>
+<script>
+(() => {
+  'use strict';
+  const TEXTS = {
+    en: {
+      service: 'Service', phone: 'Phone', rules: 'Rules', newRule: 'New rule', what: 'What to bring', calls: 'Phone calls', words: 'Only with these words, comma-separated (optional)',
+      pattern: 'Regular expression (optional)', to: 'To whom', ring: 'Ring in TaoS too', add: 'Add rule', seen: 'Your TaoS server can read what this page shows. The messages themselves, the calls and your passwords go through the encrypted chat with the bot.',
+      senderTelegram: 'From: @name or chat number', senderPhone: 'From: number or name (empty: anyone)', unlocked: 'Unlocked', locked: 'Locked: Telegram waits', new: 'No passphrase yet',
+      unlock: 'Unlock', setup: 'Choose a passphrase', lock: 'Lock', t_unconfigured: 'Not set up', t_locked: 'Waits for the passphrase', t_signed_out: 'Signed out', t_stopped: 'Stopped', t_starting: 'Starting…',
+      t_asking: 'Asks a question: answer in the chat with the bot', t_running: 'Working', tSetup: 'Set up', signIn: 'Sign in', restart: 'Start again', noPhone: 'No phone', connected: 'Calls and messages', onlyCalls: 'Calls only', onlyMessages: 'Messages only',
+      notConnected: 'Not connected', reconnecting: 'Connecting again…', battery: 'battery', pair: 'Pair a phone', reconnect: 'Reconnect', forget: 'Forget the phone', sureForget: 'Really forget?', pairWait: 'On the phone, open Bluetooth and pick', pairConfirm: 'Does the phone show this code?',
+      yes: 'Yes', no: 'No', cancel: 'Cancel', anyone: 'anyone', noRules: 'None yet. Nothing leaves the machine until there is one.', elsewhere: 'elsewhere: ', remove: 'Remove', sure: 'Really?', chat: 'Look in the chat with the bot: it asks there.', done: 'Done.',
+      waiting: 'Working…', offline: 'Taps does not answer. Is the service running?', silent: 'The bot does not answer. Is it running?', rings: 'rings', needSender: 'Say who it comes from.',
+    },
+    ru: {
+      service: 'Служба', phone: 'Телефон', rules: 'Правила', newRule: 'Новое правило', what: 'Что присылать', calls: 'Звонки на телефон', words: 'Только с этими словами, через запятую (не обязательно)',
+      pattern: 'Регулярное выражение (не обязательно)', to: 'Кому', ring: 'Звонить и в TaoS', add: 'Добавить правило', seen: 'Ваш сервер TaoS может прочитать то, что показано на этой странице. Сами сообщения, звонки и ваши пароли идут через зашифрованный чат с ботом.',
+      senderTelegram: 'От кого: @имя или номер чата', senderPhone: 'От кого: номер или имя (пусто — от всех)', unlocked: 'Открыта', locked: 'Заперта: Telegram ждёт', new: 'Пароль ещё не выбран',
+      unlock: 'Открыть', setup: 'Выбрать пароль', lock: 'Запереть', t_unconfigured: 'Не настроен', t_locked: 'Ждёт пароля', t_signed_out: 'Вход не выполнен', t_stopped: 'Остановлен', t_starting: 'Запускается…',
+      t_asking: 'Задаёт вопрос: ответьте в чате с ботом', t_running: 'Работает', tSetup: 'Настроить', signIn: 'Войти', restart: 'Запустить снова', noPhone: 'Телефона нет', connected: 'Звонки и сообщения', onlyCalls: 'Только звонки', onlyMessages: 'Только сообщения',
+      notConnected: 'Не подключён', reconnecting: 'Подключается снова…', battery: 'заряд', pair: 'Подключить телефон', reconnect: 'Переподключить', forget: 'Забыть телефон', sureForget: 'Точно забыть?', pairWait: 'Откройте Bluetooth на телефоне и выберите', pairConfirm: 'Телефон показывает этот код?',
+      yes: 'Да', no: 'Нет', cancel: 'Отмена', anyone: 'от всех', noRules: 'Пока нет. Без правил ничего не уходит с этой машины.', elsewhere: 'в другое место: ', remove: 'Удалить', sure: 'Точно?', chat: 'Загляните в чат с ботом: он спросит там.', done: 'Готово.',
+      waiting: 'Выполняется…', offline: 'Taps не отвечает. Служба запущена?', silent: 'Бот не отвечает. Он запущен?', rings: 'звонит', needSender: 'Укажите, от кого.',
+    },
+    uk: {
+      service: 'Служба', phone: 'Телефон', rules: 'Правила', newRule: 'Нове правило', what: 'Що надсилати', calls: 'Дзвінки на телефон', words: 'Лише з цими словами, через кому (не обов’язково)',
+      pattern: 'Регулярний вираз (не обов’язково)', to: 'Кому', ring: 'Дзвонити й у TaoS', add: 'Додати правило', seen: 'Ваш сервер TaoS може прочитати те, що показано на цій сторінці. Самі повідомлення, дзвінки та ваші паролі йдуть через зашифрований чат із ботом.',
+      senderTelegram: 'Від кого: @ім’я або номер чату', senderPhone: 'Від кого: номер або ім’я (порожньо — від усіх)', unlocked: 'Відкрита', locked: 'Замкнена: Telegram чекає', new: 'Пароль ще не вибрано',
+      unlock: 'Відкрити', setup: 'Вибрати пароль', lock: 'Замкнути', t_unconfigured: 'Не налаштований', t_locked: 'Чекає на пароль', t_signed_out: 'Вхід не виконано', t_stopped: 'Зупинений', t_starting: 'Запускається…',
+      t_asking: 'Ставить запитання: дайте відповідь у чаті з ботом', t_running: 'Працює', tSetup: 'Налаштувати', signIn: 'Увійти', restart: 'Запустити знову', noPhone: 'Телефону немає', connected: 'Дзвінки та повідомлення', onlyCalls: 'Лише дзвінки', onlyMessages: 'Лише повідомлення',
+      notConnected: 'Не підключений', reconnecting: 'Підключається знову…', battery: 'заряд', pair: 'Підключити телефон', reconnect: 'Перепідключити', forget: 'Забути телефон', sureForget: 'Точно забути?', pairWait: 'Відкрийте Bluetooth на телефоні й виберіть', pairConfirm: 'Телефон показує цей код?',
+      yes: 'Так', no: 'Ні', cancel: 'Скасувати', anyone: 'від усіх', noRules: 'Поки немає. Без правил нічого не йде з цієї машини.', elsewhere: 'в інше місце: ', remove: 'Видалити', sure: 'Точно?', chat: 'Загляньте в чат із ботом: він запитає там.', done: 'Готово.',
+      waiting: 'Виконується…', offline: 'Taps не відповідає. Службу запущено?', silent: 'Бот не відповідає. Його запущено?', rings: 'дзвонить', needSender: 'Вкажіть, від кого.',
+    },
+  };
+  const language = (navigator.language || 'en').slice(0, 2);
+  const t = TEXTS[language] || TEXTS.en;
+  document.documentElement.lang = TEXTS[language] ? language : 'en';
+  const $ = id => document.getElementById(id);
+  for (const item of document.querySelectorAll('[data-t]')) item.textContent = t[item.dataset.t];
+
+  const IN_CHAT = new Set(['unlock', 'setup', 'telegram.setup', 'telegram.sign-in']);
+  let waiting = null;    // {id, type, since}: what was asked of the bot and not answered yet
+  let drawn = '';
+  let noteTimer = 0;
+
+  const note = (text, error = false, stays = false) => {
+    clearTimeout(noteTimer);
+    $('note').textContent = text; $('note').className = error ? 'error' : ''; $('note').hidden = !text;
+    if (text && !stays) noteTimer = setTimeout(() => { $('note').hidden = true; }, 6000);
+  };
+  const busy = on => { for (const button of document.querySelectorAll('button')) button.disabled = on; };
+  const send = async (type, more = {}) => {
+    if (waiting) return;
+    waiting = { id: crypto.randomUUID(), type, since: Date.now() };
+    if (type !== 'open') { busy(true); note(t.waiting, false, true); }
+    try { await window.tao.sendEvent({ type, id: waiting.id, ...more }); } catch (error) { waiting = null; busy(false); note(error.message, true); }
+    setTimeout(read, 400);
+  };
+  const button = (text, act, kind = '') => {
+    const made = document.createElement('button');
+    made.type = 'button'; made.textContent = text; made.className = kind; made.onclick = () => act(made);
+    return made;
+  };
+  // A second tap within a few seconds says it is meant.
+  const twice = (text, sure, act) => button(text, made => {
+    if (made.dataset.sure) return act();
+    made.dataset.sure = '1'; made.textContent = sure;
+    setTimeout(() => { delete made.dataset.sure; made.textContent = text; }, 4000);
+  }, 'danger');
+  const lines = (where, title, ...more) => {
+    where.replaceChildren(title, ...more.filter(Boolean).map(text => {
+      const line = document.createElement('div'); line.className = 'small'; line.textContent = text; return line;
+    }));
+  };
+
+  const drawPhone = phone => {
+    const pairing = phone.pairing, buttons = [];
+    $('phone-dot').className = phone.calls || phone.messages ? 'dot good' : 'dot';
+    if (pairing.state === 'waiting') {
+      lines($('phone'), `${t.pairWait} «${pairing.machine}»`);
+      buttons.push(button(t.cancel, () => send('phone.cancel')));
+    } else if (pairing.state === 'confirm') {
+      lines($('phone'), t.pairConfirm);
+      const code = document.createElement('div'); code.className = 'code'; code.textContent = pairing.passkey; $('phone').append(code);
+      buttons.push(button(t.yes, () => send('phone.confirm'), 'main'), button(t.no, () => send('phone.refuse')));
+    } else if (!phone.paired) {
+      lines($('phone'), t.noPhone, pairing.error);
+      buttons.push(button(t.pair, () => send('phone.pair'), 'main'));
+    } else {
+      const how = phone.reconnecting ? t.reconnecting : phone.calls && phone.messages ? t.connected : phone.calls ? t.onlyCalls : phone.messages ? t.onlyMessages : t.notConnected;
+      lines($('phone'), phone.name, how + (phone.battery === null ? '' : ` · ${t.battery} ${phone.battery * 20}%`), phone.error);
+      buttons.push(button(t.reconnect, () => send('phone.reconnect')), twice(t.forget, t.sureForget, () => send('phone.forget')));
+    }
+    $('phone-buttons').replaceChildren(...buttons);
+  };
+  const drawRules = state => {
+    $('rules').replaceChildren(...state.rules.map(rule => {
+      const row = document.createElement('div'), text = document.createElement('div');
+      row.className = 'row';
+      const source = { telegram: 'Telegram', sms: 'SMS', call: t.calls }[rule.source];
+      const filter = [rule.words.join(', '), rule.pattern && `/${rule.pattern}/`].filter(Boolean).join(' · ');
+      const goes = rule.to === null ? t.elsewhere + rule.host : state.people[rule.to] + (rule.ring ? ` · ${t.rings}` : '');
+      lines(text, `${source} · ${rule.sender || t.anyone}`, filter, `→ ${goes}`);
+      row.append(text, twice(t.remove, t.sure, () => send('rule.delete', { rule: rule.id })));
+      return row;
+    }));
+    if (!state.rules.length) { const row = document.createElement('div'); row.className = 'row small'; row.textContent = t.noRules; $('rules').append(row); }
+  };
+  const draw = state => {
+    $('service-dot').className = state.service === 'unlocked' ? 'dot good' : 'dot';
+    lines($('service'), t[state.service]);
+    $('service-buttons').replaceChildren(state.service === 'unlocked' ? button(t.lock, () => send('lock')) : state.service === 'locked' ? button(t.unlock, () => send('unlock'), 'main') : button(t.setup, () => send('setup'), 'main'));
+    const telegram = state.telegram;
+    $('telegram-dot').className = telegram.state === 'running' ? 'dot good' : 'dot';
+    lines($('telegram'), t[`t_${telegram.state}`], telegram.error);
+    const act = state.service !== 'unlocked' ? null : { unconfigured: ['telegram.setup', t.tSetup], signed_out: ['telegram.sign-in', t.signIn], stopped: ['telegram.sign-in', t.restart] }[telegram.state];
+    $('telegram-buttons').replaceChildren(...(act ? [button(act[1], () => send(act[0]), 'main')] : []));
+    drawPhone(state.phone); drawRules(state);
+    if ($('to').options.length !== state.people.length) $('to').replaceChildren(...state.people.map((name, index) => new Option(name, index)));
+  };
+  const read = async () => {
+    let state;
+    try { state = (await window.tao.getState()).state; } catch (error) { note(error.message, true); return; }
+    if (waiting && state.done && state.done.id === waiting.id) {
+      const { type } = waiting; waiting = null; busy(false);
+      if (state.done.error) note(state.done.error, true);
+      else if (type !== 'open') { note(IN_CHAT.has(type) ? t.chat : t.done); if (type === 'rule.add') { $('form').reset(); sourceChanged(); } }
+    } else if (waiting && Date.now() - waiting.since > 15000) { waiting = null; busy(false); note(t.silent, true); }
+    if (state.online === false) { $('main').hidden = true; note(t.offline, true, true); drawn = ''; return; }
+    if (!state.online) return;    // not written yet
+    const { done, ...shown } = state, text = JSON.stringify(shown);
+    if (text !== drawn) {
+      if (drawn === '' && !waiting) note('');
+      drawn = text; draw(state); $('main').hidden = false; if (waiting) busy(true);
+    }
+  };
+  const sourceChanged = () => {
+    const call = $('source').value === 'call', telegram = $('source').value === 'telegram';
+    for (const item of document.querySelectorAll('.text-only')) item.hidden = call;
+    for (const item of document.querySelectorAll('.call-only')) item.hidden = !call;
+    $('sender-label').textContent = telegram ? t.senderTelegram : t.senderPhone;
+  };
+  $('source').onchange = sourceChanged;
+  $('form').onsubmit = event => {
+    event.preventDefault();
+    const source = $('source').value, call = source === 'call', sender = $('sender').value.trim();
+    if (source === 'telegram' && !sender) { note(t.needSender, true); $('sender').focus(); return; }
+    send('rule.add', { source, sender, to: Number($('to').value), ring: call && $('ring').checked,
+      words: call ? [] : $('words').value.split(',').map(word => word.trim()).filter(Boolean), pattern: call ? '' : $('pattern').value.trim() });
+  };
+  sourceChanged();
+  send('open');
+  setInterval(() => { if (!document.hidden) read(); }, 1500);
+})();
+</script>
+</body>
+</html>

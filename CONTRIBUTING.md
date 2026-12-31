@@ -32,6 +32,16 @@ uv run pytest
 
 Tests against a real broker are skipped until there is a build of it (`cargo build` in `Server`).
 
+Taps needs Python 3.11 and uv. Its tests use a fake Telegram and a fake phone, so they run on a Mac too, and nothing is
+signed in or called:
+
+```bash
+cd Taps
+uv sync --all-extras
+uv run pytest
+uv run mypy
+```
+
 The apps have their own instructions: [Apple](Client/TaoS/README.md), [Android](Client/TaoAndroid/README.md),
 [Windows](Client/TaoWindows/README.md). The Rust core under the Android and Windows ones:
 

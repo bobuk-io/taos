@@ -3,6 +3,8 @@
 TaoS is a small end-to-end encrypted messenger for people and bots, made for a household or a small
 team that runs its own server.
 
+![TaoS on a Mac with a family group open, and on an iPhone with a contact's Baukode](images/taos.webp)
+
 The server is a delivery broker. It knows accounts, devices, who writes to whom and when, and it keeps
 encrypted envelopes until they are delivered. It does not get private keys and cannot read messages,
 files or calls between people. (Chats with [token bots](docs/admin-guide.md#bots) are the deliberate
@@ -18,6 +20,7 @@ messenger.
 | --- | --- |
 | `Server/` | The broker: Rust, axum and SQLite in one binary. |
 | `Bot/` | `tao-silence-bot`, the Python library for bots, with a few example bots. |
+| [`Taps/`](Taps/README.md) | A home service in Python that watches a Telegram account and an old phone, and posts what your rules match to webhooks. It works without TaoS. |
 | [`Client/TaoS/`](Client/TaoS/README.md) | The apps for iPhone, iPad and Mac: Swift and SwiftUI. |
 | [`Client/TaoAndroid/`](Client/TaoAndroid/README.md) | The Android app: Kotlin and Compose. |
 | [`Client/TaoWindows/`](Client/TaoWindows/README.md) | The Windows app: C# and WinUI 3. |
@@ -69,11 +72,18 @@ bot.run()
 A bot is an ordinary encrypted account and registers with an invitation, like a person. See
 [Bot/README.md](Bot/README.md) and [docs/python-bot-library.md](docs/python-bot-library.md).
 
+## Watch a Telegram account or an old phone
+
+[Taps](Taps/README.md) runs on a small Linux machine at home. It reads the messages of a Telegram account and the SMS and
+calls of a phone paired over Bluetooth, and posts those your rules match, such as a bank's one-time codes, to any webhook.
+With [its bot](Taps/docs/taos.md) they arrive in TaoS, the phone's calls ring there, and a Mini App has the settings.
+
 ## Work on it
 
 ```bash
 cd Server && cargo test      # the broker
 cd Bot && uv run pytest      # the bot library
+cd Taps && uv run --all-extras pytest   # the home service
 cd Client/tao-core && cargo test
 node --test Baukode/test/*.test.js Server/web/test/*.test.js
 ```

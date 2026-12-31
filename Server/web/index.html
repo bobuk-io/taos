@@ -905,6 +905,8 @@
       font-weight: 500;
       font-size: 15.5px;
     }
+    .bots-left .ws-points { margin-top: 18px; }
+    .src-band .bots-code { grid-template-rows: auto 1fr; }
     .bots-code {
       border-left: 2px solid var(--black);
       background: var(--black);
@@ -1003,6 +1005,8 @@
       font-weight: 600;
       text-transform: uppercase;
     }
+    a.plat-badge { color: inherit; text-decoration: none; }
+    a.plat-badge:hover { background: var(--ochre); }
 
     footer {
       padding: 20px 36px;
@@ -1113,6 +1117,7 @@
           <a href="#palette" data-i18n="navPalette">Themes</a>
           <a href="#rules" data-i18n="navRules">Architecture</a>
           <a href="/bots" data-i18n="navBots">Bot API &amp; SDK</a>
+          <a href="#source" data-i18n="navSource">Open Source</a>
           <a href="#join" data-i18n="navJoin">How to Join</a>
           <a href="/support" data-i18n="navSupport">Support</a>
         </nav>
@@ -1128,7 +1133,7 @@
         <section class="hero-grid" id="key">
           <div class="hero-copy">
             <div>
-              <span class="tag-chip" data-i18n="badge">INVITE-ONLY · END-TO-END ENCRYPTED</span>
+              <span class="tag-chip" data-i18n="badge">INVITE-ONLY · END-TO-END ENCRYPTED · OPEN SOURCE</span>
               <h1 data-i18n="h1">Identity is a key, not a SIM card.</h1>
               <p class="lead" data-i18n="lead">TaoS is a quiet, private messenger for family, friends, and trusted bots on invite-only servers. Messages, attachments, voice notes, and calls stay encrypted between your devices — no phone number, no ads, zero tracking.</p>
             </div>
@@ -1170,7 +1175,7 @@
             <div class="phone-head h-ochre"><span>[S1] ROSTER</span><span>LIGHT</span></div>
             <button type="button" class="shot-trigger" data-zoom="/assets/screenshots/chats-list.webp" data-caption="s1Title">
               <span class="device-bezel">
-                <img src="/assets/screenshots/chats-list.webp" width="390" height="848" decoding="async" alt="TaoS Chats list showing Saved Messages, We, pinned contacts, groups, and bots">
+                <img src="/assets/screenshots/chats-list.webp" width="390" height="848" decoding="async" alt="TaoS Chats list showing pinned chats, people, a group, and bots">
               </span>
             </button>
             <div class="phone-caption">
@@ -1183,7 +1188,7 @@
             <div class="phone-head h-blue"><span>[S2] TIMELINE</span><span>E2EE</span></div>
             <button type="button" class="shot-trigger" data-zoom="/assets/screenshots/chat-media-voice.webp" data-caption="s2Title">
               <span class="device-bezel">
-                <img src="/assets/screenshots/chat-media-voice.webp" width="390" height="848" decoding="async" alt="TaoS encrypted conversation with voice note transcript, photo attachment, and unread divider">
+                <img src="/assets/screenshots/chat-media-voice.webp" width="390" height="848" decoding="async" alt="TaoS encrypted group chat with a voice note and its transcript, a file, and a question to a bot">
               </span>
             </button>
             <div class="phone-caption">
@@ -1196,7 +1201,7 @@
             <div class="phone-head h-red"><span>[S3] BOT UI</span><span>BUTTONS</span></div>
             <button type="button" class="shot-trigger" data-zoom="/assets/screenshots/bot-buttons.webp" data-caption="s3Title">
               <span class="device-bezel">
-                <img src="/assets/screenshots/bot-buttons.webp" width="390" height="848" decoding="async" alt="TaoS bot chat showing explicit server-read banner and interactive inline buttons">
+                <img src="/assets/screenshots/bot-buttons.webp" width="390" height="848" decoding="async" alt="TaoS bot chat with a question and its answer buttons">
               </span>
             </button>
             <div class="phone-caption">
@@ -1428,9 +1433,56 @@ POST /v1/bot-api/mini-apps       {recipient_account_id, title, html}</code></pre
           </div>
         </section>
 
-        <!-- 07. HOW TO JOIN & CLIENTS -->
+        <!-- 07. OPEN SOURCE & YOUR OWN SERVER -->
+        <div class="sec-bar" id="source">
+          <span><span class="accent-dot"></span><span data-i18n="secSource">07 // OPEN SOURCE · YOUR OWN SERVER</span></span>
+          <span>MIT</span>
+        </div>
+
+        <section class="bots-band src-band" aria-label="Open source">
+          <div class="bots-left">
+            <div>
+              <span class="tag-chip" data-i18n="srcBadge">ALL OF IT, NOT A PART</span>
+              <h2 data-i18n="srcH2">Read the code. Run your own server.</h2>
+              <p data-i18n="srcP">The server, the apps for iPhone, Mac, Android and Windows, the bot library and the protocol are in one repository under the MIT licence. A server for a family is one container and one database file on a computer of your own.</p>
+              <ul class="ws-points">
+                <li><span class="idx">01</span><span data-i18n="srcPt1">Check for yourself what the server can see: who writes to whom and when, but not what.</span></li>
+                <li><span class="idx">02</span><span data-i18n="srcPt2">Invite whom you like and keep the data at home. The guide covers the proxy, calls, backups and updates.</span></li>
+                <li><span class="idx">03</span><span data-i18n="srcPt3">Worth knowing first: the published apps get no push notifications from a server of your own; apps you build with your own keys do.</span></li>
+              </ul>
+            </div>
+            <div class="cta-row">
+              <a class="btn-blk" href="https://github.com/bobuk-io/taos" data-i18n="srcCta">Code on GitHub →</a>
+              <a class="btn-out" href="https://github.com/bobuk-io/taos/blob/main/docs/admin-guide.md" data-i18n="srcGuide">Server guide</a>
+            </div>
+          </div>
+
+          <div class="bots-code">
+            <div class="code-pane">
+              <div class="code-head"><span data-i18n="srcRun">YOUR OWN SERVER</span><span>DOCKER</span></div>
+              <pre><code>git clone https://github.com/bobuk-io/taos.git
+cd taos
+cp .env.example .env
+<span data-i18n="srcEnv"># fill in the first three values of .env</span>
+docker compose up -d --build</code></pre>
+            </div>
+            <div class="code-pane">
+              <div class="code-head"><span data-i18n="srcTree">WHAT IS INSIDE</span><span>MIT</span></div>
+              <pre><code>Server/              Rust · axum · SQLite
+Client/TaoS/         iPhone, iPad, Mac · SwiftUI
+Client/TaoAndroid/   Android · Compose
+Client/TaoWindows/   Windows · WinUI 3
+Bot/                 Python
+Taps/                Telegram, SMS → webhooks · Python
+Baukode/             JavaScript
+docs/                <span data-i18n="srcDocs">the protocol and the guides</span></code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 08. HOW TO JOIN & CLIENTS -->
         <div class="sec-bar" id="join">
-          <span><span class="accent-dot"></span><span data-i18n="secJoin">07 // ONBOARDING &amp; CLIENTS</span></span>
+          <span><span class="accent-dot"></span><span data-i18n="secJoin">08 // ONBOARDING &amp; CLIENTS</span></span>
           <span>INVITE TOKEN TAOS1:</span>
         </div>
 
@@ -1459,10 +1511,10 @@ POST /v1/bot-api/mini-apps       {recipient_account_id, title, html}</code></pre
           </div>
           <div class="plat-chips">
             {{install_block}}
-            <span class="plat-badge">iOS · SwiftUI</span>
-            <span class="plat-badge">macOS · SwiftUI</span>
-            <span class="plat-badge">Android · Compose + Rust</span>
-            <span class="plat-badge">Windows · WinUI 3 + Rust</span>
+            <a class="plat-badge" href="https://testflight.apple.com/join/P6kbzzF3">iOS · SwiftUI</a>
+            <a class="plat-badge" href="https://github.com/bobuk-io/taos/releases">macOS · SwiftUI</a>
+            <a class="plat-badge" href="https://github.com/bobuk-io/taos/releases">Android · Compose + Rust</a>
+            <a class="plat-badge" href="https://github.com/bobuk-io/taos/releases">Windows · WinUI 3 + Rust</a>
           </div>
         </section>
       </main>
@@ -1471,6 +1523,7 @@ POST /v1/bot-api/mini-apps       {recipient_account_id, title, html}</code></pre
         <span>© TaoS</span>
         <nav aria-label="Legal and documentation">
           <a href="/bots" data-i18n="footBots">Bot API &amp; SDK</a>
+          <a href="https://github.com/bobuk-io/taos">GitHub</a>
           <a href="/support" data-i18n="footSupport">Support</a>
           <a href="/support#account-deletion" data-i18n="footDelete">Account Deletion</a>
           <a href="/privacy" data-i18n="footPrivacy">Privacy Policy</a>
@@ -1488,7 +1541,8 @@ POST /v1/bot-api/mini-apps       {recipient_account_id, title, html}</code></pre
         <a href="#palette">04 · THEMES</a>
         <a href="#rules">05 · RULES</a>
         <a href="#bots">06 · BOTS</a>
-        <a href="#join">07 · JOIN</a>
+        <a href="#source">07 · SOURCE</a>
+        <a href="#join">08 · JOIN</a>
       </nav>
       <div class="v-text" aria-hidden="true">TAOS // E2EE</div>
     </aside>
@@ -1509,8 +1563,8 @@ POST /v1/bot-api/mini-apps       {recipient_account_id, title, html}</code></pre
     const copy = {
       en: {
         title: 'TaoS — Private End-to-End Encrypted Messenger',
-        navScreens: 'Screens', navBaukode: 'Baukode', navPalette: 'Themes', navRules: 'Architecture', navBots: 'Bot API & SDK', navJoin: 'How to Join', navSupport: 'Support',
-        badge: 'INVITE-ONLY · END-TO-END ENCRYPTED',
+        navScreens: 'Screens', navBaukode: 'Baukode', navPalette: 'Themes', navRules: 'Architecture', navBots: 'Bot API & SDK', navSource: 'Open Source', navJoin: 'How to Join', navSupport: 'Support',
+        badge: 'INVITE-ONLY · END-TO-END ENCRYPTED · OPEN SOURCE',
         h1: 'Identity is a key, not a SIM card.',
         lead: 'TaoS is a quiet, private messenger for family, friends, and trusted bots on invite-only servers. Messages, attachments, voice notes, and calls stay encrypted between your devices — no phone number, no ads, zero tracking.',
         download: 'Download TaoS',
@@ -1593,7 +1647,20 @@ POST /v1/bot-api/mini-apps       {recipient_account_id, title, html}</code></pre
         botH2: 'Write a bot in 6 lines of Python — or plain HTTP.',
         botP: 'Use the official tao_bot Python library (in server-trusted Token Mode or full E2EE Key-File Mode), or call the JSON /v1/bot-api/* endpoints directly from Go, Rust, Node.js, or curl without any SDK.',
         botCta: 'Open Bot SDK & URL Reference →',
-        secJoin: '07 // ONBOARDING & CLIENTS',
+        secSource: '07 // OPEN SOURCE · YOUR OWN SERVER',
+        srcBadge: 'ALL OF IT, NOT A PART',
+        srcH2: 'Read the code. Run your own server.',
+        srcP: 'The server, the apps for iPhone, Mac, Android and Windows, the bot library and the protocol are in one repository under the MIT licence. A server for a family is one container and one database file on a computer of your own.',
+        srcPt1: 'Check for yourself what the server can see: who writes to whom and when, but not what.',
+        srcPt2: 'Invite whom you like and keep the data at home. The guide covers the proxy, calls, backups and updates.',
+        srcPt3: 'Worth knowing first: the published apps get no push notifications from a server of your own; apps you build with your own keys do.',
+        srcCta: 'Code on GitHub →',
+        srcGuide: 'Server guide',
+        srcRun: 'YOUR OWN SERVER',
+        srcEnv: '# fill in the first three values of .env',
+        srcTree: 'WHAT IS INSIDE',
+        srcDocs: 'the protocol and the guides',
+        secJoin: '08 // ONBOARDING & CLIENTS',
         st1h: 'Get an Invite Baukode or Token',
         st1p: 'Ask your server administrator for a sealed invitation token (taos1:…) or an invitation Baukode to scan in the app.',
         st2h: 'Install & Scan on Welcome',
@@ -1606,8 +1673,8 @@ POST /v1/bot-api/mini-apps       {recipient_account_id, title, html}</code></pre
       },
       ru: {
         title: 'TaoS — приватный мессенджер со сквозным шифрованием',
-        navScreens: 'Скриншоты', navBaukode: 'Баукод', navPalette: 'Темы', navRules: 'Архитектура', navBots: 'Боты и API', navJoin: 'Как войти', navSupport: 'Поддержка',
-        badge: 'ПО ПРИГЛАШЕНИЯМ · СКВОЗНОЕ ШИФРОВАНИЕ',
+        navScreens: 'Скриншоты', navBaukode: 'Баукод', navPalette: 'Темы', navRules: 'Архитектура', navBots: 'Боты и API', navSource: 'Открытый код', navJoin: 'Как войти', navSupport: 'Поддержка',
+        badge: 'ПО ПРИГЛАШЕНИЯМ · СКВОЗНОЕ ШИФРОВАНИЕ · ОТКРЫТЫЙ КОД',
         h1: 'Личность — это ключ, а не сим-карта.',
         lead: 'TaoS — тихий приватный мессенджер для семьи, друзей и доверенных ботов на закрытых серверах. Сообщения, вложения, голосовые и звонки шифруются на ваших устройствах — без номера телефона, рекламы и слежки.',
         download: 'Скачать TaoS',
@@ -1690,7 +1757,20 @@ POST /v1/bot-api/mini-apps       {recipient_account_id, title, html}</code></pre
         botH2: 'Бот в 6 строк на Python — или на чистом HTTP.',
         botP: 'Используйте библиотеку tao_bot (в токен-режиме или в полном E2EE-режиме со своими ключами) либо вызывайте JSON-маршруты /v1/bot-api/* напрямую из Go, Rust, Node.js или curl без библиотек.',
         botCta: 'Открыть документацию ботов и URL →',
-        secJoin: '07 // ПОДКЛЮЧЕНИЕ И КЛИЕНТЫ',
+        secSource: '07 // ОТКРЫТЫЙ КОД · СВОЙ СЕРВЕР',
+        srcBadge: 'ОТКРЫТО ВСЁ, А НЕ ЧАСТЬ',
+        srcH2: 'Читайте код. Поднимите свой сервер.',
+        srcP: 'Сервер, приложения для iPhone, Mac, Android и Windows, библиотека для ботов и протокол лежат в одном репозитории под лицензией MIT. Сервер для семьи — это один контейнер и один файл базы на вашем компьютере.',
+        srcPt1: 'Проверьте сами, что видит сервер: кто, кому и когда пишет, но не что именно.',
+        srcPt2: 'Приглашайте кого хотите и храните данные у себя. В руководстве есть прокси, звонки, резервные копии и обновления.',
+        srcPt3: 'Стоит знать заранее: опубликованные приложения не получают push-уведомлений от вашего собственного сервера, а собранные вами с вашими ключами — получают.',
+        srcCta: 'Код на GitHub →',
+        srcGuide: 'Руководство по серверу',
+        srcRun: 'СВОЙ СЕРВЕР',
+        srcEnv: '# заполните первые три значения в .env',
+        srcTree: 'ЧТО ВНУТРИ',
+        srcDocs: 'протокол и руководства',
+        secJoin: '08 // ПОДКЛЮЧЕНИЕ И КЛИЕНТЫ',
         st1h: 'Получите баукод или токен',
         st1p: 'Попросите у администратора сервера зашифрованный токен приглашения (taos1:…) или баукод, который сканируют в приложении.',
         st2h: 'Отсканируйте на старте',
@@ -1703,8 +1783,8 @@ POST /v1/bot-api/mini-apps       {recipient_account_id, title, html}</code></pre
       },
       uk: {
         title: 'TaoS — приватний месенджер із наскрізним шифруванням',
-        navScreens: 'Скріншоти', navBaukode: 'Баукод', navPalette: 'Теми', navRules: 'Архітектура', navBots: 'Боти та API', navJoin: 'Як увійти', navSupport: 'Підтримка',
-        badge: 'ЗА ЗАПРОШЕННЯМ · НАСКРІЗНЕ ШИФРУВАННЯ',
+        navScreens: 'Скріншоти', navBaukode: 'Баукод', navPalette: 'Теми', navRules: 'Архітектура', navBots: 'Боти та API', navSource: 'Відкритий код', navJoin: 'Як увійти', navSupport: 'Підтримка',
+        badge: 'ЗА ЗАПРОШЕННЯМ · НАСКРІЗНЕ ШИФРУВАННЯ · ВІДКРИТИЙ КОД',
         h1: 'Особистість — це ключ, а не SIM-картка.',
         lead: 'TaoS — тихий приватний месенджер для родини, друзів і довірених ботів на закритих серверах. Повідомлення, вкладення, голосові та дзвінки шифруються на ваших пристроях — без номера телефону, реклами й стеження.',
         download: 'Завантажити TaoS',
@@ -1787,7 +1867,20 @@ POST /v1/bot-api/mini-apps       {recipient_account_id, title, html}</code></pre
         botH2: 'Бот у 6 рядків на Python — або на чистому HTTP.',
         botP: 'Використовуйте бібліотеку tao_bot (у токен-режимі або повному E2EE-режимі) чи викликайте JSON-маршрути /v1/bot-api/* напряму з Go, Rust, Node.js або curl без бібліотек.',
         botCta: 'Відкрити документацію ботів та URL →',
-        secJoin: '07 // ПІДКЛЮЧЕННЯ ТА КЛІЄНТИ',
+        secSource: '07 // ВІДКРИТИЙ КОД · ВЛАСНИЙ СЕРВЕР',
+        srcBadge: 'ВІДКРИТО ВСЕ, А НЕ ЧАСТИНУ',
+        srcH2: 'Читайте код. Запустіть власний сервер.',
+        srcP: 'Сервер, застосунки для iPhone, Mac, Android і Windows, бібліотека для ботів і протокол лежать в одному репозиторії під ліцензією MIT. Сервер для родини — це один контейнер і один файл бази на вашому комп’ютері.',
+        srcPt1: 'Перевірте самі, що бачить сервер: хто, кому й коли пише, але не що саме.',
+        srcPt2: 'Запрошуйте кого хочете й зберігайте дані в себе. У посібнику є проксі, дзвінки, резервні копії та оновлення.',
+        srcPt3: 'Варто знати заздалегідь: опубліковані застосунки не отримують push-сповіщень від вашого власного сервера, а зібрані вами з вашими ключами — отримують.',
+        srcCta: 'Код на GitHub →',
+        srcGuide: 'Посібник із сервера',
+        srcRun: 'ВЛАСНИЙ СЕРВЕР',
+        srcEnv: '# заповніть перші три значення в .env',
+        srcTree: 'ЩО ВСЕРЕДИНІ',
+        srcDocs: 'протокол і посібники',
+        secJoin: '08 // ПІДКЛЮЧЕННЯ ТА КЛІЄНТИ',
         st1h: 'Отримайте баукод або токен',
         st1p: 'Попросіть в адміністратора сервера зашифрований токен запрошення (taos1:…) або баукод, який сканують у застосунку.',
         st2h: 'Відскануйте на старті',

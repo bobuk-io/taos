@@ -681,6 +681,8 @@ The local SQLite cache is app-private, and its message content is sealed under t
 
 Calls use `io.livekit:livekit-android` 2.28.2 (Apache-2.0; later versions bring a second native library) and
 `androidx.core:core-telecom` (Apache-2.0). They need a broker that runs with LiveKit (`readme.md`).
+Of JAIN SIP, which LiveKit brings to read session descriptions, only the SDP parser goes into the app (`sdpParserJar` in
+`app/build.gradle.kts`, `TaoSdpParserTest`).
 
 `tools/call_interop/call_interop.py` proves them against the Apple clients' own engine. It starts a
 `livekit-server`, a broker and a headless peer built from the Apple app's sources (`ApplePeer.swift`), and runs

@@ -5,7 +5,8 @@ param(
     [string]$BuildNumber = (Get-Date -Format 'yyyyMMdd-HHmmss'),
     [string]$SourceRevision = 'unknown',
     [string]$ThirdPartyLicences = '',
-    [switch]$WithoutWebView2
+    [switch]$WithoutWebView2,
+    [switch]$WithoutCalls
 )
 
 $ErrorActionPreference = 'Stop'
@@ -91,5 +92,5 @@ finally {
 }
 
 if (-not $BuildOnly) {
-    & (Join-Path $PSScriptRoot 'publish-portable.ps1') -SkipBuild -Destination $PortableOutput -BuildNumber $BuildNumber -SourceRevision $SourceRevision -ThirdPartyLicences $ThirdPartyLicences -WithoutWebView2:$WithoutWebView2
+    & (Join-Path $PSScriptRoot 'publish-portable.ps1') -SkipBuild -Destination $PortableOutput -BuildNumber $BuildNumber -SourceRevision $SourceRevision -ThirdPartyLicences $ThirdPartyLicences -WithoutWebView2:$WithoutWebView2 -WithoutCalls:$WithoutCalls
 }

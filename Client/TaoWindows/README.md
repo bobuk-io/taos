@@ -108,7 +108,8 @@ native libraries (`tao_core.dll`, `livekit_ffi.dll`), and `collect-licences.ps1`
 and Microsoft's runtimes and writes `THIRD-PARTY-LICENCES.txt` into the client. `-PortableOutput <folder>` keeps such a build
 apart from the ones in `TaoS-builds`. `-WithoutWebView2` leaves the browser out: the fixed runtime carries parts (Widevine,
 tracking lists) with terms of their own, and the app then uses the WebView2 Runtime installed in Windows. Without one, YouTube
-and maps open in the browser and a Mini App offers Microsoft's download page.
+and maps open in the browser and a Mini App offers Microsoft's download page. `-WithoutCalls` leaves `livekit_ffi.dll` out
+([docs/windows-calls.md](../../docs/windows-calls.md) "Packaging" says why).
 
 ### The new-version notice
 

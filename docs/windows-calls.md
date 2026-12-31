@@ -111,6 +111,11 @@ The peer's tracks come back as new publications, not subscribed, and the engine 
 `fetch-livekit.ps1`, run by `build.ps1` **on the build host**, downloads the ZIP into `%USERPROFILE%\taos-toolchains\livekit-ffi\0.20.0`, compares the SHA-256, and takes `livekit_ffi.dll` and `LICENSE.md` out of it into `Native`. Git ignores both.
 A different file stops the build. The portable check loads the DLL and looks for the four functions, without starting it. If a client has no such DLL, or it does not load, there are no call buttons.
 
+**A build handed out to others goes without the DLL** (`build.ps1 -WithoutCalls`). FFmpeg and libsoxr (LGPL-2.1) and OpenH264 are linked into it statically. Before calls are switched on in such a build, choose one:
+
+- our own build of `livekit-ffi`, with WebRTC built without H.264 (`rtc_use_h264=false`) and without `soxr-sys`; calls send VP8, so nothing is lost;
+- or LiveKit's file, with the source of FFmpeg, libsoxr and `livekit-ffi` at exactly these versions beside every release, as section 6 of the LGPL asks. The patents on H.264 stay an open question then.
+
 ## The first calls
 
 In this order, with `IsSwitchedOn = true` in a build that is **not** published:

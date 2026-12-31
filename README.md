@@ -25,7 +25,13 @@ messenger.
 | [`Baukode/`](Baukode/README.md) | The code of colored shapes the apps show and scan instead of a QR code: the format, a reference in JavaScript and test data. |
 | `docs/` | The protocol and the guides. |
 
-Each app has a README that says how to build it. The iPhone and iPad app is in [public beta on TestFlight](https://testflight.apple.com/join/P6kbzzF3).
+## Get the apps
+
+- **iPhone and iPad:** the [public beta on TestFlight](https://testflight.apple.com/join/P6kbzzF3).
+- **Mac, Android, Windows:** the newest build in [Releases](https://github.com/bobuk-io/taos/releases). Its notes say what each
+  one needs. The Windows app has no calls yet.
+
+They ask for an invitation to a server, and have none built in. Each app has a README that says how to build it yourself.
 
 **Know this before you start:** a server of your own cannot send push notifications to the published
 apps; your own builds of the apps, with your own keys, get them. [docs/push.md](docs/push.md) says what

@@ -8,6 +8,8 @@ param(
     # Leaves the browser out: the app then uses the WebView2 Runtime installed in Windows. For a build handed out to others:
     # the fixed runtime carries Widevine and tracking lists, which may not be passed on under Microsoft's terms alone.
     [switch]$WithoutWebView2,
+    # Leaves livekit_ffi.dll out, and calls with it (docs/windows-calls.md "Packaging").
+    [switch]$WithoutCalls,
     [switch]$SkipBuild
 )
 $ErrorActionPreference = 'Stop'
@@ -142,7 +144,9 @@ if (-not (Test-Path (Join-Path $staging 'vcruntime140.dll'))) {
         if (Test-Path (Join-Path $staging 'vcruntime140.dll')) { break }
     }
 }
-$requiredFiles = @('TaoWindows.exe', 'TaoWindows.pri', 'App.xbf', 'MainWindow.xbf', 'MainPage.xbf', 'TaoThreadView.xbf', 'Microsoft.WindowsAppRuntime.Insights.Resource.dll', 'tao_core.dll', 'livekit_ffi.dll', 'livekit_ffi.LICENSE.md', 'hostfxr.dll', 'hostpolicy.dll', 'coreclr.dll', 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll', 'Microsoft.UI.Xaml.dll', 'Assets\AppIcon.ico')
+if ($WithoutCalls) { Remove-Item (Join-Path $staging 'livekit_ffi.dll'), (Join-Path $staging 'livekit_ffi.LICENSE.md') }
+$requiredFiles = @('TaoWindows.exe', 'TaoWindows.pri', 'App.xbf', 'MainWindow.xbf', 'MainPage.xbf', 'TaoThreadView.xbf', 'Microsoft.WindowsAppRuntime.Insights.Resource.dll', 'tao_core.dll', 'hostfxr.dll', 'hostpolicy.dll', 'coreclr.dll', 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll', 'Microsoft.UI.Xaml.dll', 'Assets\AppIcon.ico')
+if (-not $WithoutCalls) { $requiredFiles += 'livekit_ffi.dll', 'livekit_ffi.LICENSE.md' }
 if (-not $WithoutWebView2) { $requiredFiles += 'WebView2Runtime\msedgewebview2.exe' }
 foreach ($required in $requiredFiles) {
     if (-not (Test-Path (Join-Path $staging $required))) { throw "Portable dependency missing: $required" }
@@ -159,6 +163,7 @@ if ($WithoutWebView2) {
     $included = '.NET, Windows App SDK/WinUI, Rust core and fixed WebView2 are included.'
     $browserNote = "Fixed WebView2 is updated by replacing the portable bundle; it does not auto-update.`r`nOn Windows 10, if Mini Apps report a sandbox access error, run Prepare-WebView2.cmd once."
 }
+$callsNote = if ($WithoutCalls) { 'This build has no calls.' } else { "Calls use LiveKit's livekit-ffi with WebRTC inside: see livekit_ffi.LICENSE.md." }
 @"
 TaoS for Windows x64 - portable build $BuildNumber
 
@@ -169,7 +174,7 @@ Your account stays in Windows Credential Vault and per-user app data, not this f
 Copying this folder does NOT transfer an account. Import it explicitly in TaoS.
 
 The application is currently unsigned: SmartScreen can show an unknown-publisher warning.
-Calls use LiveKit's livekit-ffi with WebRTC inside: see livekit_ffi.LICENSE.md.
+$callsNote
 Microsoft runtime components remain copyright Microsoft under their redistribution terms.
 $browserNote
 Keep files together when updating. Do not delete/replace an app folder while it is running.
@@ -192,7 +197,7 @@ pause
     created_at_utc = (Get-Date).ToUniversalTime().ToString('o')
     dotnet_self_contained = $true; windows_app_sdk_self_contained = $true
     webview2_version = $(if ($WithoutWebView2) { $null } else { $browserVersion })
-    livekit_ffi_sha256 = (Get-FileHash (Join-Path $staging 'livekit_ffi.dll') -Algorithm SHA256).Hash.ToLowerInvariant()
+    livekit_ffi_sha256 = $(if ($WithoutCalls) { $null } else { (Get-FileHash (Join-Path $staging 'livekit_ffi.dll') -Algorithm SHA256).Hash.ToLowerInvariant() })
 } | ConvertTo-Json | Set-Content (Join-Path $staging 'portable-build.json') -Encoding UTF8
 # Check the actual unpackaged EXE from a foreign CWD with no installed-.NET fallback.
 $proof = Join-Path $staging 'portable-check.json'
@@ -208,6 +213,7 @@ try {
     $checked = Get-Content $proof -Raw | ConvertFrom-Json
     if (-not $checked.passed) { throw "Portable check failed: $proof" }
     if ($checked.webview2_bundled -eq [bool]$WithoutWebView2) { throw "The bundled WebView2 is not as asked for: $proof" }
+    if ($checked.livekit_ffi -eq [bool]$WithoutCalls) { throw "livekit_ffi.dll is not as asked for: $proof" }
 }
 finally { $env:DOTNET_ROOT = $previousRoot; $env:DOTNET_MULTILEVEL_LOOKUP = $previousLookup }
 Move-Item $staging $release

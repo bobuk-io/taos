@@ -132,6 +132,20 @@ androidComponents {
     }
 }
 
+// LiveKit reads and rewrites session descriptions with the SDP parser of JAIN SIP. The rest of that library, a whole SIP
+// stack, is never used, and its javax.sip interfaces are under a licence of Sun's and BEA's that is not an open one: only the
+// parser goes into the app (TaoSdpParserTest). The version is the one LiveKit asks for; look at it when LiveKit moves.
+val sdpParser: Configuration by configurations.creating { isTransitive = false }
+val sdpParserJar = tasks.register<Jar>("sdpParserJar") {
+    description = "Makes a jar of JAIN SIP's SDP parser alone."
+    archiveBaseName.set("jain-sdp")
+    destinationDirectory.set(layout.buildDirectory.dir("sdp-parser"))
+    from(sdpParser.elements.map { jars -> jars.map { zipTree(it) } })
+    include("android/javax/sdp/**", "android/gov/nist/javax/sdp/**", "android/gov/nist/core/**")
+    include("android/gov/nist/javax/sip/Utils*.class") // Its lexer's helper.
+    includeEmptyDirs = false
+}
+
 /** The libraries of the release APK, one a line: `group:name:version`, then the jars and AARs it brings, after tabs. */
 abstract class TaoReleaseLibraries : DefaultTask() {
     @get:Input abstract val libraries: ListProperty<String>
@@ -154,8 +168,10 @@ tasks.register<TaoReleaseLibraries>("releaseLibraries") {
                 attributes.attribute(Attribute.of("artifactType", String::class.java), type)
             }.artifacts.forEach { files.getOrPut(it.id.componentIdentifier.displayName, ::mutableSetOf) += it.file.absolutePath }
         }
-        resolved.resolutionResult.allComponents.map { it.id }.filterIsInstance<org.gradle.api.artifacts.component.ModuleComponentIdentifier>()
-            .map { (listOf(it.displayName) + files[it.displayName].orEmpty().sorted()).joinToString("\t") }.sorted()
+        val whole = resolved.resolutionResult.allComponents.map { it.id }.filterIsInstance<org.gradle.api.artifacts.component.ModuleComponentIdentifier>()
+            .map { (listOf(it.displayName) + files[it.displayName].orEmpty().sorted()).joinToString("\t") }
+        val cut = sdpParser.incoming.artifacts.map { "${it.id.componentIdentifier.displayName}\t${it.file.absolutePath}" }
+        (whole + cut).sorted()
     })
 }
 
@@ -235,7 +251,10 @@ dependencies {
     // the app routes a call's sound itself (TaoCallAudio.kt).
     implementation("io.livekit:livekit-android:2.28.2") {
         exclude(group = "com.github.davidliu", module = "audioswitch")
+        exclude(group = "javax.sip", module = "android-jain-sip-ri")
     }
+    sdpParser("javax.sip:android-jain-sip-ri:1.3.0-91")
+    implementation(files(sdpParserJar))
     // Telecom for a call of this app's own: the sound's route, headset buttons, and holding it for the phone's other calls.
     implementation("androidx.core:core-telecom:1.0.1")
     // The live socket that tells of calls while the app is in front (TaoCallLive.kt): the version LiveKit brings anyway.

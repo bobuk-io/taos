@@ -32,7 +32,7 @@ android {
         targetSdk = 35
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = taoBuild?.let(::taoVersionCode) ?: 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
         // Only what libtao_core is built for (tao-core/build-android.sh): a phone of another ABI cannot run
         // the app anyway, and MapLibre's native library would add some 10 MB for each of them.
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }

@@ -1,9 +1,6 @@
 # Contributing
 
-**How this repository works now.** TaoS is moving here from a private repository, one part at a time. Until
-a part has moved, its files are copied from there, and a change merged only here would be overwritten.
-Issues and pull requests are welcome all the same: a maintainer carries an accepted change over, and says so
-in the pull request.
+Issues and pull requests are welcome. For a larger change, open an issue first, so that nobody writes for nothing.
 
 ## Building and testing
 
@@ -72,5 +69,12 @@ TAO_ADMIN_TOKEN=$(openssl rand -hex 32) cargo run
   three together: change them together.
 - Code, comments and commit messages are in English. The code is not formatted with `rustfmt`; follow the
   file you are in.
+
+## Releases
+
+The server and the Mac, Android and Windows apps have one version, in `version.env`. A release is a change of its own: it writes
+`docs/releases/v<version>.md` and runs `scripts/prepare-release.sh <version>`, which raises the version in every file that has it. When it is on
+`main`, a maintainer's machine builds, signs and publishes the apps under Releases with those notes; the tag `v<version>`
+gives the server's image the same version.
 
 What you contribute is under the same licence as the project, [MIT](LICENSE).

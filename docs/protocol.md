@@ -5275,7 +5275,7 @@ The snapshot (also `GET /v1/server-admin`):
   "kind": "tao-server-admin",
   "admin": {"account_id": "...", "display_name": "Anna"},
   "viewer_device_id": "anna-iphone",
-  "server": {"name": "TaoS", "implementation": "rust", "version": "0.1.0",
+  "server": {"name": "TaoS", "implementation": "rust", "version": "1.0.0",
              "protocol_version": "v1", "server_time": 1792562866, "capabilities": ["..."],
              "public_url": "https://chat.example.org"},
   "stats": {"account_count": 12, "...": "the stats of GET /v1/server-info"},

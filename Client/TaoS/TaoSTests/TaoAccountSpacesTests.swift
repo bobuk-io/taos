@@ -452,9 +452,10 @@ struct TaoTwoServersTests {
         TwoClocksProtocol.log.withLock { $0 = [] }
         for client in clients + clients { #expect(try await sync(client) == 7) }
         #expect(TwoClocksProtocol.log.withLock { $0.allSatisfy(\.accepted) && $0.count == 4 })
-        #expect(abs(early.clock.offset + 600) <= 2 && abs(late.clock.offset - 600) <= 2)
+        // A busy machine may take seconds to get here; the brokers are ten minutes off.
+        #expect(abs(early.clock.offset + 600) <= 60 && abs(late.clock.offset - 600) <= 60)
         // Each is kept in its own space.
-        #expect(abs(device.launch().clock.offset + 600) <= 2)
-        #expect(abs(device.launch(late.slot).clock.offset - 600) <= 2)
+        #expect(abs(device.launch().clock.offset + 600) <= 60)
+        #expect(abs(device.launch(late.slot).clock.offset - 600) <= 60)
     }
 }

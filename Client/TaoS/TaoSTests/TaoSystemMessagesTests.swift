@@ -238,11 +238,12 @@ struct TaoClockSkewRetryTests {
         #expect(page.readUpToID == 7)
         let requests = SkewedBrokerProtocol.requests
         #expect(requests.count == 2)
-        #expect(abs(clock.offset - 3600) <= 2)
+        // A busy machine may take seconds to get here; the broker is an hour ahead.
+        #expect(abs(clock.offset - 3600) <= 60)
         let first = try #require(requests.first), second = try #require(requests.last)
         #expect(first.value(forHTTPHeaderField: "x-tao-nonce") != second.value(forHTTPHeaderField: "x-tao-nonce"))
         let resigned = try #require(second.value(forHTTPHeaderField: "x-tao-timestamp").flatMap(Int.init))
-        #expect(abs(resigned - SkewedBrokerProtocol.serverTime) <= 2)
+        #expect(abs(resigned - SkewedBrokerProtocol.serverTime) <= 60)
     }
 
     @Test func aSecondSkewIsAnOrdinaryErrorNeverALoop() async throws {

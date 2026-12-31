@@ -373,5 +373,5 @@ async def test_the_rooms_audio_follows_a_track_replaced_and_one_that_brings_noth
     media._on_track(third, publication)  # nothing comes from it: subscribed to again
     await until(lambda: publication.asked == [False, True])
     streams[third].put_nowait(b"c1")
-    assert await asyncio.wait_for(pending, 1) == b"c1"
+    assert await asyncio.wait_for(pending, 5) == b"c1"  # up to a second passes before the same track is read again
     await frames.aclose()

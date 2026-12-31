@@ -4,3 +4,12 @@ main = "local"
 
 [journal]
 push = "metadata"
+
+[paths]
+# Public files that only have the name of a secret: the version, and a key pair made for the tests
+# (Server/src/testdata/README.md). Never add a real secret here.
+rules = [
+  "source /version.env",
+  "source /Server/src/testdata/fcm-test-key.pem",
+  "source /Server/src/testdata/fcm-test-key.pub.pem",
+]

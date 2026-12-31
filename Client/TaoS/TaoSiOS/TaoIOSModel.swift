@@ -1388,8 +1388,13 @@ final class TaoIOSModel: TaoMiniAppHost {
         guard let account else { return }
         let saved = TaoIOSContact(accountID: account.accountID, displayName: String(localized: "Saved Messages"),
             encryptionPublicKey: account.encryptionPublicKey, kind: .person, signingPublicKey: account.signingPublicKey)
-        if let index = contacts.firstIndex(where: { $0.accountID == account.accountID }) { contacts[index] = saved }
-        else { contacts.insert(saved, at: 0) }
+        guard let index = contacts.firstIndex(where: { $0.accountID == account.accountID }) else {
+            contacts.insert(saved, at: 0)
+            return
+        }
+        // Every inbox poll comes here, and a write redraws whatever reads the contacts — each row of the
+        // open chat included — even when it changes nothing.
+        if contacts[index] != saved { contacts[index] = saved }
     }
 
     func openSavedMessages() {

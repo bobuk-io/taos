@@ -107,10 +107,56 @@ val taoThemesAsset = tasks.register<TaoThemesAsset>("taoThemesAsset") {
     outputDir.set(layout.buildDirectory.dir("generated/themes-assets"))
 }
 
+// A build handed out to others carries the licences of everything in it: -PtaoLicencesFile names the text, which becomes
+// the asset THIRD-PARTY-LICENCES.txt. What goes into that text is `releaseLibraries`' list.
+abstract class TaoLicencesAsset : DefaultTask() {
+    @get:InputFile abstract val source: RegularFileProperty
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+    @TaskAction fun copy() {
+        source.get().asFile.copyTo(outputDir.get().file("THIRD-PARTY-LICENCES.txt").asFile, overwrite = true)
+    }
+}
+
+val taoLicencesAsset = providers.gradleProperty("taoLicencesFile").orNull?.takeIf(String::isNotBlank)?.let { licences ->
+    tasks.register<TaoLicencesAsset>("taoLicencesAsset") {
+        source.set(file(licences))
+        outputDir.set(layout.buildDirectory.dir("generated/licences-assets"))
+    }
+}
+
 androidComponents {
     onVariants { variant ->
         variant.sources.assets?.addGeneratedSourceDirectory(taoThemesAsset, TaoThemesAsset::outputDir)
+        taoLicencesAsset?.let { variant.sources.assets?.addGeneratedSourceDirectory(it, TaoLicencesAsset::outputDir) }
     }
+}
+
+/** The libraries of the release APK, one a line: `group:name:version`, then the jars and AARs it brings, after tabs. */
+abstract class TaoReleaseLibraries : DefaultTask() {
+    @get:Input abstract val libraries: ListProperty<String>
+    @get:OutputFile abstract val output: RegularFileProperty
+
+    @TaskAction fun write() {
+        output.get().asFile.writeText(libraries.get().joinToString("\n", postfix = "\n"))
+    }
+}
+
+tasks.register<TaoReleaseLibraries>("releaseLibraries") {
+    description = "Lists the libraries of the release APK in build/release-libraries.txt."
+    output.set(layout.buildDirectory.file("release-libraries.txt"))
+    libraries.set(provider {
+        val resolved = configurations.getByName("releaseRuntimeClasspath").incoming
+        val files = mutableMapOf<String, MutableSet<String>>()
+        for (type in listOf("aar", "jar")) {
+            resolved.artifactView {
+                lenient(true)
+                attributes.attribute(Attribute.of("artifactType", String::class.java), type)
+            }.artifacts.forEach { files.getOrPut(it.id.componentIdentifier.displayName, ::mutableSetOf) += it.file.absolutePath }
+        }
+        resolved.resolutionResult.allComponents.map { it.id }.filterIsInstance<org.gradle.api.artifacts.component.ModuleComponentIdentifier>()
+            .map { (listOf(it.displayName) + files[it.displayName].orEmpty().sorted()).joinToString("\t") }.sorted()
+    })
 }
 
 tasks.register<Exec>("buildRustAndroid") {

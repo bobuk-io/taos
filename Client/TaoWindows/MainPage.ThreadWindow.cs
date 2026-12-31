@@ -52,6 +52,7 @@ public sealed partial class MainPage
             CloseThread();
         }
         else view.Box.Text = await _localStore.GetThreadDraftAsync(contactId, rootMessageId);
+        view.Box.PreviewKeyDown += ThreadWindowBox_PreviewKeyDown;
         view.Box.KeyDown += ThreadWindowBox_KeyDown;
         view.Box.Paste += ThreadWindowBox_Paste;
         view.Box.TextChanged += (_, _) => OfferGroupMention(view.Box, view.Mentions, view.ContactId);

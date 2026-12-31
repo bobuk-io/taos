@@ -1381,8 +1381,13 @@ final class TaoClientModel: TaoMiniAppHost {
         guard let account else { return }
         let saved = TaoContact(accountID: account.accountID, displayName: String(localized: "Saved Messages"),
             encryptionPublicKey: account.encryptionPublicKey, avatar: nil, kind: .person)
-        if let index = contacts.firstIndex(where: { $0.accountID == account.accountID }) { contacts[index] = saved }
-        else { contacts.insert(saved, at: 0) }
+        guard let index = contacts.firstIndex(where: { $0.accountID == account.accountID }) else {
+            contacts.insert(saved, at: 0)
+            return
+        }
+        // Every inbox poll comes here, and a write redraws whatever reads the contacts — each row of the
+        // open chat included — even when it changes nothing.
+        if contacts[index] != saved { contacts[index] = saved }
     }
 
     func openSavedMessages() {
@@ -3865,6 +3870,34 @@ final class TaoClientModel: TaoMiniAppHost {
     }
 
     // MARK: Editing (M-REACT-03, §4.10 ④)
+
+    /// Edit is offered on it: a message of mine that has text, in a chat I can still write to.
+    func canEdit(_ message: TaoChatMessage) -> Bool {
+        message.isOutgoing
+            && message.targetMessageID != nil
+            && !message.isStreaming
+            && !message.parsedMessage.text.isEmpty
+            && canWrite(to: message.contactID)
+    }
+
+    /// ↑ in an empty composer: edits my newest message of that chat, or my newest reply of that
+    /// thread. False when the composer holds anything (text, an edit, a quote, attachments) or there
+    /// is nothing to edit; the key then keeps its usual meaning.
+    func editLastMessage(from target: TaoComposerTarget) -> Bool {
+        let shown: [TaoChatMessage]
+        switch target {
+        case .chat(let contactID):
+            guard composer(for: contactID).isEmpty, videoPreparation(for: contactID) == nil else { return false }
+            shown = messages(for: contactID)
+        case .thread(let rootID):
+            guard threadComposer(for: rootID).isEmpty, videoPreparation(forThreadRoot: rootID) == nil,
+                  let root = message(localID: rootID) else { return false }
+            shown = threadMessages(for: root)
+        }
+        guard let mine = shown.last(where: canEdit) else { return false }
+        beginEdit(messageID: mine.id)
+        return true
+    }
 
     /// Routes by message: a root edits in its chat's composer, a thread reply in **that thread's**
     /// composer, so a reply edit never touches the main draft (Appendix A #7, UX-22).

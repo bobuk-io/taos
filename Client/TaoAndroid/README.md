@@ -599,6 +599,10 @@ once to allow installs from that app). The APK runs on 64-bit Android 9 and late
 
 Give every release a build number: `-PtaoBuild=yyyyMMddHHmmss`, its UTC moment ("Updates" below).
 
+An APK you hand out should carry the licences of what is in it. `./gradlew :app:releaseLibraries` lists its libraries in
+`app/build/release-libraries.txt`; `-PtaoLicencesFile=<text>` puts your text into the app as the asset
+`THIRD-PARTY-LICENCES.txt`.
+
 ### Updates
 
 A release can update itself from a download page of your own. Two more Gradle properties, kept with

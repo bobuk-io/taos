@@ -39,6 +39,7 @@ await TaoReplyTests.RunAsync();
 TaoAccountCleanupTests.Run();
 await TaoBlobFilesTests.RunAsync();
 TaoAlbumTests.Run();
+TaoEditLastTests.Run();
 
 var rawExport = JsonSerializer.Serialize(new
 {

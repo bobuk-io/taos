@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import CryptoKit
 import Testing
 @testable import TaoS
@@ -254,6 +255,26 @@ struct TaoSavedMessagesTests {
         let ordinary = (0..<600).map { TaoClientModel.DebugFixtureMessage(contactID: "peer", text: "Chat \($0)", secondsAgo: Double($0)) }
         model.debugInstallFixture(contacts: [.init("Saved", own), .init("Peer", "peer")], messages: saved + ordinary)
         #expect(try TaoClientModel.debugDecodeLegacySnapshot(model.debugEncodeLegacySnapshot()).messages == 1120)
+    }
+
+    /// Every inbox poll calls it. A write that changes nothing still redrew every row of the open chat.
+    @MainActor @Test func anUnchangedSavedMessagesContactIsNotWrittenAgain() throws {
+        final class Flag: @unchecked Sendable { var isSet = false }
+        let model = TaoClientModel()
+        model.debugInstallFixture(contacts: [], messages: [])
+        let own = model.debugInstallOwnAccount()
+        model.ensureSavedMessagesContact()
+
+        let changed = Flag()
+        withObservationTracking { _ = model.contacts } onChange: { changed.isSet = true }
+        model.ensureSavedMessagesContact()
+        #expect(!changed.isSet)
+
+        let index = try #require(model.contacts.firstIndex { $0.accountID == own })
+        let name = model.contacts[index].displayName
+        model.contacts[index].displayName = "Renamed elsewhere"
+        model.ensureSavedMessagesContact()
+        #expect(model.contacts[index].displayName == name)
     }
 
     @Test func savedIsOwnAccountContactAndHistoryDoesNotRaiseUnread() throws {

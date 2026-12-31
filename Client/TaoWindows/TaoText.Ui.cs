@@ -306,6 +306,12 @@ internal static partial class TaoText
         ["pinned_not_loaded"] = ("Pinned message is not loaded", "Закреплённое сообщение не загружено", "Закріплене повідомлення не завантажено"),
         ["mini_app_failed"] = ("Mini App failed · {0}", "Приложение не работает · {0}", "Застосунок не працює · {0}"),
         ["mini_app_connect"] = ("Connect to the Tao server before opening a Mini App.", "Чтобы открыть приложение, подключитесь к серверу TaoS.", "Щоб відкрити застосунок, під'єднайтеся до сервера TaoS."),
+        ["webview_missing_title"] = ("Mini Apps need Microsoft Edge WebView2", "Приложениям нужен Microsoft Edge WebView2", "Застосункам потрібен Microsoft Edge WebView2"),
+        ["webview_missing_text"] = (
+            "It is a free part of Windows from Microsoft, and this PC does not have it. Install it from Microsoft's page, then open the Mini App again.",
+            "Это бесплатный компонент Windows от Microsoft, и на этом компьютере его нет. Установите его со страницы Microsoft и откройте приложение снова.",
+            "Це безкоштовний компонент Windows від Microsoft, і на цьому комп'ютері його немає. Установіть його зі сторінки Microsoft і відкрийте застосунок знову."),
+        ["webview_missing_open"] = ("Open Microsoft's page", "Открыть страницу Microsoft", "Відкрити сторінку Microsoft"),
         ["button_failed"] = ("Button failed · {0}", "Кнопка не сработала · {0}", "Кнопка не спрацювала · {0}"),
         ["edit_title"] = ("Edit message", "Изменить сообщение", "Змінити повідомлення"),
         ["edit_done"] = ("Message edited", "Сообщение изменено", "Повідомлення змінено"),

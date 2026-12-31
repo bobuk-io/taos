@@ -3,7 +3,9 @@ param(
     [switch]$BuildOnly,
     [string]$PortableOutput = (Join-Path $env:USERPROFILE 'TaoS-builds'),
     [string]$BuildNumber = (Get-Date -Format 'yyyyMMdd-HHmmss'),
-    [string]$SourceRevision = 'unknown'
+    [string]$SourceRevision = 'unknown',
+    [string]$ThirdPartyLicences = '',
+    [switch]$WithoutWebView2
 )
 
 $ErrorActionPreference = 'Stop'
@@ -89,5 +91,5 @@ finally {
 }
 
 if (-not $BuildOnly) {
-    & (Join-Path $PSScriptRoot 'publish-portable.ps1') -SkipBuild -Destination $PortableOutput -BuildNumber $BuildNumber -SourceRevision $SourceRevision
+    & (Join-Path $PSScriptRoot 'publish-portable.ps1') -SkipBuild -Destination $PortableOutput -BuildNumber $BuildNumber -SourceRevision $SourceRevision -ThirdPartyLicences $ThirdPartyLicences -WithoutWebView2:$WithoutWebView2
 }

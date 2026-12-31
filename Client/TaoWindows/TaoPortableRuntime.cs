@@ -18,6 +18,13 @@ internal static class TaoPortableRuntime
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TaoSilence", "WebView2"));
     }
 
+    /// <summary>The bundled browser's version, else that of the WebView2 Runtime installed in Windows; null when there is none.</summary>
+    internal static string? BrowserVersion()
+    {
+        try { return Microsoft.Web.WebView2.Core.CoreWebView2Environment.GetAvailableBrowserVersionString() is { Length: > 0 } version ? version : null; }
+        catch (Exception) { return null; }
+    }
+
     /// <summary>No window, network, identity lookup or persistent settings changes.</summary>
     internal static async Task<bool> RunCheckIfRequestedAsync()
     {
@@ -73,9 +80,11 @@ internal static class TaoPortableRuntime
             if (!File.Exists(Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"))) throw new IOException("Window icon missing");
             foreach (var resource in new[] { "TaoWindows.pri", "App.xbf", "MainWindow.xbf", "MainPage.xbf", "Microsoft.WindowsAppRuntime.Insights.Resource.dll" })
                 if (!File.Exists(Path.Combine(AppContext.BaseDirectory, resource))) throw new IOException($"Windows UI/runtime resource missing: {resource}");
-            if (!File.Exists(Path.Combine(AppContext.BaseDirectory, "WebView2Runtime", "msedgewebview2.exe"))) throw new IOException("Embedded WebView2 missing");
-            report["webview2"] = Microsoft.Web.WebView2.Core.CoreWebView2Environment.GetAvailableBrowserVersionString(
-                Path.Combine(AppContext.BaseDirectory, "WebView2Runtime"));
+            // A build may go without the browser and use the one in Windows, which this PC need not have (publish-portable.ps1).
+            var bundled = File.Exists(Path.Combine(AppContext.BaseDirectory, "WebView2Runtime", "msedgewebview2.exe"));
+            report["webview2_bundled"] = bundled;
+            report["webview2"] = BrowserVersion();
+            if (bundled && report["webview2"] is null) throw new IOException("The bundled WebView2 does not answer");
             // Without the file this build has no calls; a file that is there has to load. Nothing of it is started.
             var liveKit = File.Exists(Path.Combine(AppContext.BaseDirectory, "livekit_ffi.dll"));
             if (liveKit && !TaoLiveKitNative.Probe()) throw new DllNotFoundException("livekit_ffi.dll does not load");

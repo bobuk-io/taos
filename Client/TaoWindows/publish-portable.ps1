@@ -3,6 +3,11 @@ param(
     [string]$BuildNumber = (Get-Date -Format 'yyyyMMdd-HHmmss'),
     [string]$SourceRevision = 'unknown',
     [string]$WebView2RuntimePath = $env:TAO_WEBVIEW2_RUNTIME,
+    # The licences of the native libraries, for a build handed out to others (collect-licences.ps1).
+    [string]$ThirdPartyLicences = '',
+    # Leaves the browser out: the app then uses the WebView2 Runtime installed in Windows. For a build handed out to others:
+    # the fixed runtime carries Widevine and tracking lists, which may not be passed on under Microsoft's terms alone.
+    [switch]$WithoutWebView2,
     [switch]$SkipBuild
 )
 $ErrorActionPreference = 'Stop'
@@ -42,13 +47,16 @@ function Get-FixedWebView2 {
     return $existing.Directory.FullName
 }
 
-$browser = Get-FixedWebView2
-$browserExe = Join-Path $browser 'msedgewebview2.exe'
-$signature = Get-AuthenticodeSignature $browserExe
-if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation(,|$)') {
-    throw "WebView2 must have a valid Microsoft signature: $browserExe ($($signature.Status))"
+$browserVersion = ''
+if (-not $WithoutWebView2) {
+    $browser = Get-FixedWebView2
+    $browserExe = Join-Path $browser 'msedgewebview2.exe'
+    $signature = Get-AuthenticodeSignature $browserExe
+    if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation(,|$)') {
+        throw "WebView2 must have a valid Microsoft signature: $browserExe ($($signature.Status))"
+    }
+    $browserVersion = (Get-Item $browserExe).VersionInfo.ProductVersion
 }
-$browserVersion = (Get-Item $browserExe).VersionInfo.ProductVersion
 $dotnet = (Get-Command dotnet.exe -ErrorAction Stop).Source
 # The framework-dependent build before this one leaves PRI inputs (pri.resfiles and the rest) that list none of
 # the Windows App SDK's own PRIs. Its inputs are older, so publish would keep them and make a TaoWindows.pri without
@@ -108,7 +116,7 @@ $resourceSignature = Get-AuthenticodeSignature $resource
 if ($resourceSignature.Status -ne 'Valid' -or $resourceSignature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') {
     throw 'Windows App SDK notification resource must have a valid Microsoft signature.'
 }
-Copy-Item $browser (Join-Path $staging 'WebView2Runtime') -Recurse
+if (-not $WithoutWebView2) { Copy-Item $browser (Join-Path $staging 'WebView2Runtime') -Recurse }
 # App-local Visual C++ runtime if it is not already supplied by the SDK publish.
 if (-not (Test-Path (Join-Path $staging 'vcruntime140.dll'))) {
     $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
@@ -134,16 +142,28 @@ if (-not (Test-Path (Join-Path $staging 'vcruntime140.dll'))) {
         if (Test-Path (Join-Path $staging 'vcruntime140.dll')) { break }
     }
 }
-foreach ($required in @('TaoWindows.exe', 'TaoWindows.pri', 'App.xbf', 'MainWindow.xbf', 'MainPage.xbf', 'TaoThreadView.xbf', 'Microsoft.WindowsAppRuntime.Insights.Resource.dll', 'tao_core.dll', 'livekit_ffi.dll', 'livekit_ffi.LICENSE.md', 'hostfxr.dll', 'hostpolicy.dll', 'coreclr.dll', 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll', 'Microsoft.UI.Xaml.dll', 'Assets\AppIcon.ico', 'WebView2Runtime\msedgewebview2.exe')) {
+$requiredFiles = @('TaoWindows.exe', 'TaoWindows.pri', 'App.xbf', 'MainWindow.xbf', 'MainPage.xbf', 'TaoThreadView.xbf', 'Microsoft.WindowsAppRuntime.Insights.Resource.dll', 'tao_core.dll', 'livekit_ffi.dll', 'livekit_ffi.LICENSE.md', 'hostfxr.dll', 'hostpolicy.dll', 'coreclr.dll', 'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll', 'Microsoft.UI.Xaml.dll', 'Assets\AppIcon.ico')
+if (-not $WithoutWebView2) { $requiredFiles += 'WebView2Runtime\msedgewebview2.exe' }
+foreach ($required in $requiredFiles) {
     if (-not (Test-Path (Join-Path $staging $required))) { throw "Portable dependency missing: $required" }
+}
+if (-not [string]::IsNullOrEmpty($ThirdPartyLicences)) {
+    & (Join-Path $PSScriptRoot 'collect-licences.ps1') -Staging $staging -NativeLicences $ThirdPartyLicences -WebView2Version $browserVersion
 }
 $config = Get-Content (Join-Path $staging 'TaoWindows.runtimeconfig.json') -Raw | ConvertFrom-Json
 if ($null -ne $config.runtimeOptions.framework -or $null -ne $config.runtimeOptions.frameworks) { throw 'Publish is framework-dependent, not portable.' }
+if ($WithoutWebView2) {
+    $included = '.NET, Windows App SDK/WinUI and the Rust core are included.'
+    $browserNote = "Mini Apps and the players inside TaoS use Microsoft Edge WebView2, which Windows 11 has and most Windows 10 PCs too.`r`nIf Mini Apps say it is missing: https://developer.microsoft.com/microsoft-edge/webview2/consumer/"
+} else {
+    $included = '.NET, Windows App SDK/WinUI, Rust core and fixed WebView2 are included.'
+    $browserNote = "Fixed WebView2 is updated by replacing the portable bundle; it does not auto-update.`r`nOn Windows 10, if Mini Apps report a sandbox access error, run Prepare-WebView2.cmd once."
+}
 @"
 TaoS for Windows x64 - portable build $BuildNumber
 
 Extract the WHOLE archive, then run TaoWindows.exe. Do not run it from inside ZIP.
-.NET, Windows App SDK/WinUI, Rust core and fixed WebView2 are included.
+$included
 No MSIX registration, admin installer or separate .NET installation is needed.
 Your account stays in Windows Credential Vault and per-user app data, not this folder.
 Copying this folder does NOT transfer an account. Import it explicitly in TaoS.
@@ -151,8 +171,7 @@ Copying this folder does NOT transfer an account. Import it explicitly in TaoS.
 The application is currently unsigned: SmartScreen can show an unknown-publisher warning.
 Calls use LiveKit's livekit-ffi with WebRTC inside: see livekit_ffi.LICENSE.md.
 Microsoft runtime components remain copyright Microsoft under their redistribution terms.
-Fixed WebView2 is updated by replacing the portable bundle; it does not auto-update.
-On Windows 10, if Mini Apps report a sandbox access error, run Prepare-WebView2.cmd once.
+$browserNote
 Keep files together when updating. Do not delete/replace an app folder while it is running.
 Source: https://github.com/bobuk-io/taos ($SourceRevision)
 "@ | Set-Content (Join-Path $staging 'README.txt') -Encoding UTF8
@@ -161,16 +180,18 @@ Source: https://github.com/bobuk-io/taos ($SourceRevision)
 cd /d "%~dp0"
 start "TaoS" "%~dp0TaoWindows.exe"
 '@ | Set-Content (Join-Path $staging 'Start TaoS.cmd') -Encoding ASCII
+if (-not $WithoutWebView2) {
 @'
 @echo off
 icacls "%~dp0WebView2Runtime" /grant "*S-1-15-2-1:(OI)(CI)(RX)" "*S-1-15-2-2:(OI)(CI)(RX)" /T
 pause
 '@ | Set-Content (Join-Path $staging 'Prepare-WebView2.cmd') -Encoding ASCII
+}
 [ordered]@{
     build = $BuildNumber; source_revision = $SourceRevision; architecture = 'x64'
     created_at_utc = (Get-Date).ToUniversalTime().ToString('o')
     dotnet_self_contained = $true; windows_app_sdk_self_contained = $true
-    webview2_version = $browserVersion
+    webview2_version = $(if ($WithoutWebView2) { $null } else { $browserVersion })
     livekit_ffi_sha256 = (Get-FileHash (Join-Path $staging 'livekit_ffi.dll') -Algorithm SHA256).Hash.ToLowerInvariant()
 } | ConvertTo-Json | Set-Content (Join-Path $staging 'portable-build.json') -Encoding UTF8
 # Check the actual unpackaged EXE from a foreign CWD with no installed-.NET fallback.
@@ -184,7 +205,9 @@ try {
     $null = $process.Handle
     if (-not $process.WaitForExit(60000)) { $process.Kill(); throw 'Isolated portable check timed out.' }
     if ($process.ExitCode -ne 0 -or -not (Test-Path $proof)) { throw "Portable check failed: exit $($process.ExitCode); $proof" }
-    if (-not (Get-Content $proof -Raw | ConvertFrom-Json).passed) { throw "Portable check failed: $proof" }
+    $checked = Get-Content $proof -Raw | ConvertFrom-Json
+    if (-not $checked.passed) { throw "Portable check failed: $proof" }
+    if ($checked.webview2_bundled -eq [bool]$WithoutWebView2) { throw "The bundled WebView2 is not as asked for: $proof" }
 }
 finally { $env:DOTNET_ROOT = $previousRoot; $env:DOTNET_MULTILEVEL_LOOKUP = $previousLookup }
 Move-Item $staging $release

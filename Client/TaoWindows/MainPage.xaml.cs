@@ -2187,6 +2187,22 @@ public sealed partial class MainPage : Page
         args.Handled = true;
     }
 
+    /** A build without a browser of its own (publish-portable.ps1 -WithoutWebView2) on a PC that has none either. */
+    private async Task OfferWebViewAsync()
+    {
+        var dialog = new ContentDialog
+        {
+            Title = TaoText.Get("webview_missing_title"),
+            Content = new TextBlock { Text = TaoText.Get("webview_missing_text"), TextWrapping = TextWrapping.Wrap },
+            PrimaryButtonText = TaoText.Get("webview_missing_open"),
+            CloseButtonText = TaoText.Get("common_cancel"),
+            DefaultButton = ContentDialogButton.Primary,
+            XamlRoot = Content.XamlRoot
+        };
+        if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+            await Windows.System.Launcher.LaunchUriAsync(new Uri("https://developer.microsoft.com/microsoft-edge/webview2/consumer/"));
+    }
+
     private async Task OpenMiniAppAsync(string title, string instanceId, string? botAccountId = null)
     {
         // The header is the app's own — its launchpad record's title (else the button's) and bot (else the bot whose
@@ -2201,6 +2217,11 @@ public sealed partial class MainPage : Page
         if (_server is null)
         {
             throw new InvalidOperationException(TaoText.Get("mini_app_connect"));
+        }
+        if (TaoPortableRuntime.BrowserVersion() is null)
+        {
+            await OfferWebViewAsync();
+            return;
         }
 
         var server = _server;
@@ -2576,6 +2597,7 @@ public sealed partial class MainPage : Page
             MaxHeight = 240,
             TextWrapping = TextWrapping.Wrap
         };
+        editor.Loaded += (_, _) => editor.Select(editor.Text.Length, 0);
         var dialog = new ContentDialog
         {
             Title = TaoText.Get("edit_title"),
@@ -2585,7 +2607,16 @@ public sealed partial class MainPage : Page
             DefaultButton = ContentDialogButton.Primary,
             XamlRoot = Content.XamlRoot
         };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary || string.IsNullOrWhiteSpace(editor.Text))
+        // As in the message field: Enter saves, Shift+Enter is a new line.
+        var saved = false;
+        editor.PreviewKeyDown += (_, key) =>
+        {
+            if (key.Key != Windows.System.VirtualKey.Enter || IsShiftPressed()) return;
+            key.Handled = true;
+            saved = true;
+            dialog.Hide();
+        };
+        if ((await dialog.ShowAsync() != ContentDialogResult.Primary && !saved) || string.IsNullOrWhiteSpace(editor.Text))
         {
             return;
         }
@@ -4392,7 +4423,7 @@ public sealed class TaoMessageViewModel : INotifyPropertyChanged
     public string? ForwardedLabel { get; private set; }
     public Visibility ForwardedVisibility => ForwardedLabel is null ? Visibility.Collapsed : Visibility.Visible;
     /** A call's line is what the call was: it is not edited. */
-    internal void BecomeCall() => CanEdit = false;
+    internal void BecomeCall() => CanEdit = IsUnsentText = false;
     /** docs/protocol.md "The call summary": its header, and a chip for each thing shown in the call. */
     public string CallSummaryTitle { get; private set; } = "";
     public Visibility CallSummaryVisibility => CallSummaryTitle.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -4544,7 +4575,9 @@ public sealed class TaoMessageViewModel : INotifyPropertyChanged
             _ = attachment.LoadPosterAsync();
         }
         // A location is not edited (docs/protocol.md "Locations").
-        CanEdit = IsOutgoing && message.Status is not ("pending" or "blocked" or TaoFreeze.MessageStatus or TaoOutbox.FailedStatus) && !string.IsNullOrWhiteSpace(message.Text) && message.Location is null;
+        var isOwnText = IsOutgoing && !string.IsNullOrWhiteSpace(message.Text) && message.Location is null;
+        IsUnsentText = isOwnText && message.Status is ("pending" or "blocked" or TaoFreeze.MessageStatus or TaoOutbox.FailedStatus);
+        CanEdit = isOwnText && !IsUnsentText;
         ContactCard = message.ContactCard;
         var isOwnCard = ContactCard is not null && ContactCard.AccountId == currentAccountId;
         ContactCardVisibility = ContactCard is null ? Visibility.Collapsed : Visibility.Visible;
@@ -4654,6 +4687,8 @@ public sealed class TaoMessageViewModel : INotifyPropertyChanged
     public bool IsRead { get; private set; }
     public bool IsEdited { get; private set; }
     public bool CanEdit { get; private set; }
+    /** An own text that has not reached the other side: it can be edited only once it is sent. */
+    internal bool IsUnsentText { get; private set; }
     public string? ThreadRootMessageId { get; private set; }
     public int ThreadReplyCount { get; private set; }
     public bool HasThreadReplies => ThreadReplyCount > 0;
@@ -4761,6 +4796,7 @@ public sealed class TaoMessageViewModel : INotifyPropertyChanged
         IsRead = fresh.IsRead;
         IsEdited = fresh.IsEdited;
         CanEdit = fresh.CanEdit;
+        IsUnsentText = fresh.IsUnsentText;
         ThreadRootMessageId = fresh.ThreadRootMessageId;
         ThreadReplyCount = fresh.ThreadReplyCount;
         Reactions = fresh.Reactions;

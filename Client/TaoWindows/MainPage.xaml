@@ -1156,6 +1156,7 @@
                         TextWrapping="Wrap"
                         Paste="Composer_Paste"
                         TextChanged="ComposerBox_TextChanged"
+                        PreviewKeyDown="ComposerBox_PreviewKeyDown"
                         KeyDown="ComposerBox_KeyDown" />
                     <Button
                         x:Name="RecordVoiceButton"
@@ -1566,6 +1567,7 @@
                                     TextWrapping="Wrap"
                                     Paste="ThreadComposer_Paste"
                                     TextChanged="ThreadComposerBox_TextChanged"
+                                    PreviewKeyDown="ThreadComposerBox_PreviewKeyDown"
                                     KeyDown="ThreadComposerBox_KeyDown" />
                                 <Button
                                     x:Name="ThreadSendButton"

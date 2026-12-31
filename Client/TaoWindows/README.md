@@ -103,6 +103,13 @@ Explorer branding. This is run automatically on every publication.
 Optional `TAO_WEBVIEW2_RUNTIME` / `-WebView2RuntimePath` selects an existing
 fixed-version runtime directory instead of downloading the current official one.
 
+A client you hand out should carry the licences of what is in it: `build.ps1 -ThirdPartyLicences <text>` takes a text about the
+native libraries (`tao_core.dll`, `livekit_ffi.dll`), and `collect-licences.ps1` adds the NuGet packages, .NET, the compiler's
+and Microsoft's runtimes and writes `THIRD-PARTY-LICENCES.txt` into the client. `-PortableOutput <folder>` keeps such a build
+apart from the ones in `TaoS-builds`. `-WithoutWebView2` leaves the browser out: the fixed runtime carries parts (Widevine,
+tracking lists) with terms of their own, and the app then uses the WebView2 Runtime installed in Windows. Without one, YouTube
+and maps open in the browser and a Mini App offers Microsoft's download page.
+
 ### The new-version notice
 
 A build can tell its user that a newer one is out. The notice's address (`…/windows` of your download page) and the

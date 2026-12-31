@@ -1601,11 +1601,7 @@ struct TaoMessageRow: View, Equatable {
     }
 
     private var canEdit: Bool {
-        isOutgoing
-            && message.targetMessageID != nil
-            && !message.isStreaming
-            && !parsedText.text.isEmpty
-            && !isReadOnly
+        model.canEdit(message)
     }
 
     /// §4.14 image-items rule: the link item appears only when the message's one and only image is

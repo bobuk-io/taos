@@ -28,6 +28,7 @@
     <Compile Include="../TaoLocation.cs" />
     <Compile Include="../TaoAlbum.cs" />
     <Compile Include="../TaoPasteRules.cs" />
+    <Compile Include="../TaoEditLast.cs" />
     <Compile Include="../TaoLocalStore.Locations.cs" />
     <Compile Include="../TaoPayloadKinds.cs" />
     <Compile Include="../TaoAccountProfileStore.cs" />

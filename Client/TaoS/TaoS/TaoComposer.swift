@@ -254,6 +254,7 @@ struct TaoComposer: View {
                 onCancel: escapeHandler,
                 onPasteMedia: { model.stageClipboardMedia(into: target) },
                 onOpenFocusEditor: openFocusEditor,
+                onEditLast: { model.editLastMessage(from: target) },
                 onSubmit: submit
             )
             .frame(height: composerHeight)
@@ -1025,6 +1026,8 @@ struct GrowingMessageEditor: NSViewRepresentable {
     var onPasteMedia: (() -> Bool)?
     /// ⌘E (docs/client-ui.md §4.10.1): opens this field's text in the focus editor.
     var onOpenFocusEditor: ((MessageTextView) -> Void)?
+    /// ↑ in the empty field: true when an edit of the last sent message began.
+    var onEditLast: (() -> Bool)?
     let onSubmit: () -> Void
 
     func makeCoordinator() -> Coordinator {
@@ -1049,6 +1052,7 @@ struct GrowingMessageEditor: NSViewRepresentable {
         textView.onCancel = onCancel
         textView.onPasteMedia = onPasteMedia
         textView.onOpenFocusEditor = onOpenFocusEditor
+        textView.onEditLast = onEditLast
         textView.composerTarget = target
         textView.setAccessibilityLabel(accessibilityLabel)
         textView.isRichText = false
@@ -1082,6 +1086,7 @@ struct GrowingMessageEditor: NSViewRepresentable {
         textView.onCancel = onCancel
         textView.onPasteMedia = onPasteMedia
         textView.onOpenFocusEditor = onOpenFocusEditor
+        textView.onEditLast = onEditLast
         textView.composerTarget = target
         if textView.accessibilityLabel() != accessibilityLabel {
             textView.setAccessibilityLabel(accessibilityLabel)
@@ -1163,6 +1168,8 @@ final class MessageTextView: NSTextView {
     var onPasteMedia: (() -> Bool)?
     /// ⌘E: `TaoFocusEditorController`'s key monitor calls it while this field has the keys.
     var onOpenFocusEditor: ((MessageTextView) -> Void)?
+    /// ↑ in the empty field: true when an edit of the last sent message began.
+    var onEditLast: (() -> Bool)?
 
     override func paste(_ sender: Any?) {
         if onPasteMedia?() == true { return }
@@ -1189,6 +1196,15 @@ final class MessageTextView: NSTextView {
             onSubmit?()
             return
         }
+        if isPlainUpArrow(event), string.isEmpty, !hasMarkedText(), onEditLast?() == true {
+            return
+        }
         super.keyDown(with: event)
+    }
+
+    /// A fresh press with no modifier: ⇧↑ selects, ⌥↑ and ⌘↑ move the caret, and a held key repeats.
+    private func isPlainUpArrow(_ event: NSEvent) -> Bool {
+        event.keyCode == 126 && !event.isARepeat
+            && event.modifierFlags.isDisjoint(with: [.shift, .control, .option, .command])
     }
 }

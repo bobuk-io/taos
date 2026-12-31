@@ -295,6 +295,82 @@ struct TaoComposerStateTests {
         #expect(model.composer(for: Self.momID).text == "main draft")
     }
 
+    // MARK: - ↑ in an empty composer
+
+    @Test func upInAnEmptyComposerEditsMyLastMessageOfThatPlace() throws {
+        let model = makeModel()
+        let root = try #require(model.messages(for: Self.momID).first { $0.threadSummary != nil })
+
+        // The chat's own newest message: neither the thread reply that is newer, nor Dad's chat.
+        #expect(model.editLastMessage(from: .chat(Self.momID)))
+        #expect(model.composer(for: Self.momID).text == "See you at 7")
+        #expect(model.threadComposer(for: root.id).isEmpty)
+        #expect(model.composer(for: Self.dadID).isEmpty)
+
+        #expect(model.editLastMessage(from: .thread(root.id)))
+        #expect(model.threadComposer(for: root.id).text == "Bring the pie")
+    }
+
+    @Test func upLeavesAComposerThatHoldsSomethingAlone() throws {
+        let model = makeModel()
+        model.setDraftText("half-written", for: Self.momID)
+        #expect(!model.editLastMessage(from: .chat(Self.momID)))
+        #expect(model.composer(for: Self.momID).text == "half-written")
+
+        model.setDraftText("", for: Self.momID)
+        model.debugStage(image: try image(), file: nil, for: Self.momID)
+        #expect(!model.editLastMessage(from: .chat(Self.momID)), "a staged photo waits for its caption")
+
+        #expect(model.editLastMessage(from: .chat(Self.dadID)))
+        model.setDraftText("", for: Self.dadID)
+        #expect(!model.editLastMessage(from: .chat(Self.dadID)), "an emptied edit is still an edit")
+    }
+
+    @Test func upSkipsWhatHasNoTextAndNeedsAMessageOfMine() {
+        let model = TaoClientModel()
+        model.debugInstallFixture(
+            contacts: [.init("Mom", Self.momID), .init("Dad", Self.dadID)],
+            messages: [
+                .init(contactID: Self.momID, text: "older", isOutgoing: true, secondsAgo: 300, clientMessageID: "a"),
+                .init(contactID: Self.momID, text: "", isOutgoing: true, secondsAgo: 200, clientMessageID: "b",
+                      imageFilename: "photo.jpg"),
+                .init(contactID: Self.momID, text: "hers", secondsAgo: 100, clientMessageID: "c"),
+                .init(contactID: Self.dadID, text: "his", secondsAgo: 100, clientMessageID: "d"),
+            ]
+        )
+        #expect(model.editLastMessage(from: .chat(Self.momID)))
+        #expect(model.composer(for: Self.momID).text == "older")
+        #expect(!model.editLastMessage(from: .chat(Self.dadID)))
+        #expect(model.composerStates[Self.dadID] == nil)
+    }
+
+    @Test func onlyAPlainUpInTheEmptyFieldAsksForTheEdit() throws {
+        let field = MessageTextView()
+        var asked = 0
+        field.onEditLast = { asked += 1; return true }
+        func press(_ modifiers: NSEvent.ModifierFlags = [], isARepeat: Bool = false) throws {
+            let arrow = String(UnicodeScalar(NSUpArrowFunctionKey)!)
+            // An arrow key always carries these two flags.
+            field.keyDown(with: try #require(NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: modifiers.union([.function, .numericPad]),
+                timestamp: 0, windowNumber: 0, context: nil, characters: arrow,
+                charactersIgnoringModifiers: arrow, isARepeat: isARepeat, keyCode: 126
+            )))
+        }
+
+        try press()
+        #expect(asked == 1)
+        try press(.shift)
+        try press(.option)
+        try press(isARepeat: true)
+        #expect(asked == 1)
+
+        field.string = "See you at 7"
+        #expect(field.selectedRange().location == 12, "the edited text opens with the caret at its end")
+        try press()
+        #expect(asked == 1, "with text in the field ↑ moves the caret")
+    }
+
     @Test func aThreadReplyIsSentIntoItsThread() throws {
         let model = makeModel()
         let root = try #require(model.messages(for: Self.momID).first { $0.threadSummary != nil })

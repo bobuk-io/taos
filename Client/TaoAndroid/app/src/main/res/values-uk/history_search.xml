@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="history_search">Пошук повідомлень</string>
-    <string name="history_search_all">Усі чати</string>
-    <string name="history_search_done">Готово</string>
-    <string name="history_search_local">Пошук лише в розшифрованій історії на цьому пристрої. Старі повідомлення, не збережені тут, неможливо відновити пошуком.</string>
-    <string name="history_search_empty">Повідомлень не знайдено</string>
-    <string name="history_search_error">Не вдалося знайти повідомлення в локальній історії</string>
-</resources>

@@ -1,4 +1,0 @@
-# Existing Visual Studio files use CRLF; do not treat the CR as trailing whitespace.
-*.cs whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
-*.csproj whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
-*.xaml whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

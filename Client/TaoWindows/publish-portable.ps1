@@ -69,7 +69,7 @@ $intermediate = Join-Path $PSScriptRoot "obj\Release\$framework\win-x64"
 Remove-Item (Join-Path $intermediate 'priconfig.xml'), (Join-Path $intermediate '*.resfiles') -ErrorAction SilentlyContinue
 Push-Location $PSScriptRoot
 try {
-    & $dotnet publish TaoWindows.csproj -c Release -r win-x64 --self-contained true -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true -p:PublishProfile=portable-win-x64 -p:TaoEmbedUpdate=true "-p:InformationalVersion=1.0.0+$BuildNumber.$SourceRevision" -o $staging
+    & $dotnet publish TaoWindows.csproj -c Release -r win-x64 --self-contained true -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true -p:PublishProfile=portable-win-x64 -p:TaoEmbedUpdate=true "-p:InformationalVersion=1.0.1+$BuildNumber.$SourceRevision" -o $staging
     if ($LASTEXITCODE -ne 0) { throw 'Publishing portable app failed.' }
 }
 finally {

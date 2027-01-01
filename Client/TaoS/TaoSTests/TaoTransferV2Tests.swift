@@ -8,8 +8,10 @@
 //  imports — against a scripted rendezvous broker.
 //
 
+import AppKit
 import CryptoKit
 import Foundation
+import SwiftUI
 import Testing
 @testable import TaoS
 
@@ -208,6 +210,7 @@ private final class TestTransferHost: TaoTransferV2Host {
     var deviceRegistrationLabel: String
     var reports: [(String, TaoSharedFeedbackKind)] = []
     var imported: [(payload: String, viaLink: Bool)] = []
+    var onImport: ((String) -> Void)?
 
     init(account: TaoAccount?, label: String) {
         self.account = account
@@ -226,6 +229,7 @@ private final class TestTransferHost: TaoTransferV2Host {
 
     func transferV2Import(_ payload: String, viaLink: Bool, place: TaoTransferV2Place) {
         imported.append((payload, viaLink))
+        onImport?(payload)
     }
 }
 
@@ -296,6 +300,141 @@ struct TaoTransferV2FlowTests {
             let sealedPuts = RendezvousBroker.seen.filter { $0.hasPrefix("PUT ") }
             #expect(sealedPuts.count == 1)
         }
+    }
+
+    /// An alert clears its binding when a button ends it, Add too: on an iPhone before a task the
+    /// button started runs, and that counted as Cancel (Add sent `DELETE`, never the payload).
+    @Test(arguments: [false, true])
+    func theAlertsEndIsNoCancel(before: Bool) async throws {
+        try await withBroker {
+            let hostA = TestTransferHost(account: TaoAccount.generate(), label: "iPhone")
+            let hostN = TestTransferHost(account: nil, label: "Mac")
+            let a = flow(hostA), n = flow(hostN)
+            await a.startOffer()
+            n.startJoin(try #require(TaoTransferV2.Link.parse(a.offerLink)), viaLink: false)
+            await eventually("A's question") { a.question != nil }
+            let question = try #require(a.question)
+            if before { a.isAsking.wrappedValue = false }
+            a.add(question)
+            #expect(a.question == nil && a.offerStatusLine == "Sending…")
+            if !before { a.isAsking.wrappedValue = false }
+            await eventually("N imports") { !hostN.imported.isEmpty }
+            await eventually("A hears it was delivered") { a.offer == nil }
+            #expect(hostA.reports.last?.0 == "The account is on “Mac” now.")
+            #expect(!RendezvousBroker.seen.contains { $0.hasPrefix("DELETE ") })
+        }
+    }
+
+    /// The same by the alert's own button, pressed in a window.
+    @Test func pressingAddInTheAlertSendsTheAccount() async throws {
+        try await withBroker {
+            let account = TaoAccount.generate()
+            let hostA = TestTransferHost(account: account, label: "iPhone")
+            let hostN = TestTransferHost(account: nil, label: "Mac")
+            let a = flow(hostA), n = flow(hostN)
+            try await withWindow({ Color.clear.taoTransferV2Question(a) }) { window in
+                await a.startOffer()
+                n.startJoin(try #require(TaoTransferV2.Link.parse(a.offerLink)), viaLink: false)
+                try await press("Add", in: window)
+                await eventually("N imports or fails") {
+                    if case .failed = n.join?.phase { return true }
+                    return !hostN.imported.isEmpty
+                }
+                #expect(n.join == nil, "\(String(describing: n.join?.phase))")
+                #expect(hostN.imported.count == 1)
+                await eventually("A hears it was delivered") { a.offer == nil }
+                #expect(hostA.reports.last?.0 == "The account is on “Mac” now.")
+                #expect(!RendezvousBroker.seen.contains { $0.hasPrefix("DELETE ") })
+                await eventually("the alert is gone") { window.attachedSheet == nil }
+            }
+        }
+    }
+
+    @Test func pressingCancelInTheAlertCancelsTheTransfer() async throws {
+        try await withBroker {
+            let hostA = TestTransferHost(account: TaoAccount.generate(), label: "iPhone")
+            let hostN = TestTransferHost(account: nil, label: "Mac")
+            let a = flow(hostA), n = flow(hostN)
+            try await withWindow({ Color.clear.taoTransferV2Question(a) }) { window in
+                await a.startOffer()
+                n.startJoin(try #require(TaoTransferV2.Link.parse(a.offerLink)), viaLink: false)
+                try await press("Cancel", in: window)
+                await eventually("N hears it") { n.join?.phase == .failed("The other device cancelled the transfer.") }
+                #expect(a.offer == nil && hostN.imported.isEmpty)
+            }
+        }
+    }
+
+    /// The new device's next step: the sheet with the code goes, and the question about the account
+    /// comes up in the same window.
+    @Test func theImportQuestionFollowsTheCodeSheet() async throws {
+        try await withBroker {
+            let hostA = TestTransferHost(account: TaoAccount.generate(), label: "iPhone")
+            let hostN = TestTransferHost(account: nil, label: "Mac")
+            let a = flow(hostA), n = flow(hostN)
+            let model = TaoClientModel()
+            hostN.onImport = { payload in
+                guard let incoming = try? TaoAccount.importTransferPayload(payload) else { return }
+                model.pendingAccountReplacement = TaoAccountReplacementRequest(
+                    payload: payload,
+                    question: TaoAccountTransfer.Question(
+                        confirmation: .openedLink, currentAccountName: nil, incomingAccountID: incoming.account.accountID,
+                        serverURL: incoming.serverURL, currentServerURL: ""
+                    ),
+                    origin: .link
+                )
+            }
+            try await withWindow({
+                Color.clear
+                    .taoAccountReplacementAlert(model: model, origin: .link)
+                    .background { Color.clear.frame(width: 0, height: 0).taoTransferV2JoinSheet(n, place: .main) }
+            }) { window in
+                await a.startOffer()
+                n.startJoin(try #require(TaoTransferV2.Link.parse(a.offerLink)), viaLink: true)
+                await eventually("the sheet with the code") { window.attachedSheet != nil && a.question != nil }
+                await a.confirmJoin()
+                try await press("Cancel", in: window, when: { model.pendingAccountReplacement != nil })
+                await eventually("answered") { model.pendingAccountReplacement == nil }
+            }
+        }
+    }
+
+    /// The view is made in a body of its own, as in the app: what it reads of the flow is then observed.
+    private struct Page<Content: View>: View {
+        @ViewBuilder let content: () -> Content
+
+        var body: some View { content().frame(width: 480, height: 320) }
+    }
+
+    private func withWindow(@ViewBuilder _ view: @escaping () -> some View, _ body: (NSWindow) async throws -> Void) async throws {
+        let window = NSWindow(
+            contentRect: NSRect(x: -4000, y: -3000, width: 480, height: 320),
+            styleMask: [.titled], backing: .buffered, defer: false
+        )
+        window.isReleasedWhenClosed = false
+        window.contentViewController = NSHostingController(rootView: Page(content: view))
+        window.orderFront(nil)
+        defer {
+            if let sheet = window.attachedSheet { window.endSheet(sheet) }
+            window.orderOut(nil)
+            window.close()
+        }
+        try await body(window)
+    }
+
+    /// Clicks the button of the alert over the window, once it is there.
+    private func press(_ title: String, in window: NSWindow, when ready: () -> Bool = { true }) async throws {
+        func button(in view: NSView?) -> NSButton? {
+            guard let view else { return nil }
+            if let button = view as? NSButton, button.title == title { return button }
+            return view.subviews.lazy.compactMap { button(in: $0) }.first
+        }
+        var found: NSButton?
+        await eventually("the button \(title)") {
+            found = ready() ? button(in: window.attachedSheet?.contentView) : nil
+            return found != nil
+        }
+        try #require(found).performClick(nil)
     }
 
     @Test func aJoinWhoseProofDoesNotHoldIsSomebodyElseAndNothingIsSent() async throws {

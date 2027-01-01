@@ -87,6 +87,13 @@ final class TaoTransferV2Flow {
         return question
     }
 
+    /// Whether the alert is up. Any button ends the alert, Add too, and an iPhone clears this before it
+    /// runs a task the button started: so the alert's end is no answer. Cancel (Esc as well) is a
+    /// button, and leaving the page cancels the offer itself.
+    var isAsking: Binding<Bool> {
+        Binding(get: { self.question != nil }, set: { _ in })
+    }
+
     /// The line under the QR.
     var offerStatusLine: String? {
         switch offer?.phase {
@@ -230,12 +237,29 @@ final class TaoTransferV2Flow {
         self.offer = offer
     }
 
-    /// The question's Add: the payload, sealed to the new device's key, `PUT …/payload`. The polling
-    /// goes on and sees it delivered.
+    /// The question's Add. The question is answered before this returns, so that nothing that follows
+    /// the button finds it still open.
+    func add(_ question: Question) {
+        guard self.question == question, let offer = beginSending() else { return }
+        Task { await send(offer, to: question) }
+    }
+
+    /// `add`, awaited.
     func confirmJoin() async {
-        guard var offer, case .asking(let question) = offer.phase, let host, let account = host.account else { return }
-        offer.phase = .sending
-        self.offer = offer
+        guard let question, let offer = beginSending() else { return }
+        await send(offer, to: question)
+    }
+
+    private func beginSending() -> Offer? {
+        guard host?.account != nil else { return nil }
+        offer?.phase = .sending
+        return offer
+    }
+
+    /// The payload, sealed to the new device's key, `PUT …/payload`. The polling goes on and sees it
+    /// delivered.
+    private func send(_ offer: Offer, to question: Question) async {
+        guard let host, let account = host.account else { return }
         do {
             let chain = account.keyGeneration > 0 ? await host.transferV2KeyChain() : []
             let payload = try account.transferPayloadJSON(
@@ -421,14 +445,11 @@ extension View {
     func taoTransferV2Question(_ flow: TaoTransferV2Flow) -> some View {
         alert(
             flow.question?.title ?? "",
-            isPresented: Binding(
-                get: { flow.question != nil },
-                set: { if !$0, flow.question != nil { flow.cancelOffer() } }
-            ),
+            isPresented: flow.isAsking,
             presenting: flow.question
-        ) { _ in
+        ) { question in
             Button(String(localized: "Add", comment: "transfer_v2_add: sends the account to the new device")) {
-                Task { await flow.confirmJoin() }
+                flow.add(question)
             }
             Button(String(localized: "Cancel", comment: "transfer_v2_add_cancel: cancels the transfer"), role: .cancel) {
                 flow.cancelOffer()

@@ -112,6 +112,25 @@ async fn a_device_that_never_erased_itself_is_forgotten_but_its_order_stays() {
     std::fs::remove_dir_all(dir).unwrap();
 }
 
+#[tokio::test]
+async fn an_external_bot_keeps_its_sleeping_devices() {
+    let (dir, broker, router, _, phone, mac, _) = wipe_setup("forget-bot", None).await;
+    let declare_bot = json!({ "kind": "bot" }).to_string();
+    let (status, body) = call(&router, mac.request("PUT", "/v1/accounts/me/profile", &declare_bot)).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let bot_rows: i64 = rusqlite::Connection::open(dir.join("broker.sqlite3"))
+        .unwrap()
+        .query_row("SELECT COUNT(*) FROM bots WHERE account_id = ?1", [&phone.account_id], |row| row.get(0))
+        .unwrap();
+    assert_eq!(bot_rows, 0);
+
+    unused_for(&dir, &phone, 61);
+    let none = std::collections::HashSet::new();
+    assert!(broker.forget_idle_devices(FORGET_AFTER, &none).unwrap().is_empty());
+    assert_eq!(rows_of(&dir, "devices", &phone), 1);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
 #[test]
 fn the_days_until_a_device_is_forgotten() {
     for (value, days) in [(None, 60), (Some(" 90 "), 90), (Some("0"), 0), (Some("-1"), 60), (Some("soon"), 60), (Some("99999999999"), 60)] {

@@ -17,6 +17,10 @@ WHERE (
       )
   )
   AND COALESCE(device.last_seen_at, device.created_at) < ?1
+  AND NOT EXISTS (
+      SELECT 1 FROM accounts AS account
+      WHERE account.account_id = device.account_id AND account.kind = 'bot'
+  )
   AND NOT EXISTS (SELECT 1 FROM bots WHERE bots.account_id = device.account_id)
   AND EXISTS (
       SELECT 1 FROM devices AS used

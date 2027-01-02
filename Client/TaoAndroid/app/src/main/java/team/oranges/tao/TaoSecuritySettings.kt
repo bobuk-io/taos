@@ -38,6 +38,11 @@ import java.util.Date
 /** What a failed request says: the broker's `error` code, else the message. */
 internal fun taoFailureText(error: Exception): String = (error as? TaoServerException)?.code ?: error.message ?: error.toString()
 
+/** The paragraph a confirmation gains when a reissue would leave [devices] without the account's keys; else empty. */
+@Composable
+private fun taoLeftBehindText(devices: List<TaoDevice>?): String =
+    if (devices.isNullOrEmpty()) "" else "\n\n" + stringResource(R.string.keys_left_behind, devices.joinToString(", ") { it.label })
+
 /**
  * Settings › Privacy & Security › Devices (docs/client-ui.md §4.22.5, docs/client.md "Remote wipe"):
  * this device, the account's others — when each was last active, or that its erasure waits for it —
@@ -116,7 +121,7 @@ internal fun TaoDevicesPage(repository: TaoRepository, modifier: Modifier, onBac
         AlertDialog(
             onDismissRequest = { confirmingReissue = false },
             title = { Text(stringResource(R.string.keys_reissue_confirm_title)) },
-            text = { Text(stringResource(R.string.keys_reissue_confirm_body, recipients)) },
+            text = { Text(stringResource(R.string.keys_reissue_confirm_body, recipients) + taoLeftBehindText(list?.leftBehind())) },
             confirmButton = { TextButton(onClick = {
                 confirmingReissue = false
                 scope.launch {
@@ -133,7 +138,9 @@ internal fun TaoDevicesPage(repository: TaoRepository, modifier: Modifier, onBac
         AlertDialog(
             onDismissRequest = { confirming = null },
             title = { Text(stringResource(R.string.devices_erase_confirm_title, device.label)) },
-            text = { Text(stringResource(R.string.devices_erase_confirm_body) + "\n\n" + stringResource(R.string.erase_one_account_note)) },
+            text = { Text(stringResource(R.string.devices_erase_confirm_body) + "\n\n" + stringResource(R.string.erase_one_account_note) +
+                // docs/client.md "Key rotation": erasing reissues the keys at once.
+                taoLeftBehindText(if (keyRotation) list?.leftBehind(erasing = device) else null)) },
             confirmButton = { TextButton(onClick = {
                 confirming = null
                 scope.launch {

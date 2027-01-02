@@ -300,6 +300,85 @@ struct TaoDeviceRequestKeyRotationTests {
         #expect(outcome.account.requestKey?.rawRepresentation == mac.requestKey?.rawRepresentation)
     }
 
+    private func twin(_ account: TaoAccount) throws -> TaoAccount {
+        TaoAccount(
+            signingKey: try Curve25519.Signing.PrivateKey(rawRepresentation: account.signingPrivateKeyData),
+            encryptionKey: try Curve25519.KeyAgreement.PrivateKey(rawRepresentation: account.encryptionPrivateKeyData)
+        ).withDeviceKey()
+    }
+
+    private func listed(
+        _ entries: [(id: String, account: TaoAccount, waiting: Bool)], chain: [TaoKeyRotationRecord], own: String = "mac"
+    ) throws -> TaoDevicesPayload {
+        TaoDevicesPayload(devices: try entries.map { entry in
+            TaoDeviceEntry(
+                deviceID: entry.id, label: "Label \(entry.id)", thisDevice: entry.id == own,
+                deviceKey: try entry.account.deviceKeyCertificateV2(deviceID: entry.id),
+                keyPackageWaiting: entry.waiting ? true : nil)
+        }, wiped: nil, keyChain: chain)
+    }
+
+    private struct RotateBody: Decodable {
+        struct Package: Decodable { var device_id: String; var package: String }
+        var rotation: TaoKeyRotationRecord
+        var packages: [Package]
+        var leave_out: [String]
+        func package(_ id: String) -> String? { packages.first { $0.device_id == id }?.package }
+    }
+
+    /// docs/protocol.md "Late devices": two erasures in a row reissue the keys twice while the phone is
+    /// offline; it takes the last package, two generations on, and keeps the account.
+    @Test func aDeviceOfflineThroughTwoReissuesKeepsTheAccount() throws {
+        let mac = TaoAccount.generate().withDeviceKey()
+        let phone = try twin(mac), tablet = try twin(mac)
+        let one = try TaoKeyRotation.rotate(
+            mac, devices: try listed([("mac", mac, false), ("phone", phone, false), ("tablet", tablet, false)], chain: []), ownDeviceID: "mac")
+        let first = try JSONDecoder().decode(RotateBody.self, from: one.body)
+        #expect(one.leftOut.isEmpty)
+        // What the device keeps between the two is its stored export; a transfer never carries the list.
+        let mac1 = try TaoAccount.importRaw(JSONDecoder().decode(RawKeyExport.self, from: JSONEncoder().encode(one.account.rawExport())))
+        #expect(mac1.packagedDevices.map(\.deviceID) == ["phone", "tablet"])
+        #expect(mac1.transferExport().packagedDevices == nil)
+        // The tablet took the first package and knows about the phone from inside it.
+        let tablet1 = try TaoKeyRotation.install(
+            tablet, response: TaoKeyPackagePayload(keyGeneration: 1, package: try #require(first.package("tablet")), keyChain: [first.rotation]),
+            deviceID: "tablet")
+        for (reissuer, own) in [(mac1, "mac"), (tablet1, "tablet")] {
+            let list = try listed([("mac", mac1, false), ("phone", phone, true), ("tablet", tablet1, false)], chain: [first.rotation], own: own)
+            #expect(TaoServerClient.keyRecipients(list, account: reissuer).leftBehind.isEmpty)
+            let two = try TaoKeyRotation.rotate(reissuer, devices: list, ownDeviceID: own)
+            let second = try JSONDecoder().decode(RotateBody.self, from: two.body)
+            #expect(second.leave_out.isEmpty)
+            let phone2 = try TaoKeyRotation.install(
+                phone, response: TaoKeyPackagePayload(
+                    keyGeneration: 2, package: try #require(second.package("phone")), keyChain: [first.rotation, second.rotation]),
+                deviceID: "phone")
+            #expect(phone2.keyGeneration == 2 && phone2.signingPublicKey == two.account.signingPublicKey)
+            #expect(phone2.previousEncryptionKeys.map(\.rawRepresentation) == [mac.encryptionPrivateKeyData, mac1.encryptionPrivateKeyData])
+        }
+    }
+
+    /// A retired key alone certifies nothing: only the id and package key the last rotation gave a
+    /// package, and only while the broker holds it. The rest are named before the keys change.
+    @Test func aRetiredKeyEarnsNoPackageForALateDevice() throws {
+        let mac = TaoAccount.generate().withDeviceKey()
+        let phone = try twin(mac), thief = try twin(mac)
+        let one = try TaoKeyRotation.rotate(mac, devices: try listed([("mac", mac, false), ("phone", phone, false)], chain: []), ownDeviceID: "mac")
+        let chain = [try JSONDecoder().decode(RotateBody.self, from: one.body).rotation]
+        for (id, account, waiting, why) in [
+            ("phone", thief, true, "another package key"), ("burner", thief, true, "another device id"),
+            ("phone", phone, false, "an old broker, or no package left"),
+        ] {
+            let list = try listed([("mac", one.account, false), (id, account, waiting)], chain: chain)
+            let two = try TaoKeyRotation.rotate(one.account, devices: list, ownDeviceID: "mac")
+            #expect(two.leftOut == [id], "\(why)")
+            #expect(try JSONDecoder().decode(RotateBody.self, from: two.body).packages.isEmpty, "\(why)")
+            let recipients = TaoServerClient.keyRecipients(list, account: one.account)
+            #expect(recipients.leftBehind == ["Label \(id)"] && recipients.reached.count == 1, "\(why)")
+            #expect(TaoServerClient.keyRecipients(list, account: one.account, erasing: list.devices[1]).leftBehind.isEmpty)
+        }
+    }
+
     /// The phone's package installs with the request key kept, and it recertifies under the new generation.
     @Test func anInstalledPackageKeepsTheRequestKey() throws {
         let mac = TaoAccount.generate().withDeviceKey()

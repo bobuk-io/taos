@@ -4,7 +4,7 @@ import os
 import time
 import urllib.parse
 import uuid
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import Any, Iterable, Sequence
 
 from cryptography.exceptions import InvalidSignature, InvalidTag
@@ -135,6 +135,9 @@ class AccountKeys:
     # docs/protocol.md "Device request keys": this device's own Ed25519 key, which signs its requests
     # once the broker holds its certificate v2; never exported, never in a transfer.
     request_private_key: ed25519.Ed25519PrivateKey | None = None
+    # docs/protocol.md "Late devices": whom the rotation that made these keys gave a package, device id to
+    # the package key it was sealed to; never exported.
+    packaged_devices: dict[str, str] = field(default_factory=dict)
 
     @classmethod
     def generate(cls) -> AccountKeys:
@@ -545,14 +548,7 @@ class AccountKeys:
             canonical_key_bundle_v2(fresh.signing_public_key, fresh.encryption_public_key, issued_at).encode("utf-8")
         )
         previous = (*self.previous_encryption_private_keys, self.encryption_private_key)
-        plaintext = rotation.key_package_plaintext(
-            account_id=self.account_id,
-            key_generation=generation,
-            signing_private_key=fresh.signing_private_key_b64,
-            encryption_private_key=fresh.encryption_private_key_b64,
-            previous_encryption_private_keys=[b64encode(rotation.private_bytes(key)) for key in previous],
-        )
-        packages: list[dict[str, str]] = []
+        packaged: dict[str, str] = {}
         left_out: list[str] = []
         for device in devices:
             if device.device_id == own_device_id:
@@ -568,21 +564,34 @@ class AccountKeys:
                 certified = rotation.device_key_verifies(
                     self.account_id, device.device_id, device.public_key, device.signature, [self.signing_public_key]
                 )
-            if not certified:
+            # "Late devices": it has not taken the last keys yet, so nothing certifies it under them;
+            # that the last rotation sealed a package to this very key does, while the broker holds it.
+            late = device.package_waiting and self.packaged_devices.get(device.device_id) == device.public_key
+            if certified or late:
+                packaged[device.device_id] = device.public_key
+            else:
                 left_out.append(device.device_id)
-                continue
-            packages.append(
-                {
-                    "device_id": device.device_id,
-                    "package": rotation.seal_key_package(
-                        device.public_key,
-                        account_id=self.account_id,
-                        device_id=device.device_id,
-                        key_generation=generation,
-                        plaintext=plaintext,
-                    ),
-                }
-            )
+        plaintext = rotation.key_package_plaintext(
+            account_id=self.account_id,
+            key_generation=generation,
+            signing_private_key=fresh.signing_private_key_b64,
+            encryption_private_key=fresh.encryption_private_key_b64,
+            previous_encryption_private_keys=[b64encode(rotation.private_bytes(key)) for key in previous],
+            packaged_devices=packaged,
+        )
+        packages = [
+            {
+                "device_id": device_id,
+                "package": rotation.seal_key_package(
+                    package_public_key,
+                    account_id=self.account_id,
+                    device_id=device_id,
+                    key_generation=generation,
+                    plaintext=plaintext,
+                ),
+            }
+            for device_id, package_public_key in packaged.items()
+        ]
         # docs/protocol.md "Key rotation and device keys": every other active device is either in
         # ``packages`` or named in ``leave_out``; the broker refuses a rotation that skips one.
         body = {
@@ -600,6 +609,7 @@ class AccountKeys:
             previous_encryption_private_keys=previous,
             device_private_key=self.device_private_key,
             request_private_key=self.request_private_key,
+            packaged_devices=packaged,
         )
         if self.request_private_key is not None:
             # This device's own certificate under the new keys, stored with the rotation; its request
@@ -654,6 +664,7 @@ class AccountKeys:
             previous_encryption_private_keys=tuple(merged),
             device_private_key=self.device_private_key,
             request_private_key=self.request_private_key,
+            packaged_devices=rotation.packaged_devices_of(content),
         )
 
     def message_envelope(

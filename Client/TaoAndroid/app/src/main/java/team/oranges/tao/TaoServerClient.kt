@@ -633,11 +633,14 @@ internal class TaoServerClient(
     // MARK: Devices (docs/protocol.md "Remote wipe")
 
     /** `GET /v1/devices`: this account's devices, the wipes waiting and the ones done. */
-    suspend fun devices(): TaoDeviceList = TaoDeviceList.fromJson(JSONObject(devicesJson()).also { json ->
+    suspend fun devices(): TaoDeviceList {
+        val answer = devicesJson()
+        val json = JSONObject(answer)
         json.optJSONArray("key_chain")?.let { memory.keyChains.register(identity.publicIdentity().accountId, it.toString()) }
         // docs/client.md "App lock": the list says whether the server admin exempts this device.
         taoOwnAppLockExempt(json)?.let { TaoAppLock.setAdminExempt(memory.slot, it) }
-    })
+        return TaoDeviceList.fromJson(json, identity.rotationLeavesOut(answer, deviceId).toSet())
+    }
 
     /**
      * `POST /v1/devices/{id}/wipe` for another device of this account, with the order signed by this account

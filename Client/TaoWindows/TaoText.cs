@@ -52,6 +52,7 @@ internal static partial class TaoText
         ["keys_reissue"] = ("Reissue Keys…", "Перевыпустить ключи…", "Перевипустити ключі…"),
         ["keys_reissue_confirm_title"] = ("Reissue the account's keys?", "Перевыпустить ключи аккаунта?", "Перевипустити ключі акаунта?"),
         ["keys_reissue_confirm_body"] = ("The new keys go to: {0}. Any other device keeps only the old keys and can no longer use the account. Contacts take the new keys without a notice.", "Новые ключи получат: {0}. Остальные устройства сохранят только старые ключи и больше не смогут работать с аккаунтом. Контакты примут новые ключи без уведомления.", "Нові ключі отримають: {0}. Інші пристрої збережуть лише старі ключі й більше не зможуть працювати з акаунтом. Контакти приймуть нові ключі без сповіщення."),
+        ["keys_left_behind"] = ("The account's keys will change. These devices won't get the new ones and will have to be connected again: {0}.", "Ключи аккаунта сменятся. Эти устройства не получат новых, и их придётся подключить заново: {0}.", "Ключі акаунта зміняться. Ці пристрої не отримають нових, і їх доведеться підключити знову: {0}."),
         ["keys_reissue_button"] = ("Reissue", "Перевыпустить", "Перевипустити"),
         ["keys_reissued"] = ("The account's keys were reissued.", "Ключи аккаунта перевыпущены.", "Ключі акаунта перевипущено."),
         ["keys_reissue_failed"] = ("Could not reissue the keys: {0}", "Не удалось перевыпустить ключи: {0}", "Не вдалося перевипустити ключі: {0}"),

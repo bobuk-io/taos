@@ -654,6 +654,10 @@ extension TaoSharedSecurityModel {
         }
     }
 
+    func keyRecipients(erasing: TaoDeviceEntry?) -> (reached: [String], leftBehind: [String]) {
+        TaoServerClient.keyRecipients(devicesList, account: account, erasing: erasing)
+    }
+
     func eraseDevice(_ device: TaoDeviceEntry) async -> String? {
         // docs/client.md "Confirming the device's owner": the person holding this device confirms
         // right before another is erased (and its keys reissued below without asking again).

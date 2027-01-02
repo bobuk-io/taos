@@ -767,6 +767,30 @@ pub unsafe extern "C" fn tao_identity_rotate_json(
     })
 }
 
+/// The account's other devices a rotation now would give no package, as a JSON array of ids
+/// (docs/client.md "Key rotation"): `devices_json` is the `GET /v1/devices` answer.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn tao_identity_rotation_leaves_out_json(
+    identity: *const TaoIdentityHandle,
+    devices_json: *const c_char,
+    own_device_id: *const c_char,
+    output_json: *mut *mut c_char,
+    error_out: *mut *mut c_char,
+) -> i32 {
+    ffi_call(error_out, || {
+        let identity =
+            unsafe { identity.as_ref() }.ok_or_else(|| "identity handle is null".to_string())?;
+        let answer: serde_json::Value =
+            serde_json::from_str(&unsafe { read_c_string(devices_json)? }).map_err(|error| error.to_string())?;
+        let own_device_id = unsafe { read_c_string(own_device_id)? };
+        let left_out = identity
+            .identity
+            .rotation_leaves_out(&answer, &own_device_id)
+            .map_err(|error| error.to_string())?;
+        unsafe { write_c_string(output_json, serde_json::json!(left_out).to_string()) }
+    })
+}
+
 /// The identity a `GET /v1/devices/{device_id}/key-package` answer hands this device, checked, as a
 /// new handle.
 #[unsafe(no_mangle)]

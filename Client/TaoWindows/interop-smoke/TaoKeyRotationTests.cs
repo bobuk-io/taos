@@ -78,6 +78,7 @@ internal static class TaoKeyRotationTests
                 new JsonObject { ["device_id"] = "old", ["wipe"] = null, ["device_key"] = null }),
             ["key_chain"] = new JsonArray(),
         };
+        Check(TaoCore.RotationLeavesOut(macKeyed, devices.ToJsonString(), "mac").SequenceEqual(["old"]), "The device left out is named before the keys change");
         var (rotated, body, leftOut) = TaoCore.Rotate(macKeyed, devices.ToJsonString(), "mac");
         using (rotated)
         {

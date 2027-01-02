@@ -1201,6 +1201,10 @@ pub struct AccountDevice {
     /// phones' app lock.
     #[serde(default)]
     pub app_lock_exempt: bool,
+    /// docs/protocol.md "Late devices": the last rotation left a package for this device and it has
+    /// not taken those keys yet; the next rotation may give it a package all the same.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub key_package_waiting: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

@@ -150,3 +150,57 @@ class DeviceRequestKeyTests(unittest.TestCase):
             asyncio.run(client.inbox())
         self.assertIn("https://elsewhere.example.org", str(raised.exception))
         self.assertIn("TAO_REQUEST_HOST_ALIASES", str(raised.exception))
+
+    def test_a_device_offline_through_two_erasures_keeps_the_account(self) -> None:
+        """docs/protocol.md "Late devices": the laptop erases two old phones, each time reissuing the keys,
+        while the phone is offline; the phone then takes the newest package and goes on."""
+        keys = AccountKeys.generate()
+        laptop = self.started(keys, "laptop")
+        twins = {name: AccountKeys(keys.signing_private_key, keys.encryption_private_key) for name in ("phone", "old-1", "old-2")}
+        phone = self.started(twins["phone"], "phone")
+        for name in ("old-1", "old-2"):
+            self.started(twins[name], name)
+
+        def ask(client: TaoBotClient, method: str, path: str, body: Any = None) -> dict[str, Any]:
+            raw = b"" if body is None else json.dumps(body).encode()
+            answer: dict[str, Any] = asyncio.run(client._request(method=method, path=path, body=raw, signed=True))
+            return answer
+
+        current = keys
+        for step, erased in enumerate(("old-1", "old-2")):
+            ask(laptop, "POST", f"/v1/devices/{erased}/wipe", {})
+            answer = ask(laptop, "GET", "/v1/devices")
+            waiting = {item["device_id"] for item in answer["devices"] if item.get("key_package_waiting")}
+            self.assertEqual(waiting, {"phone"} if step else set())
+            devices = [
+                device
+                for item in answer["devices"]
+                if item["wipe"] is None and (device := rotation.RotationDevice.from_json(item)) is not None
+            ]
+            chain = rotation.key_chain_from_json(answer["key_chain"])
+            assert chain is not None
+            current, body, left_out = current.rotate(devices=devices, key_chain=chain, own_device_id="laptop")
+            self.assertEqual(left_out, [])
+            ask(laptop, "POST", "/v1/accounts/me/keys/rotate", body)
+            laptop = TaoBotClient(self.base_url, current, "laptop")
+            asyncio.run(laptop.server_info())
+            laptop.request_key_bound = True
+
+        # The phone opens: its keys are two generations old.
+        with self.assertRaises(TaoBotRequestError) as raised:
+            asyncio.run(phone.inbox())
+        self.assertEqual(raised.exception.payload["error"], "key_rotated")
+        package = ask(phone, "GET", "/v1/devices/phone/key-package")
+        now = twins["phone"].install_key_package(package, "phone")
+        self.assertEqual((now.key_generation, now.signing_public_key), (2, current.signing_public_key))
+        ask(phone, "PUT", "/v1/devices/phone/key", {"device_key": now.device_key_certificate_v2("phone")})
+        opened = TaoBotClient(self.base_url, now, "phone")
+
+        async def read() -> None:
+            await opened.server_info()
+            opened.request_key_bound = True
+            await opened.inbox()
+
+        asyncio.run(read())
+        listed = ask(laptop, "GET", "/v1/devices")["devices"]
+        self.assertFalse(any(item.get("key_package_waiting") for item in listed))

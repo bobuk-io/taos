@@ -97,6 +97,7 @@
     <string name="keys_reissue">Reissue Keys…</string>
     <string name="keys_reissue_confirm_title">Reissue the account\'s keys?</string>
     <string name="keys_reissue_confirm_body">The new keys go to: %1$s. Any other device keeps only the old keys and can no longer use the account. Contacts take the new keys without a notice.</string>
+    <string name="keys_left_behind">The account\'s keys will change. These devices won\'t get the new ones and will have to be connected again: %1$s.</string>
     <string name="keys_reissue_button">Reissue</string>
     <string name="keys_reissued">The account\'s keys were reissued.</string>
     <string name="keys_reissue_failed">Could not reissue the keys: %1$s</string>

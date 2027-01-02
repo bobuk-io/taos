@@ -662,7 +662,8 @@ fail the rotation; `leave_out` naming the signing device, a device that also has
 package, or the same id twice is `400`. Without this, someone holding the account's keys
 could rotate with `packages: []` and every other device of the owner would find no
 package and leave the account. Clients list in `leave_out` every other active device
-they give no package (no device key, or a key their chain does not certify).
+they give no package (no device key, or a key they cannot trust: [Device request
+keys](#device-request-keys), [Retired keys](#retired-keys), [Late devices](#late-devices)).
 
 The client seals a **package** for each other active device of its account whose device
 key it can check (the certificate verifies under a key of the account's own chain, for
@@ -671,7 +672,8 @@ that account id and device id): the account's new keys, sealed to that device ke
 ```text
 plaintext  = UTF-8 JSON {"version": 1, "account_id": "…", "key_generation": N,
               "signing_private_key": "base64url", "encryption_private_key": "base64url",
-              "previous_encryption_private_keys": ["base64url", …]}
+              "previous_encryption_private_keys": ["base64url", …],
+              "packaged_devices": [{"device_id": "…", "package_public_key": "base64url"}, …]}
 e, epk     = a new X25519 key pair for this one package
 secret     = X25519(e, device_public_key)
 key        = HKDF-SHA256(ikm = secret, salt = empty,
@@ -685,7 +687,9 @@ package    = base64url(JSON {"ephemeral_public_key": base64url(epk), "nonce": ba
 
 `previous_encryption_private_keys` are every encryption key the account had before this
 one, oldest first, so the history sealed to them still opens on every device that keeps
-the account. A device without a device key (a build from before) gets no package and is
+the account. `packaged_devices` (optional, since January 2027) names the devices this rotation
+gives a package, with the key each was sealed to ([Late devices](#late-devices)); a client from
+before ignores it. A device without a device key (a build from before) gets no package and is
 left out, by name in `leave_out`.
 
 **Picking up the new keys.**
@@ -851,14 +855,15 @@ signed request in this order (the existing steps as before):
 | `POST /v1/devices` | the account, for a new id | `device_key` may be a certificate v2 (it binds the device) or v1. For an id the account already has: `409 {"error": "device_key_bound"}` when that device is bound and the request is the account's with a certificate whose request key is not the bound one (or none); otherwise `409` "device already exists", as before — a bound device that registers again (its request key, or the account with its own certificate) gets this, so clients go on treating it as done. `409 key_rotation_due` as before. |
 | `PUT /v1/devices/{device_id}/key` | the device itself | Replaces the certificate: a bound device recertifies after a rotation or changes its keys, signing with its **current** request key (`signer:device`) while the new certificate carries its own `request_signature`. A certificate v1 for a bound device is `400`. The account's key only claims a device that is not bound (above). Another device's id: `403`. |
 | `GET /v1/devices/{device_id}/key-package` | the device itself | For a bound device only its request key fetches the package (the account's key is `device_key_required`); the package is sealed to the certificate's package key, and its format does not change. |
-| `POST /v1/accounts/me/keys/rotate` | the rotating device | The body gains `device_key`: the rotating device's certificate v2 under the **new** keys (`key_generation` the record's, `signature` by the new signing key, its request key unchanged), stored with the rotation. Required when the rotating device is bound (`400` without it); a device that is not bound may send one, which binds it. A package for a device with a certificate v2 needs that certificate at the current (pre-rotation) generation (`400` otherwise: a device that has not recertified since the last rotation is left out); devices with a v1 certificate still get packages (the transition). |
-| `GET /v1/devices` | any device | `device_key` is the certificate as stored: v2 (with `public_key`, above), v1, or `null`. |
+| `POST /v1/accounts/me/keys/rotate` | the rotating device | The body gains `device_key`: the rotating device's certificate v2 under the **new** keys (`key_generation` the record's, `signature` by the new signing key, its request key unchanged), stored with the rotation. Required when the rotating device is bound (`400` without it); a device that is not bound may send one, which binds it. A package for a device with a certificate v2 needs that certificate at the current (pre-rotation) generation (`400` otherwise), or the broker still holding the package of that generation for it ([Late devices](#late-devices)); devices with a v1 certificate still get packages (the transition). |
+| `GET /v1/devices` | any device | `device_key` is the certificate as stored: v2 (with `public_key`, above), v1, or `null`. `key_package_waiting`: [Late devices](#late-devices). |
 | the live socket, live tickets | any device | Canon v3 like any request. The `?ticket=` form is unsigned and does not change. |
 
 **Rotation and recertifying.** A device that reissues the keys seals a package only to devices whose
 certificate v2 verifies under the account's **current** signing key, at the current generation, for
 the account id and that device id — or, during the transition, whose v1 certificate verifies under a
-key of the chain as before — and leaves every other one out by name. Its own certificate under the
+key of the chain as before — and, as [Late devices](#late-devices) says, to those that have not taken
+the last keys yet; it leaves every other one out by name. Its own certificate under the
 new keys goes in the same request. A device told `401 key_rotated` fetches its package (signed with
 its request key), checks and installs it as before, and then sends `PUT /v1/devices/{its id}/key` with
 a certificate under the new generation, signed with its request key. The request key does not change
@@ -895,6 +900,41 @@ certificates alice made at generation 0 and ten that must not be taken (another 
 account's id, mallory's signature, no or a foreign `request_signature`, a request or package key
 swapped after signing, the generation changed after signing or not the account's, v1 fields). The
 broker, the bot library, tao-core and Swift run them.
+
+<a id="late-devices"></a>
+### Late devices
+
+Since January 2027. A device that is offline while the account's keys are reissued twice — two devices
+erased one after the other — has a certificate from before the first rotation when the second one
+happens. Under "Retired keys" that certificate says nothing, so the second rotation left the device
+out, and deleted the package it had not taken yet: a device its owner uses every day lost the account.
+Now it gets a package again when both of these hold.
+
+- **The reissuing device knows the package key from the last rotation itself.** The rotation that made
+  the current keys wrote down whom it gave a package: pairs of a device id and the package public key
+  (a v1 certificate's `public_key`). The device that rotated keeps the list with its private keys, and
+  every package carries it inside its plaintext as `packaged_devices` (the first 40, so a package stays
+  under 16 KiB), so each device that took the keys has it too. A package is believed only when it holds
+  the private keys of the chain's last record, so the list comes from whoever made that record. It
+  belongs to that one generation: taking or making the next keys replaces it, and a device left out of a
+  rotation is not in it. It never goes into a transfer payload. The listed device must have the **same id
+  and the same package key** as in the list; its certificate's signature is not asked for.
+- **The broker still holds that package for it**: the device's entry in `GET /v1/devices` says
+  `"key_package_waiting": true` (absent otherwise) — the last rotation stored a package for this active
+  device and its certificate is not of the current generation. Only then does the broker take a package
+  for a bound device with a stale certificate; without one it stays `400`.
+
+A retired key alone still certifies nothing: a certificate someone signs with it, for a new id or for a
+known id with another package key, is in no list. The broker alone decides nothing either: it can hide
+the flag, and the device is left out as before, but it cannot put a key of its own in.
+
+The late device takes the newest package: it is allowed any later generation, the chain proves every
+step, and `previous_encryption_private_keys` holds the keys it skipped, so what was sealed to them opens.
+
+**With versions from before.** An older client ignores both fields and leaves late devices out; the
+keys it makes come with no list, so the rotation after it leaves out whoever had not taken them. An
+older broker sends no `key_package_waiting`, and a newer client then leaves the device out instead of
+getting a `400`. A device that joined by a transfer has no list until the next rotation.
 
 <a id="retired-keys"></a>
 ### Retired keys (December 2026)
@@ -965,7 +1005,8 @@ under the signer's **current** key (the last key of a chain that holds), never a
   verifies under the account's **current** signing key — a certificate v2 at the current generation
   ([Device request keys](#device-request-keys)), and since now also a v1 certificate (older
   clients: they certify their key again at every start and after taking a package). A device that did
-  not recertify before the next rotation is left out and goes the way of a left-out device.
+  not recertify before the next rotation gets a package only as a [late device](#late-devices);
+  otherwise it is left out and goes the way of a left-out device.
 
 **A chain is replaced only by its continuation.** A device holding a chain of n records for an account
 takes another chain for it only when its first n records are the held ones, field for field, and it
@@ -1951,7 +1992,8 @@ signed account's devices for its Settings (docs/client.md "Remote wipe"):
 
 `device_key`, `key_chain` and `key_rotation_due` come with [key rotation](#key-rotation)
 (schema 32): each device's certified device key or `null`, the account's own chain, and
-whether its keys are due to be reissued (absent when not). `app_lock_exempt` (schema 40)
+whether its keys are due to be reissued (absent when not). `key_package_waiting` is `true` on a
+device that has not taken the last keys yet ([Late devices](#late-devices)), absent otherwise. `app_lock_exempt` (schema 40)
 says whether the server admin [exempts the device from the app lock](#app-lock-exempt).
 
 `devices` are the account's devices, most recently seen first, fields as in the

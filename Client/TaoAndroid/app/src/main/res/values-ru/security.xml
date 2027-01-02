@@ -96,6 +96,7 @@
     <string name="keys_reissue">Перевыпустить ключи…</string>
     <string name="keys_reissue_confirm_title">Перевыпустить ключи аккаунта?</string>
     <string name="keys_reissue_confirm_body">Новые ключи получат: %1$s. Остальные устройства сохранят только старые ключи и больше не смогут работать с аккаунтом. Контакты примут новые ключи без уведомления.</string>
+    <string name="keys_left_behind">Ключи аккаунта сменятся. Эти устройства не получат новых, и их придётся подключить заново: %1$s.</string>
     <string name="keys_reissue_button">Перевыпустить</string>
     <string name="keys_reissued">Ключи аккаунта перевыпущены.</string>
     <string name="keys_reissue_failed">Не удалось перевыпустить ключи: %1$s</string>

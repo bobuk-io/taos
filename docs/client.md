@@ -537,8 +537,9 @@ A hermetic launch keeps no flag and never erases.
    signing key as `previous_signing_public_key`, `issued_at` now) and sign it with the current
    key and the new one; sign the new keys' bundle with the same `issued_at`.
 3. Seal a package for every other device that is active, not being erased and has a device key
-   whose certificate verifies under a key of the chain (the current one or a retired one) for this
-   account and that device id. Devices without one are left out, and named: the body's
+   whose certificate verifies under the current key for this account and that device id ("Device
+   request keys", "Retired keys"), or that has not taken the last keys yet ("Late devices", below).
+   The rest are left out, and named: the body's
    `leave_out` lists every such device id (`[]` when none). Every other active device that is not
    being erased is in `packages` or in `leave_out`; the broker refuses a rotation that skips one
    (`400 key_rotation_devices_unlisted`, docs/protocol.md "Key rotation and device keys"). A device
@@ -557,6 +558,23 @@ The client reissues the keys:
   will get the keys (`devices_this` for this one), **Reissue** (`keys_reissue_button`) and Cancel;
   then `keys_reissued`, or `keys_reissue_failed` with the error. The Devices footer gains
   `keys_reissue_footer`.
+
+**Who would be left behind.** The confirmations of **Erase…** and **Reissue Keys…** end with a
+paragraph `keys_left_behind` that names the other devices a rotation now would give no package, when
+there are any (for Erase…: besides the one being erased, and only when the broker lists
+`key-rotation`). The names come from the same decision as step 3 over the list the screen shows —
+`TaoKeyRotation.packageKeys` in Swift, `Identity::rotation_leaves_out` in tao-core — never from whether
+a device merely has a key.
+
+**Late devices** (since January 2027, docs/protocol.md "Late devices"). A rotation writes down whom it
+gives a package, device id and package public key, as `packaged_devices`: in the identity it makes, kept
+with the private keys (the raw key export in the device's secure store; not in a transfer), and in the
+plaintext of every package (at most 40), from which the devices taking it keep the same list. A device
+whose certificate does not hold under the current key still gets a package when its entry in
+`GET /v1/devices` says `"key_package_waiting": true` **and** the list has its id with the very package key
+its certificate shows; the package is sealed to that key. Nothing else about a retired key changes. So a
+device that was offline through several rotations takes the newest package when it opens and goes on.
+Windows: should the Credential Vault refuse the longer entry, the keys are saved without the list.
 
 **Contacts.** A payload's keys are checked with its `key_chain` ("Key pinning and the safety
 code", step 1): the chain must hold for the account id and the two keys. A signing key that
@@ -635,7 +653,8 @@ bound from its answer; a `409` "device already exists" there is done, as before.
 **Rotation.** Reissuing (step 3 of "Key rotation") seals a package to a device with a certificate v2
 only when it verifies — both signatures — under the account's **current** signing key, with
 `key_generation` the current generation, for the account id and that device id; a device with a v1
-certificate as before (under a key of the chain). Every other device goes in `leave_out`. The body of
+certificate as before (under a key of the chain). "Late devices" above are the exception; every other
+device goes in `leave_out`. The body of
 `POST /v1/accounts/me/keys/rotate` carries `device_key`: this device's certificate v2 under the **new**
 keys (the new generation, signed by the new signing key and by the unchanged request key). After
 taking a package (`401 key_rotated`), the device sends `PUT /v1/devices/{device_id}/key` with a
@@ -723,7 +742,8 @@ time. A leave statement the device has not stored is checked with `verify_group_
 
 **Device certificates.** Reissuing the keys ("Key rotation", step 3) seals a package only to devices
 whose certificate verifies under the account's **current** signing key: v2 at the current generation
-as before, and now v1 too. Every other device goes in `leave_out`.
+as before, and now v1 too. Every other device goes in `leave_out`, except a late one the last rotation
+itself gave a package ("Key rotation", Late devices).
 
 **Chains.** Every place that keeps a chain for an account — the process's chain registry
 (`TaoKeyChains`), a contact's stored `key_chain`, the shared pin store's members, the own identity —
@@ -4056,6 +4076,7 @@ Existing strings reused here keep their wording. The other strings of the Apple 
 | `keys_reissue` | Reissue Keys… | Перевыпустить ключи… | Перевипустити ключі… |
 | `keys_reissue_confirm_title` | Reissue the account's keys? | Перевыпустить ключи аккаунта? | Перевипустити ключі акаунта? |
 | `keys_reissue_confirm_body` | The new keys go to: %@. Any other device keeps only the old keys and can no longer use the account. Contacts take the new keys without a notice. | Новые ключи получат: %@. Остальные устройства сохранят только старые ключи и больше не смогут работать с аккаунтом. Контакты примут новые ключи без уведомления. | Нові ключі отримають: %@. Інші пристрої збережуть лише старі ключі й більше не зможуть працювати з акаунтом. Контакти приймуть нові ключі без сповіщення. |
+| `keys_left_behind` | The account's keys will change. These devices won't get the new ones and will have to be connected again: %@. | Ключи аккаунта сменятся. Эти устройства не получат новых, и их придётся подключить заново: %@. | Ключі акаунта зміняться. Ці пристрої не отримають нових, і їх доведеться підключити знову: %@. |
 | `keys_reissue_button` | Reissue | Перевыпустить | Перевипустити |
 | `keys_reissued` | The account's keys were reissued. | Ключи аккаунта перевыпущены. | Ключі акаунта перевипущено. |
 | `keys_reissue_failed` | Could not reissue the keys: %@ | Не удалось перевыпустить ключи: %@ | Не вдалося перевипустити ключі: %@ |

@@ -429,3 +429,72 @@ def test_a_device_without_a_request_key_rotates_as_before() -> None:
     mac = AccountKeys.generate()
     _, body, _ = mac.rotate(devices=[], key_chain=[], own_device_id="mac")
     assert "device_key" not in body
+
+
+def _twin(keys: AccountKeys) -> AccountKeys:
+    """Another device of the same account, with keys of its own."""
+    twin = AccountKeys(keys.signing_private_key, keys.encryption_private_key)
+    twin.ensure_device_keys()
+    return twin
+
+
+def _listed(*entries: tuple[str, AccountKeys, bool]) -> list[rotation.RotationDevice]:
+    devices = []
+    for device_id, keys, waiting in entries:
+        entry = _devices_entry(device_id, keys.device_key_certificate_v2(device_id))
+        if waiting:
+            entry["key_package_waiting"] = True
+        device = rotation.RotationDevice.from_json(entry)
+        assert device is not None
+        devices.append(device)
+    return devices
+
+
+def test_a_device_offline_through_two_rotations_keeps_the_account() -> None:
+    """docs/protocol.md "Late devices": the phone is offline while the keys are reissued twice."""
+    mac = AccountKeys.generate()
+    mac.ensure_device_keys()
+    phone, tablet = _twin(mac), _twin(mac)
+    mac1, one, left_out = mac.rotate(
+        devices=_listed(("phone", phone, False), ("tablet", tablet, False)), key_chain=[], own_device_id="mac"
+    )
+    assert left_out == []
+    first = rotation.key_chain_from_json([one["rotation"]])
+    assert first is not None
+    packages = {item["device_id"]: item["package"] for item in one["packages"]}
+    # The tablet learns from inside its own package whom the rotation reached.
+    tablet1 = tablet.install_key_package(
+        {"key_generation": 1, "package": packages["tablet"], "key_chain": [one["rotation"]]}, "tablet"
+    )
+    assert "packaged_devices" not in tablet1._raw_export()
+    for reissuer, own in ((mac1, "mac"), (tablet1, "tablet")):
+        _, two, left_out = reissuer.rotate(devices=_listed(("phone", phone, True)), key_chain=first, own_device_id=own)
+        assert (left_out, two["leave_out"]) == ([], [])
+        phone2 = phone.install_key_package(
+            {
+                "key_generation": 2,
+                "package": two["packages"][0]["package"],
+                "key_chain": [one["rotation"], two["rotation"]],
+            },
+            "phone",
+        )
+        assert phone2.key_generation == 2
+        assert len(phone2.previous_encryption_private_keys) == 2
+
+
+def test_a_retired_key_earns_no_package_for_a_late_device() -> None:
+    mac = AccountKeys.generate()
+    mac.ensure_device_keys()
+    phone, thief = _twin(mac), _twin(mac)
+    mac1, one, _ = mac.rotate(devices=_listed(("phone", phone, False)), key_chain=[], own_device_id="mac")
+    chain = rotation.key_chain_from_json([one["rotation"]])
+    assert chain is not None
+    for device_id, keys, waiting in (
+        ("phone", thief, True),  # the phone's id, another package key
+        ("burner", thief, True),  # another id
+        ("phone", phone, False),  # an old broker, or no package left
+    ):
+        _, body, left_out = mac1.rotate(
+            devices=_listed((device_id, keys, waiting)), key_chain=chain, own_device_id="mac"
+        )
+        assert (body["packages"], left_out) == ([], [device_id])

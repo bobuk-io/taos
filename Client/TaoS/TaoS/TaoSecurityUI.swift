@@ -66,6 +66,8 @@ enum TaoReportOutcome {
     func eraseDevice(_ device: TaoDeviceEntry) async -> String?
     /// docs/client.md "Key rotation": the broker lists `key-rotation`.
     var supportsKeyRotation: Bool { get }
+    /// The labels of the devices a reissue now reaches and leaves behind, `erasing` aside.
+    func keyRecipients(erasing: TaoDeviceEntry?) -> (reached: [String], leftBehind: [String])
     /// Reissues the account's keys; nil when done, else what to show.
     func reissueKeys() async -> String?
     /// docs/client.md "Confirming the device's owner": the check before Erase and Reissue Keys.
@@ -391,8 +393,10 @@ struct TaoDevicesSections: View {
             }
             Button(String(localized: "Cancel", comment: "Cancel"), role: .cancel) {}
         } message: {
-            let names = TaoServerClient.keyRecipients(host.devicesList).joined(separator: ", ")
-            Text(String(localized: "The new keys go to: \(names). Any other device keeps only the old keys and can no longer use the account. Contacts take the new keys without a notice.", comment: "keys_reissue_confirm_body"))
+            let recipients = host.keyRecipients(erasing: nil)
+            let names = recipients.reached.joined(separator: ", ")
+            Text(String(localized: "The new keys go to: \(names). Any other device keeps only the old keys and can no longer use the account. Contacts take the new keys without a notice.", comment: "keys_reissue_confirm_body")
+                + Self.leftBehind(recipients.leftBehind))
         }
         .alert(
             String(localized: "Erase “\(confirming?.name ?? "")”?", comment: "devices_erase_confirm_title"),
@@ -403,10 +407,19 @@ struct TaoDevicesSections: View {
                 Task { @MainActor in problem = await host.eraseDevice(device) }
             }
             Button(String(localized: "Cancel", comment: "Cancel"), role: .cancel) {}
-        } message: { _ in
+        } message: { device in
             Text(String(localized: "Everything TaoS keeps on that device — the account, messages and files — will be erased as soon as it is online. This can't be undone.", comment: "devices_erase_confirm_body")
-                + "\n\n" + String(localized: "Only this account is erased there. Other accounts on that device stay.", comment: "erase_one_account_note"))
+                + "\n\n" + String(localized: "Only this account is erased there. Other accounts on that device stay.", comment: "erase_one_account_note")
+                // docs/client.md "Key rotation": erasing reissues the keys at once.
+                + (host.supportsKeyRotation ? Self.leftBehind(host.keyRecipients(erasing: device).leftBehind) : ""))
         }
+    }
+
+    /// The paragraph a confirmation gains when a reissue would leave devices without the keys.
+    static func leftBehind(_ names: [String]) -> String {
+        guard !names.isEmpty else { return "" }
+        let list = names.joined(separator: ", ")
+        return "\n\n" + String(localized: "The account's keys will change. These devices won't get the new ones and will have to be connected again: \(list).", comment: "keys_left_behind")
     }
 
     static func relative(_ milliseconds: Int) -> String {

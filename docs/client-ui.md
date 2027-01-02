@@ -2036,11 +2036,13 @@ named.
 - **Erase…** asks an alert: `devices_erase_confirm_title` with the label, `devices_erase_confirm_body`,
   **Erase** (`devices_erase_button`, destructive) and Cancel; a failure toasts the server's error. When
   the broker lists `key-rotation`, a successful order is followed by reissuing the keys (docs/client.md
-  "Key rotation"), which toasts `keys_reissued` or `keys_reissue_failed`.
+  "Key rotation"), which toasts `keys_reissued` or `keys_reissue_failed`; the alert then also names the
+  devices that would be left without the keys, if any (`keys_left_behind`, a paragraph of its own).
 - **Reissue Keys…** (`keys_reissue`, destructive tint) under the device list when the broker lists
   `key-rotation`, with `keys_reissue_footer` below it: an alert `keys_reissue_confirm_title`,
   `keys_reissue_confirm_body` naming the devices that get the keys (`devices_this`, then the others'
-  labels, comma-separated), **Reissue** (`keys_reissue_button`, destructive) and Cancel.
+  labels, comma-separated), then `keys_left_behind` for those left without them, if any, **Reissue**
+  (`keys_reissue_button`, destructive) and Cancel.
 - **The erased screen** (all four) has the Welcome page's layout: glyph `xmark.shield`, `wiped_title`,
   `wiped_body_admin`, `wiped_body_account` or `wiped_body_keys`, `wiped_next`, and **Continue** (`wiped_continue`) to the
   first run (§4.22.1). On the Mac it fills the main window. Windows draws Segoe Fluent's shield (it has no

@@ -6276,6 +6276,23 @@
         }
       }
     },
+    "The account's keys will change. These devices won't get the new ones and will have to be connected again: %@.": {
+      "comment": "docs/client.md \"Strings\"",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключи аккаунта сменятся. Эти устройства не получат новых, и их придётся подключить заново: %@."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключі акаунта зміняться. Ці пристрої не отримають нових, і їх доведеться підключити знову: %@."
+          }
+        }
+      }
+    },
     "The new keys go to: %@. Any other device keeps only the old keys and can no longer use the account. Contacts take the new keys without a notice.": {
       "comment": "docs/client.md \"Strings\"",
       "localizations": {

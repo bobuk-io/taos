@@ -50,6 +50,7 @@ int32_t tao_key_bundle_signature_verify_json(const char *input_json, int32_t *re
 int32_t tao_identity_with_device_key(const TaoIdentityHandle *identity, TaoIdentityHandle **identity_out, char **error_out);
 int32_t tao_identity_device_key_json(const TaoIdentityHandle *identity, const char *device_id, char **output_json, char **error_out);
 int32_t tao_identity_rotate_json(const TaoIdentityHandle *identity, const char *devices_json, const char *own_device_id, TaoIdentityHandle **identity_out, char **output_json, char **error_out);
+int32_t tao_identity_rotation_leaves_out_json(const TaoIdentityHandle *identity, const char *devices_json, const char *own_device_id, char **output_json, char **error_out);
 int32_t tao_identity_install_key_package_json(const TaoIdentityHandle *identity, const char *response_json, const char *device_id, TaoIdentityHandle **identity_out, char **error_out);
 
 /* docs/group-chats.md §6.1, groups (Rust: src/group.rs): one JSON object in, JSON, a plain string or 1/0 (result_out) out.

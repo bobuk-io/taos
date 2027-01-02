@@ -636,6 +636,14 @@ impl TaoIdentity {
         })
     }
 
+    /// The account's other devices a rotation now would give no package, by id (docs/client.md "Key
+    /// rotation"): `devices_json` is the `GET /v1/devices` answer.
+    pub fn rotation_leaves_out(&self, devices_json: String, own_device_id: String) -> Result<Vec<String>, CoreError> {
+        let answer: serde_json::Value =
+            serde_json::from_str(&devices_json).map_err(|error| CoreError::Operation(error.to_string()))?;
+        Ok(self.identity.rotation_leaves_out(&answer, &own_device_id)?)
+    }
+
     /// The identity a `GET /v1/devices/{device_id}/key-package` answer hands this device, checked.
     pub fn install_key_package(&self, response_json: String, device_id: String) -> Result<Arc<TaoIdentity>, CoreError> {
         let response: serde_json::Value =

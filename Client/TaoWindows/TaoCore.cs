@@ -394,6 +394,16 @@ internal static partial class TaoCore
         return (rotated, body, leftOut);
     }
 
+    /// <summary>The account's other devices a rotation now would give no package, by id: <paramref name="devicesJson"/> is the
+    /// <c>GET /v1/devices</c> answer (docs/client.md "Key rotation").</summary>
+    internal static IReadOnlyList<string> RotationLeavesOut(TaoIdentityHandle identity, string devicesJson, string ownDeviceId)
+    {
+        var status = TaoCoreNative.RotationLeavesOutJson(identity, devicesJson, ownDeviceId, out var output, out var error);
+        ThrowIfError(status, error);
+        using var result = JsonDocument.Parse(ReadAndFree(output));
+        return result.RootElement.EnumerateArray().Select(item => item.GetString() ?? "").ToList();
+    }
+
     /** The identity a GET /v1/devices/{id}/key-package answer hands this device, checked, as a new handle. */
     internal static TaoIdentityHandle InstallKeyPackage(TaoIdentityHandle identity, string responseJson, string deviceId)
     {
@@ -654,6 +664,14 @@ internal static class TaoCoreNative
         [MarshalAs(UnmanagedType.LPUTF8Str)] string devicesJson,
         [MarshalAs(UnmanagedType.LPUTF8Str)] string ownDeviceId,
         out IntPtr identityOut,
+        out IntPtr output,
+        out IntPtr error);
+
+    [DllImport(Library, EntryPoint = "tao_identity_rotation_leaves_out_json", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int RotationLeavesOutJson(
+        TaoIdentityHandle identity,
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string devicesJson,
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string ownDeviceId,
         out IntPtr output,
         out IntPtr error);
 

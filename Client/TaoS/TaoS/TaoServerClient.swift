@@ -1514,12 +1514,20 @@ nonisolated extension TaoServerClient {
         return outcome
     }
 
-    /// The labels of the devices a rotation now would reach: this one first, then every other one
-    /// that is not being erased and has a device key (docs/client.md "Key rotation").
-    static func keyRecipients(_ devices: TaoDevicesPayload?) -> [String] {
-        let all = devices?.devices ?? []
-        let own = all.filter(\.isThisDevice).map { _ in String(localized: "This device", comment: "devices_this") }
-        return own + all.filter { !$0.isThisDevice && $0.wipe == nil && $0.deviceKey != nil }.map(\.name)
+    /// docs/client.md "Key rotation": the labels of the devices a rotation now would reach — this one first —
+    /// and of those it would leave without the account's keys. `erasing` is the one about to be erased.
+    static func keyRecipients(
+        _ devices: TaoDevicesPayload?, account: TaoAccount?, erasing: TaoDeviceEntry? = nil
+    ) -> (reached: [String], leftBehind: [String]) {
+        guard let devices, let account else { return ([], []) }
+        let own = devices.devices.filter(\.isThisDevice)
+        let others = TaoKeyRotation.packageKeys(account, devices: devices, ownDeviceID: own.first?.deviceID ?? "")
+            .filter { $0.device.deviceID != erasing?.deviceID }
+        return (
+            own.map { _ in String(localized: "This device", comment: "devices_this") }
+                + others.filter { $0.packageKey != nil }.map(\.device.name),
+            others.filter { $0.packageKey == nil }.map(\.device.name)
+        )
     }
 }
 

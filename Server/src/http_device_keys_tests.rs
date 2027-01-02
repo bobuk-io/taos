@@ -513,8 +513,10 @@ async fn a_rotation_recertifies_the_signer_and_the_others_recertify_after_their_
     std::fs::remove_dir_all(dir).unwrap();
 }
 
+/// docs/protocol.md "Late devices": a device offline through two reissues (two erasures in a row) takes
+/// the last package and goes on; one a rotation left out stays out, and a retired key changes nothing.
 #[tokio::test]
-async fn a_rotation_gives_no_package_to_a_device_that_has_not_recertified() {
+async fn a_late_device_gets_a_package_only_while_the_last_one_waits_for_it() {
     let dir = device_keys_dir("stale-package");
     let (_, router) = device_keys_router(&dir);
     let mac = HttpIdentity::new("alice-mac");
@@ -522,7 +524,8 @@ async fn a_rotation_gives_no_package_to_a_device_that_has_not_recertified() {
     register_account(&router, &mac).await;
     assert_eq!(join_bound(&router, &mac, &mac_key, 0).await.0, StatusCode::OK);
     let phone = mac.on_device("alice-phone");
-    assert_eq!(join_bound(&router, &phone, &fresh_pair(), 0).await.0, StatusCode::OK);
+    let phone_key = fresh_pair();
+    assert_eq!(join_bound(&router, &phone, &phone_key, 0).await.0, StatusCode::OK);
     // A device from before (a v1 certificate) still gets packages.
     let ipad = mac.on_device("alice-ipad");
     let (status, _) = add_device_with_key(&router, &ipad, Some(json!({
@@ -546,18 +549,59 @@ async fn a_rotation_gives_no_package_to_a_device_that_has_not_recertified() {
     let (status, answer) = call(&router, v3_request(&mac, Some(&mac_key), "POST", "/v1/accounts/me/keys/rotate", &body.to_string())).await;
     assert_eq!(status, StatusCode::OK, "{answer}");
 
-    // The phone has not taken its package nor recertified: the next rotation leaves it out.
+    // The phone has not taken its package: the list says so, for it and the ipad, not for the mac.
+    let waiting = |answer: &Value| {
+        let mut ids: Vec<String> = answer["devices"].as_array().unwrap().iter()
+            .filter(|device| device["key_package_waiting"] == json!(true))
+            .map(|device| device["device_id"].as_str().unwrap().to_string()).collect();
+        ids.sort();
+        ids
+    };
+    let (_, devices) = call(&router, v3_request(&mac, Some(&mac_key), "GET", "/v1/devices", "")).await;
+    assert_eq!(waiting(&devices), ["alice-ipad", "alice-phone"], "{devices}");
+
+    // The second reissue gives the late phone a package again. A client from before leaves it out.
     let gen2 = rekeyed(&account, "alice-mac");
     let packages = json!([{ "device_id": "alice-phone", "package": "p2" }]);
     let mut body: Value = serde_json::from_str(&rotation_body(&account, 2, &gen1, &gen2, issued_at + 1, packages)).unwrap();
     body["device_key"] = certificate_v2(&gen2, "alice-mac", &mac_key, &package_key(), 2);
     body["leave_out"] = json!(["alice-ipad"]);
     let (status, answer) = call(&router, v3_request(&mac, Some(&mac_key), "POST", "/v1/accounts/me/keys/rotate", &body.to_string())).await;
-    assert_eq!(status, StatusCode::BAD_REQUEST, "{answer}");
-    body["packages"] = json!([]);
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    let (_, devices) = call(&router, v3_request(&mac, Some(&mac_key), "GET", "/v1/devices", "")).await;
+    assert_eq!(waiting(&devices), ["alice-phone"]);
+
+    // Two generations later the phone takes the last package, certifies itself and goes on.
+    let (status, answer) = call(&router, v3_request(&phone, Some(&phone_key), "GET", "/v1/devices/alice-phone/key-package", "")).await;
+    assert_eq!((status, answer["package"].clone(), answer["key_chain"].as_array().unwrap().len()), (StatusCode::OK, json!("p2"), 2));
+    // Not under a retired key.
+    let retired = json!({ "device_key": certificate_v2(&gen1, "alice-phone", &phone_key, &package_key(), 1) });
+    let (status, answer) = call(&router, v3_request(&phone, Some(&phone_key), "PUT", "/v1/devices/alice-phone/key", &retired.to_string())).await;
+    assert_eq!((status, answer["error"].clone()), (StatusCode::UNAUTHORIZED, json!("key_rotated")));
+    let recertify = json!({ "device_key": certificate_v2(&gen2, "alice-phone", &phone_key, &package_key(), 2) });
+    let (status, answer) = call(&router, v3_request(&phone, Some(&phone_key), "PUT", "/v1/devices/alice-phone/key", &recertify.to_string())).await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    let (status, devices) = call(&router, v3_request(&phone, Some(&phone_key), "GET", "/v1/devices", "")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(waiting(&devices).is_empty(), "{devices}");
+
+    // A third reissue leaves the phone out: it has no package at the current generation then, and
+    // the fourth cannot give it one.
+    let gen3 = rekeyed(&account, "alice-mac");
+    let mut body: Value = serde_json::from_str(&rotation_body(&account, 3, &gen2, &gen3, issued_at + 2, json!([]))).unwrap();
+    body["device_key"] = certificate_v2(&gen3, "alice-mac", &mac_key, &package_key(), 3);
     body["leave_out"] = json!(["alice-phone", "alice-ipad"]);
     let (status, answer) = call(&router, v3_request(&mac, Some(&mac_key), "POST", "/v1/accounts/me/keys/rotate", &body.to_string())).await;
     assert_eq!(status, StatusCode::OK, "{answer}");
+    let (status, answer) = call(&router, v3_request(&phone, Some(&phone_key), "GET", "/v1/devices/alice-phone/key-package", "")).await;
+    assert_eq!((status, answer["error"].clone()), (StatusCode::NOT_FOUND, json!("key_package_not_found")));
+    let gen4 = rekeyed(&account, "alice-mac");
+    let packages = json!([{ "device_id": "alice-phone", "package": "p4" }]);
+    let mut body: Value = serde_json::from_str(&rotation_body(&account, 4, &gen3, &gen4, issued_at + 3, packages)).unwrap();
+    body["device_key"] = certificate_v2(&gen4, "alice-mac", &mac_key, &package_key(), 4);
+    body["leave_out"] = json!(["alice-ipad"]);
+    let (status, answer) = call(&router, v3_request(&mac, Some(&mac_key), "POST", "/v1/accounts/me/keys/rotate", &body.to_string())).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{answer}");
     std::fs::remove_dir_all(dir).unwrap();
 }
 

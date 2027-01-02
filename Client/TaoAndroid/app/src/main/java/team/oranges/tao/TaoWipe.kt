@@ -248,14 +248,22 @@ internal data class TaoDevice(val deviceId: String, val label: String, val lastS
 internal data class TaoErasedDevice(val deviceId: String, val label: String, val erasedAt: Long?)
 
 /** Settings › Privacy & Security › Devices: this device, the others, and the erased ones. */
-internal data class TaoDeviceList(val devices: List<TaoDevice>, val erased: List<TaoErasedDevice>) {
+internal data class TaoDeviceList(val devices: List<TaoDevice>, val erased: List<TaoErasedDevice>,
+                                   /** The ids a rotation now would leave without the account's keys, as the core decides it. */
+                                   val leftOut: Set<String> = emptySet()) {
     val thisDevice: TaoDevice? get() = devices.firstOrNull { it.thisDevice }
     val others: List<TaoDevice> get() = devices.filterNot { it.thisDevice }
-    /** docs/client.md "Key rotation": the other devices a rotation now would reach — not being erased, with a device key. */
-    val keyRecipients: List<TaoDevice> get() = others.filter { !it.erasing && it.hasDeviceKey }
+    /** docs/client.md "Key rotation": the other devices a rotation now would reach — not being erased, with a device key the core trusts. */
+    val keyRecipients: List<TaoDevice> get() = others.filter { !it.erasing && reached(it) }
+
+    /** The other devices a rotation now would leave without the account's keys; [erasing] is the one about to be erased. */
+    fun leftBehind(erasing: TaoDevice? = null): List<TaoDevice> =
+        others.filter { !it.erasing && !reached(it) && it.deviceId != erasing?.deviceId }
+
+    private fun reached(device: TaoDevice) = device.hasDeviceKey && device.deviceId !in leftOut
 
     companion object {
-        fun fromJson(json: JSONObject): TaoDeviceList {
+        fun fromJson(json: JSONObject, leftOut: Set<String> = emptySet()): TaoDeviceList {
             fun objects(array: JSONArray?) = (0 until (array?.length() ?: 0)).mapNotNull { array?.optJSONObject(it) }
             fun JSONObject.time(key: String) = if (isNull(key)) null else optLong(key).takeIf { it > 0 }?.let(::taoTimestampMillis)
             fun JSONObject.label(id: String) = optString("label").takeIf { has("label") && !isNull("label") && it.isNotBlank() } ?: id
@@ -268,7 +276,7 @@ internal data class TaoDeviceList(val devices: List<TaoDevice>, val erased: List
                 val id = device.optString("device_id").takeIf(String::isNotEmpty) ?: return@mapNotNull null
                 TaoErasedDevice(id, device.label(id), device.time("acknowledged_at"))
             }
-            return TaoDeviceList(devices, erased)
+            return TaoDeviceList(devices, erased, leftOut)
         }
     }
 }

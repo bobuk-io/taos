@@ -45,6 +45,8 @@ KEY_PACKAGE_INFO = b"tao-silence:key-package:v1"
 KEY_PACKAGE_VERSION = 1
 # docs/protocol.md "Key rotation": the broker refuses a package larger than this.
 KEY_PACKAGE_MAX_BYTES = 16 * 1024
+# docs/protocol.md "Late devices": a package names at most this many of the devices packaged with it.
+PACKAGED_DEVICES_MAX = 40
 
 
 @dataclass(frozen=True)
@@ -445,17 +447,36 @@ def key_package_plaintext(
     signing_private_key: str,
     encryption_private_key: str,
     previous_encryption_private_keys: Sequence[str],
+    packaged_devices: Mapping[str, str] | None = None,
 ) -> bytes:
-    return json_bytes(
-        {
-            "version": KEY_PACKAGE_VERSION,
-            "account_id": account_id,
-            "key_generation": key_generation,
-            "signing_private_key": signing_private_key,
-            "encryption_private_key": encryption_private_key,
-            "previous_encryption_private_keys": list(previous_encryption_private_keys),
-        }
-    )
+    """``packaged_devices``: whom this rotation gives a package, device id to package public key
+    (docs/protocol.md "Late devices"); at most ``PACKAGED_DEVICES_MAX`` of them are named."""
+    content: dict[str, Any] = {
+        "version": KEY_PACKAGE_VERSION,
+        "account_id": account_id,
+        "key_generation": key_generation,
+        "signing_private_key": signing_private_key,
+        "encryption_private_key": encryption_private_key,
+        "previous_encryption_private_keys": list(previous_encryption_private_keys),
+    }
+    if packaged_devices is not None:
+        content["packaged_devices"] = [
+            {"device_id": device_id, "package_public_key": key}
+            for device_id, key in list(packaged_devices.items())[:PACKAGED_DEVICES_MAX]
+        ]
+    return json_bytes(content)
+
+
+def packaged_devices_of(content: Mapping[str, Any]) -> dict[str, str]:
+    """The ``packaged_devices`` an opened package names, device id to package public key; empty from a
+    client that did not say."""
+    return {
+        item["device_id"]: item["package_public_key"]
+        for item in content.get("packaged_devices") or []
+        if isinstance(item, dict)
+        and isinstance(item.get("device_id"), str)
+        and isinstance(item.get("package_public_key"), str)
+    }
 
 
 def seal_key_package(
@@ -525,12 +546,14 @@ def open_key_package(
 class RotationDevice:
     """A device of the account as ``GET /v1/devices`` lists it, with its device key: a v1
     certificate (``public_key``, ``signature``) or, with ``certificate``, the whole v2 one
-    (docs/protocol.md "Device request keys"), whose ``public_key`` is its package key."""
+    (docs/protocol.md "Device request keys"), whose ``public_key`` is its package key.
+    ``package_waiting``: the broker still holds the last rotation's package for it ("Late devices")."""
 
     device_id: str
     public_key: str
     signature: str
     certificate: dict[str, Any] | None = None
+    package_waiting: bool = False
 
     @classmethod
     def from_json(cls, entry: Any) -> RotationDevice | None:
@@ -540,11 +563,12 @@ class RotationDevice:
         key = entry.get("device_key")
         if not isinstance(key, dict):
             return None
+        waiting = entry.get("key_package_waiting") is True
         if key.get("version") == DEVICE_KEY_V2_VERSION:
-            return cls(entry["device_id"], str(key.get("package_public_key") or ""), str(key.get("signature") or ""), dict(key))
+            return cls(entry["device_id"], str(key.get("package_public_key") or ""), str(key.get("signature") or ""), dict(key), waiting)
         if not isinstance(key.get("public_key"), str) or not isinstance(key.get("signature"), str):
             return None
-        return cls(entry["device_id"], key["public_key"], key["signature"])
+        return cls(entry["device_id"], key["public_key"], key["signature"], package_waiting=waiting)
 
 
 def now_ms() -> int:

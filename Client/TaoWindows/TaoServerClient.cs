@@ -1209,9 +1209,11 @@ internal sealed partial class TaoServerClient : IDisposable
     /** docs/protocol.md "Remote wipe": this account's devices, and the wipes they acknowledged in the last 30 days. */
     internal async Task<TaoDevices> GetDevicesAsync(CancellationToken cancellationToken = default)
     {
-        var devices = JsonSerializer.Deserialize<TaoDevices>(await GetDevicesJsonAsync(cancellationToken), JsonOptions)
+        var json = await GetDevicesJsonAsync(cancellationToken);
+        var devices = JsonSerializer.Deserialize<TaoDevices>(json, JsonOptions)
             ?? throw new InvalidDataException("The broker returned no device list.");
         Facts.KeyChains.Register(TaoCore.ReadPublicIdentity(_identity).AccountId, devices.KeyChain?.GetRawText());
+        devices.LeftOut = TaoCore.RotationLeavesOut(_identity, json, _deviceId).ToHashSet(StringComparer.Ordinal);
         return devices;
     }
 
@@ -1386,7 +1388,11 @@ internal sealed record TaoDevices(
     [property: JsonPropertyName("key_chain")] JsonElement? KeyChain = null,
     [property: JsonPropertyName("key_rotation_due")] bool? KeyRotationDue = null,
     /// docs/protocol.md "When groups change": the account's groups revision, once above 0.
-    [property: JsonPropertyName("groups_revision")] long? GroupsRevision = null);
+    [property: JsonPropertyName("groups_revision")] long? GroupsRevision = null)
+{
+    /** The ids a rotation now would leave without the account's keys, as the core decides it (docs/client.md "Key rotation"). */
+    [JsonIgnore] internal IReadOnlySet<string> LeftOut { get; set; } = new HashSet<string>();
+}
 
 internal sealed record TaoDevice(
     [property: JsonPropertyName("device_id")] string DeviceId,
@@ -1394,11 +1400,7 @@ internal sealed record TaoDevice(
     [property: JsonPropertyName("last_seen_at")] long? LastSeenAt,
     [property: JsonPropertyName("this_device")] bool ThisDevice,
     [property: JsonPropertyName("wipe")] TaoDeviceWipe? Wipe,
-    [property: JsonPropertyName("device_key")] JsonElement? DeviceKey = null)
-{
-    /** A rotation now would reach it: not being erased, with a device key. */
-    [JsonIgnore] internal bool GetsNewKeys => Wipe is null && DeviceKey is { ValueKind: JsonValueKind.Object };
-}
+    [property: JsonPropertyName("device_key")] JsonElement? DeviceKey = null);
 
 internal sealed record TaoDeviceWipe(
     [property: JsonPropertyName("state")] string State,

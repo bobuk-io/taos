@@ -33,6 +33,13 @@ class TaoKeyRotationTest {
             ],"wiped":[],"key_chain":[],"key_rotation_due":true}
         """.trimIndent()))
         assertEquals(listOf("mac"), list.keyRecipients.map { it.deviceId })
+        // Erase… and Reissue Keys… name the ones left behind, but not the one being erased itself.
+        assertEquals(listOf("old"), list.leftBehind().map { it.deviceId })
+        assertTrue(list.leftBehind(erasing = list.devices.first { it.deviceId == "old" }).isEmpty())
+        // One whose certificate the core does not trust is left behind too (docs/protocol.md "Late devices").
+        val late = list.copy(leftOut = setOf("mac", "old"))
+        assertTrue(late.keyRecipients.isEmpty())
+        assertEquals(listOf("mac", "old"), late.leftBehind().map { it.deviceId })
         assertTrue(list.thisDevice!!.hasDeviceKey)
         assertFalse(list.devices.first { it.deviceId == "old" }.hasDeviceKey)
     }

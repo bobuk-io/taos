@@ -161,6 +161,13 @@ public sealed partial class MainPage
             static string When(long ms) => DateTimeOffset.FromUnixTimeMilliseconds(ms).ToLocalTime().ToString("g");
             var mine = devices.Devices.Where(device => device.ThisDevice).ToList();
             var others = devices.Devices.Where(device => !device.ThisDevice).ToList();
+            // The paragraph a confirmation gains when a reissue would leave devices without the account's keys.
+            string LeftBehind(TaoDevice? erasing)
+            {
+                var names = others.Where(device => device.DeviceId != erasing?.DeviceId && devices.LeftOut.Contains(device.DeviceId))
+                    .Select(device => Label(device.Label, device.DeviceId)).ToList();
+                return names.Count == 0 ? "" : "\n\n" + TaoText.Get("keys_left_behind", string.Join(", ", names));
+            }
             if (mine.Count > 0)
             {
                 Header("devices_this");
@@ -207,11 +214,11 @@ public sealed partial class MainPage
             if (reissue)
             {
                 var recipients = string.Join(", ", new[] { TaoText.Get("devices_this") }
-                    .Concat(others.Where(device => device.GetsNewKeys).Select(device => Label(device.Label, device.DeviceId))));
+                    .Concat(others.Where(device => device.Wipe is null && !devices.LeftOut.Contains(device.DeviceId)).Select(device => Label(device.Label, device.DeviceId))));
                 var ask = new ContentDialog
                 {
                     Title = TaoText.Get("keys_reissue_confirm_title"),
-                    Content = new TextBlock { Text = TaoText.Get("keys_reissue_confirm_body", recipients), TextWrapping = TextWrapping.Wrap },
+                    Content = new TextBlock { Text = TaoText.Get("keys_reissue_confirm_body", recipients) + LeftBehind(null), TextWrapping = TextWrapping.Wrap },
                     PrimaryButtonText = TaoText.Get("keys_reissue_button"), CloseButtonText = TaoText.Get("common_cancel"), DefaultButton = ContentDialogButton.Close, XamlRoot = XamlRoot
                 };
                 ask.Resources["AccentButtonBackground"] = Application.Current.Resources["SystemFillColorCriticalBrush"];
@@ -224,7 +231,9 @@ public sealed partial class MainPage
             var confirm = new ContentDialog
             {
                 Title = TaoText.Get("devices_erase_confirm_title", name),
-                Content = new TextBlock { Text = TaoText.Get("devices_erase_confirm_body") + "\n\n" + TaoText.Get("erase_one_account_note"), TextWrapping = TextWrapping.Wrap },
+                Content = new TextBlock { Text = TaoText.Get("devices_erase_confirm_body") + "\n\n" + TaoText.Get("erase_one_account_note")
+                    // docs/client.md "Key rotation": erasing reissues the keys at once.
+                    + (_supportsKeyRotation ? LeftBehind(erase) : ""), TextWrapping = TextWrapping.Wrap },
                 PrimaryButtonText = TaoText.Get("devices_erase_button"), CloseButtonText = TaoText.Get("common_cancel"), DefaultButton = ContentDialogButton.Close, XamlRoot = XamlRoot
             };
             confirm.Resources["AccentButtonBackground"] = Application.Current.Resources["SystemFillColorCriticalBrush"];

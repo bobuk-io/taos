@@ -113,11 +113,27 @@ internal sealed class TaoIdentityStore(TaoSpace space)
         identity.Facts = space.Facts;
         var publicIdentity = TaoCore.ReadPublicIdentity(identity);
         var previous = RecordedAccountId;
-        space.Vault.Save(space.Slot, publicIdentity.AccountId, TaoCore.ExportRaw(identity)); // The same account's entry is replaced.
+        SaveExport(publicIdentity.AccountId, TaoCore.ExportRaw(identity)); // The same account's entry is replaced.
         Values[AccountIdKey] = publicIdentity.AccountId;
         TaoDeviceBindings.Attach(publicIdentity.AccountId, Values);
         if (previous is not null && previous != publicIdentity.AccountId) space.Vault.Remove(space.Slot, previous);
         return publicIdentity;
+    }
+
+    /**
+     * The Credential Vault bounds an entry's size, and the devices the last rotation packaged (docs/protocol.md "Late
+     * devices") make it longer. The keys matter more: an entry it refuses is saved without that list, and a rotation
+     * from here then leaves a late device out, as before.
+     */
+    private void SaveExport(string accountId, string export)
+    {
+        try { space.Vault.Save(space.Slot, accountId, export); }
+        catch (Exception)
+        {
+            var fields = System.Text.Json.Nodes.JsonNode.Parse(export)!.AsObject();
+            if (!fields.Remove("packaged_devices")) throw;
+            space.Vault.Save(space.Slot, accountId, fields.ToJsonString());
+        }
     }
 
     internal void ClearIdentity()

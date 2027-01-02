@@ -529,6 +529,7 @@ impl Broker {
         let connection = self.connection();
         let now = crate::clock::unix_millis();
         let (mut pending, mut wiped) = wipe_states_on(&connection, now)?;
+        let late = super::rotation::late_devices_on(&connection, account_id)?;
         let mut statement = connection
             .prepare(
                 "SELECT device.device_id, device.label, device.created_at, device.last_seen_at,
@@ -565,6 +566,7 @@ impl Broker {
                         row.get(13)?,
                     ),
                     app_lock_exempt: row.get::<_, i64>(8)? != 0,
+                    key_package_waiting: late.contains(&device_id),
                     device_id,
                 })
             })

@@ -203,6 +203,29 @@ pub(super) fn mark_rotation_due_on(
     Ok(())
 }
 
+/// docs/protocol.md "Late devices": the account's devices the last rotation left a package for that
+/// have not certified themselves under its keys yet, so the next one may give them a package again.
+pub(super) fn late_devices_on(
+    connection: &Connection,
+    account_id: &str,
+) -> Result<std::collections::HashSet<String>, BrokerError> {
+    connection
+        .prepare(
+            "SELECT device.device_id
+             FROM device_key_packages AS package
+             JOIN accounts AS account ON account.account_id = package.account_id
+             JOIN devices AS device
+               ON device.account_id = package.account_id AND device.device_id = package.device_id
+             WHERE package.account_id = ?1 AND package.key_generation = account.key_generation
+               AND device.active = 1 AND COALESCE(device.device_key_generation, -1) <> account.key_generation",
+        )
+        .map_err(storage_error)?
+        .query_map([account_id], |row| row.get(0))
+        .map_err(storage_error)?
+        .collect::<Result<_, _>>()
+        .map_err(storage_error)
+}
+
 /// Whether `signature` over `canon` is the account's: under its `current` key, or under a key of
 /// `retired` (each with when it was retired) when `sent_at` is not later than that.
 pub(super) fn envelope_signed_by(
@@ -350,12 +373,17 @@ impl Broker {
                 )));
             }
             // docs/protocol.md "Device request keys": a device with a certificate v2 gets a package
-            // only while that certificate is at the current (pre-rotation) generation; a v1 one, as
-            // before (the transition).
+            // only while that certificate is at the current (pre-rotation) generation, or while the
+            // package of that generation is still here for it ("Late devices": it was offline and
+            // did not take the last keys yet); a v1 one, as before (the transition).
             let active: Option<bool> = transaction
                 .query_row(
                     "SELECT active = 1 AND device_public_key IS NOT NULL
-                            AND (request_public_key IS NULL OR device_key_generation = ?3)
+                            AND (request_public_key IS NULL OR device_key_generation = ?3
+                                 OR EXISTS (SELECT 1 FROM device_key_packages AS waiting
+                                            WHERE waiting.account_id = devices.account_id
+                                              AND waiting.device_id = devices.device_id
+                                              AND waiting.key_generation = ?3))
                      FROM devices WHERE account_id = ?1 AND device_id = ?2",
                     params![account_id, package.device_id, generation],
                     |row| row.get(0),

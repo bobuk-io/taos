@@ -168,6 +168,9 @@ pub struct RawKeyExport {
     /// Kept with the device key, never in a transfer.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub request_private_key: Option<String>,
+    /// docs/protocol.md "Late devices": the devices the last rotation gave a package. Never in a transfer.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub packaged_devices: Vec<crate::rotation::PackagedDevice>,
 }
 
 fn is_zero(value: &u32) -> bool {
@@ -186,6 +189,7 @@ impl RawKeyExport {
             previous_encryption_private_keys: Vec::new(),
             device_private_key: None,
             request_private_key: None,
+            packaged_devices: Vec::new(),
         }
     }
 }
@@ -395,6 +399,9 @@ pub struct Identity {
     /// docs/protocol.md "Device request keys": this device's Ed25519 request key (its seed), which
     /// signs `signer:device` requests; never exported for a transfer.
     request_seed: Option<Zeroizing<[u8; 32]>>,
+    /// docs/protocol.md "Late devices": whom the rotation that made these keys gave a package, and the
+    /// key each was sealed to; empty before the first one, and from a client that did not say.
+    packaged_devices: Vec<crate::rotation::PackagedDevice>,
 }
 
 /// What `Identity::rotate` makes: the new identity to store once the broker took `body`, the body of
@@ -415,6 +422,24 @@ struct KeyPackageContent {
     encryption_private_key: String,
     #[serde(default)]
     previous_encryption_private_keys: Vec<String>,
+    #[serde(default)]
+    packaged_devices: Vec<crate::rotation::PackagedDevice>,
+}
+
+/// The devices of a `GET /v1/devices` answer a rotation from `own_device_id` has to account for: every
+/// other one that is not being erased, with its id.
+fn other_devices<'a>(
+    devices_answer: &'a serde_json::Value,
+    own_device_id: &'a str,
+) -> impl Iterator<Item = (&'a str, &'a serde_json::Value)> {
+    devices_answer
+        .get("devices")
+        .and_then(serde_json::Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter(|device| device.get("wipe").is_none_or(serde_json::Value::is_null))
+        .filter_map(|device| Some((device.get("device_id")?.as_str()?, device)))
+        .filter(move |(device_id, _)| *device_id != own_device_id)
 }
 
 impl Identity {
@@ -427,6 +452,7 @@ impl Identity {
             previous_encryption_secrets: Vec::new(),
             device_secret: None,
             request_seed: None,
+            packaged_devices: Vec::new(),
         }
     }
 
@@ -454,6 +480,7 @@ impl Identity {
             .collect::<Result<_, _>>()?;
         identity.device_secret = export.device_private_key.as_deref().map(decode_private_key).transpose()?;
         identity.request_seed = export.request_private_key.as_deref().map(decode_private_key).transpose()?;
+        identity.packaged_devices = export.packaged_devices.clone();
         Ok(identity)
     }
 
@@ -468,6 +495,7 @@ impl Identity {
             previous_encryption_secrets: self.previous_encryption_secrets.clone(),
             device_secret: self.device_secret.clone(),
             request_seed: self.request_seed.clone(),
+            packaged_devices: self.packaged_devices.clone(),
         }
     }
 
@@ -599,11 +627,49 @@ impl Identity {
         })
     }
 
+    /// The key a rotation now seals `device`'s package to (an entry of `GET /v1/devices`), or `None` when
+    /// it is left out. docs/protocol.md "Device request keys", "Retired keys": a certificate counts only
+    /// under the account's current key, a v2 one at the current generation too. "Late devices": one that
+    /// has not taken the last keys yet has no such certificate; it gets a package when the broker still
+    /// holds the last one for it and this device knows, from the rotation itself, that it was sealed to
+    /// the very key listed — a retired key alone certifies nothing.
+    fn package_key_for(&self, account_id: &str, signing_public_key: &str, device: &serde_json::Value) -> Option<String> {
+        use crate::rotation::{self, ListedDeviceKey};
+        let device_id = device.get("device_id").and_then(serde_json::Value::as_str)?;
+        let (certified, package_key) = match rotation::listed_device_key(device.get("device_key"))? {
+            ListedDeviceKey::V2(key) => (
+                rotation::device_key_v2_problem(account_id, device_id, &key, signing_public_key, self.key_generation).is_none(),
+                key.package_public_key,
+            ),
+            ListedDeviceKey::V1(key) => (
+                rotation::device_key_verifies(account_id, device_id, &key, &[signing_public_key.to_string()]),
+                key.public_key,
+            ),
+        };
+        let late = || {
+            device.get("key_package_waiting").and_then(serde_json::Value::as_bool) == Some(true)
+                && self
+                    .packaged_devices
+                    .iter()
+                    .any(|known| known.device_id == device_id && known.package_public_key == package_key)
+        };
+        (certified || late()).then_some(package_key)
+    }
+
+    /// The account's other devices a rotation now would give no package (docs/client.md "Key
+    /// rotation": Erase… and Reissue Keys… name them first), by id, as [`Self::rotate`] decides it.
+    pub fn rotation_leaves_out(&self, devices_answer: &serde_json::Value, own_device_id: &str) -> Result<Vec<String>, IdentityError> {
+        let (account_id, signing) = (self.account_id()?, self.signing_public_key()?);
+        Ok(other_devices(devices_answer, own_device_id)
+            .filter(|(_, device)| self.package_key_for(&account_id, &signing, device).is_none())
+            .map(|(device_id, _)| device_id.to_string())
+            .collect())
+    }
+
     /// docs/client.md "Key rotation", reissuing: new keys for this account, the record signed by
     /// the current signing key and the new one, the new keys' bundle, and a package for every other
     /// device of `devices_answer` (the `GET /v1/devices` answer: its devices and the account's
-    /// `key_chain`) that is not being erased and has a device key certified under a key of the
-    /// chain. Store the new identity only once the broker took the body.
+    /// `key_chain`) that is not being erased and whose package key it can trust. Store the new identity only once the broker took the body.
     pub fn rotate(&self, devices_answer: &serde_json::Value, own_device_id: &str) -> Result<KeyRotationOutcome, IdentityError> {
         let now = i64::try_from(
             SystemTime::now()
@@ -654,6 +720,18 @@ impl Identity {
         let bundle = fresh.key_bundle(Some(issued_at))?;
         let mut previous = self.previous_encryption_secrets.clone();
         previous.push(self.encryption_secret.clone());
+        let current_signing_key = self.signing_public_key()?;
+        let mut packaged = Vec::new();
+        let mut left_out = Vec::new();
+        for (device_id, device) in other_devices(devices_answer, own_device_id) {
+            match self.package_key_for(&account_id, &current_signing_key, device) {
+                Some(package_public_key) => packaged.push(rotation::PackagedDevice {
+                    device_id: device_id.to_string(),
+                    package_public_key,
+                }),
+                None => left_out.push(device_id.to_string()),
+            }
+        }
         let plaintext = Zeroizing::new(serde_json::to_vec(&serde_json::json!({
             "version": rotation::KEY_PACKAGE_VERSION,
             "account_id": account_id,
@@ -661,56 +739,20 @@ impl Identity {
             "signing_private_key": encode_b64(&fresh.signing_seed[..]),
             "encryption_private_key": encode_b64(&fresh.encryption_secret[..]),
             "previous_encryption_private_keys": previous.iter().map(|key| encode_b64(&key[..])).collect::<Vec<_>>(),
+            "packaged_devices": packaged.iter().take(rotation::PACKAGED_DEVICES_MAX).collect::<Vec<_>>(),
         }))?);
-        let current_signing_key = self.signing_public_key()?;
-        // docs/protocol.md "Retired keys": a certificate counts only under the current signing key — v2
-        // at the current generation, and v1 too (it is certified again at every start and after a
-        // package), so a certificate a retired key made gets no package.
-        let current_keys = vec![current_signing_key.clone()];
         let mut packages = Vec::new();
-        let mut left_out = Vec::new();
-        for device in devices_answer
-            .get("devices")
-            .and_then(serde_json::Value::as_array)
-            .into_iter()
-            .flatten()
-        {
-            let Some(device_id) = device.get("device_id").and_then(serde_json::Value::as_str) else {
-                continue;
-            };
-            let being_erased = device.get("wipe").is_some_and(|wipe| !wipe.is_null());
-            if device_id == own_device_id || being_erased {
-                continue;
-            }
-            // docs/protocol.md "Device request keys", "Retired keys": a certificate v2 counts only under
-            // the current key at the current generation; a v1 one (the transition) under the current key.
-            let package_key = match rotation::listed_device_key(device.get("device_key")) {
-                Some(rotation::ListedDeviceKey::V2(key)) => rotation::device_key_v2_problem(
-                    &account_id,
-                    device_id,
-                    &key,
-                    &current_signing_key,
-                    self.key_generation,
-                )
-                .is_none()
-                .then_some(key.package_public_key),
-                Some(rotation::ListedDeviceKey::V1(key)) => {
-                    rotation::device_key_verifies(&account_id, device_id, &key, &current_keys).then_some(key.public_key)
-                }
-                None => None,
-            };
-            let Some(package_key) = package_key else {
-                left_out.push(device_id.to_string());
-                continue;
-            };
+        for device in &packaged {
             let (ephemeral, nonce) = match fixed_randomness {
                 Some(fixed) => fixed,
                 None => (crypto::random_bytes::<32>()?, crypto::random_bytes::<12>()?),
             };
             let ephemeral = Zeroizing::new(ephemeral);
             packages.push(serde_json::json!({
-                "device_id": device_id,
-                "package": rotation::seal_key_package(&package_key, &account_id, device_id, generation, &plaintext, &ephemeral, &nonce)?,
+                "device_id": device.device_id,
+                "package": rotation::seal_key_package(
+                    &device.package_public_key, &account_id, &device.device_id, generation, &plaintext, &ephemeral, &nonce,
+                )?,
             }));
         }
         let mut body = serde_json::json!({
@@ -728,6 +770,7 @@ impl Identity {
         identity.previous_encryption_secrets = previous;
         identity.device_secret = self.device_secret.clone();
         identity.request_seed = self.request_seed.clone();
+        identity.packaged_devices = packaged;
         // docs/protocol.md "Device request keys": a device with a request key recertifies itself in
         // the rotation, under the new keys and generation (its request key unchanged).
         if identity.has_request_key() && identity.has_device_key() {
@@ -803,6 +846,7 @@ impl Identity {
         fresh.previous_encryption_secrets = previous;
         fresh.device_secret = self.device_secret.clone();
         fresh.request_seed = self.request_seed.clone();
+        fresh.packaged_devices = content.packaged_devices.clone();
         Ok(fresh)
     }
 
@@ -896,10 +940,12 @@ impl Identity {
         let mut export = self.export_for_transfer();
         export.device_private_key = self.device_secret.as_ref().map(|key| encode_b64(&key[..]));
         export.request_private_key = self.request_seed.as_ref().map(|key| encode_b64(&key[..]));
+        export.packaged_devices = self.packaged_devices.clone();
         export
     }
 
-    /// What a transfer carries: [`Self::export_raw`] without the device key and the request key.
+    /// What a transfer carries: [`Self::export_raw`] without the device key, the request key and the
+    /// devices packaged last.
     pub fn export_for_transfer(&self) -> RawKeyExport {
         let mut export = RawKeyExport::keys(
             encode_b64(&self.signing_seed[..]),
@@ -1876,6 +1922,115 @@ mod tests {
         // A device without a request key sends no device_key of its own (an older build's rotation).
         let plain = ipad.rotate(&answer, "ipad").unwrap();
         assert!(plain.body.get("device_key").is_none());
+    }
+
+    /// An account of `GET /v1/devices` entries for the "Late devices" tests: `devices` with their
+    /// certificates v2 as they were published, and whether the broker holds a package they did not take.
+    fn listed(devices: &[(&str, &Identity, bool)], chain: &[serde_json::Value]) -> serde_json::Value {
+        let entries: Vec<serde_json::Value> = devices
+            .iter()
+            .map(|(id, identity, waiting)| {
+                let mut entry = serde_json::json!({
+                    "device_id": id, "wipe": null, "device_key": identity.device_key_certificate_v2(id, 7).unwrap(),
+                });
+                if *waiting {
+                    entry["key_package_waiting"] = serde_json::json!(true);
+                }
+                entry
+            })
+            .collect();
+        serde_json::json!({"devices": entries, "key_chain": chain})
+    }
+
+    fn package_for(outcome: &KeyRotationOutcome, device_id: &str) -> Option<serde_json::Value> {
+        outcome.body["packages"].as_array().unwrap().iter().find(|p| p["device_id"] == device_id).map(|p| p["package"].clone())
+    }
+
+    /// docs/protocol.md "Late devices": two reissues in a row (two erasures) while the phone is offline;
+    /// it takes the last package, two generations on, and everything sealed in between opens.
+    #[test]
+    fn a_device_offline_through_two_reissues_keeps_the_account() {
+        let first = Identity::generate().unwrap();
+        let (mac, phone, tablet) =
+            (first.with_request_key().unwrap(), first.with_request_key().unwrap(), first.with_request_key().unwrap());
+        let one = mac.rotate(&listed(&[("mac", &mac, false), ("phone", &phone, false), ("tablet", &tablet, false)], &[]), "mac").unwrap();
+        assert!(one.left_out.is_empty());
+        let chain1 = vec![one.body["rotation"].clone()];
+        // What the device keeps between the two is its stored export.
+        let mac1 = Identity::import_raw(&serde_json::from_str(&one.identity.export_raw_json().unwrap()).unwrap()).unwrap();
+        assert!(mac1.export_for_transfer().packaged_devices.is_empty(), "never in a transfer");
+        // The tablet took the first package; it knows about the phone from inside it.
+        let tablet1 = tablet
+            .install_key_package(&serde_json::json!({"key_generation": 1, "package": package_for(&one, "tablet"), "key_chain": chain1}), "tablet")
+            .unwrap();
+
+        for (reissuer, own) in [(&mac1, "mac"), (&tablet1, "tablet")] {
+            let list = listed(&[("mac", &mac1, false), ("phone", &phone, true), ("tablet", &tablet1, false)], &chain1);
+            assert!(reissuer.rotation_leaves_out(&list, own).unwrap().is_empty());
+            let two = reissuer.rotate(&list, own).unwrap();
+            assert_eq!(two.body["leave_out"], serde_json::json!([]), "{own}");
+            let chain2 = vec![chain1[0].clone(), two.body["rotation"].clone()];
+            let phone2 = phone
+                .install_key_package(&serde_json::json!({"key_generation": 2, "package": package_for(&two, "phone"), "key_chain": chain2}), "phone")
+                .expect("the phone keeps the account");
+            assert_eq!(phone2.signing_public_key().unwrap(), two.identity.signing_public_key().unwrap());
+            assert_eq!(phone2.key_generation(), 2);
+            let sender = Identity::generate().unwrap();
+            for key in [&first, &one.identity, &two.identity] {
+                let envelope = sender
+                    .message_envelope("s", &first.account_id().unwrap(), &key.encryption_public_key().unwrap(), b"kept", None, None, None)
+                    .unwrap();
+                assert_eq!(phone2.decrypt_envelope(&envelope).unwrap(), b"kept");
+            }
+            // Still offline at a third one: the phone is known from the second too.
+            let list = listed(&[("mac", &two.identity, false), ("phone", &phone, true)], &chain2);
+            assert!(two.identity.rotation_leaves_out(&list, own).unwrap().is_empty());
+        }
+    }
+
+    /// A retired key alone certifies nothing: a late device gets a package only under the id and the
+    /// package key the last rotation gave one, and only while the broker holds that package.
+    #[test]
+    fn a_retired_key_earns_no_package_for_a_late_device() {
+        let first = Identity::generate().unwrap();
+        let (mac, phone) = (first.with_request_key().unwrap(), first.with_request_key().unwrap());
+        let one = mac.rotate(&listed(&[("mac", &mac, false), ("phone", &phone, false)], &[]), "mac").unwrap();
+        let (mac1, chain) = (&one.identity, [one.body["rotation"].clone()]);
+        // A thief with the retired keys, under the phone's id with a package key of its own, and under another id.
+        let thief = first.with_request_key().unwrap();
+        for (why, list) in [
+            ("another package key", listed(&[("phone", &thief, true)], &chain)),
+            ("another device id", listed(&[("burner", &thief, true)], &chain)),
+            ("the phone's certificate under another id", {
+                let mut list = listed(&[("phone", &phone, true)], &chain);
+                list["devices"][0]["device_id"] = serde_json::json!("burner");
+                list
+            }),
+            ("an old broker, or no package left", listed(&[("phone", &phone, false)], &chain)),
+        ] {
+            let outcome = mac1.rotate(&list, "mac").unwrap();
+            assert!(outcome.body["packages"].as_array().unwrap().is_empty(), "{why}");
+            assert_eq!(outcome.left_out.len(), 1, "{why}");
+            assert_eq!(mac1.rotation_leaves_out(&list, "mac").unwrap(), outcome.left_out, "{why}");
+        }
+        // Keys a client from before made: its package says nothing about the others, which changes nothing.
+        let mut export = mac1.export_raw();
+        export.packaged_devices.clear();
+        let from_before = Identity::import_raw(&export).unwrap();
+        assert!(!from_before.export_raw_json().unwrap().contains("packaged_devices"));
+        assert_eq!(from_before.rotation_leaves_out(&listed(&[("phone", &phone, true)], &chain), "mac").unwrap(), ["phone"]);
+    }
+
+    /// A package stays under the broker's 16 KiB with more devices than it names.
+    #[test]
+    fn many_devices_still_fit_in_a_package() {
+        let mac = Identity::generate().unwrap().with_request_key().unwrap();
+        let ids: Vec<String> = (0..60).map(|n| format!("01234567-89AB-CDEF-0123-4567{n:08}")).collect();
+        let list = listed(&ids.iter().map(|id| (id.as_str(), &mac, false)).collect::<Vec<_>>(), &[]);
+        let outcome = mac.rotate(&list, "mac").unwrap();
+        let largest = outcome.body["packages"].as_array().unwrap().iter().map(|p| p["package"].as_str().unwrap().len()).max().unwrap();
+        assert!(largest <= 16 * 1024 / 4 * 3, "{largest}");
+        assert_eq!(outcome.identity.export_raw().packaged_devices.len(), 60, "the device itself keeps them all");
     }
 
     #[test]

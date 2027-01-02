@@ -698,6 +698,9 @@ nonisolated struct TaoAccount {
     /// docs/protocol.md "Device request keys": this device's own Ed25519 key, which signs its
     /// requests once the broker bound it; never in a transfer.
     let requestKey: Curve25519.Signing.PrivateKey?
+    /// docs/protocol.md "Late devices": whom the rotation that made these keys gave a package, and the key
+    /// each was sealed to; never in a transfer.
+    let packagedDevices: [TaoPackagedDevice]
 
     init(
         signingKey: Curve25519.Signing.PrivateKey,
@@ -706,7 +709,8 @@ nonisolated struct TaoAccount {
         keyGeneration: Int = 0,
         previousEncryptionKeys: [Curve25519.KeyAgreement.PrivateKey] = [],
         deviceKey: Curve25519.KeyAgreement.PrivateKey? = nil,
-        requestKey: Curve25519.Signing.PrivateKey? = nil
+        requestKey: Curve25519.Signing.PrivateKey? = nil,
+        packagedDevices: [TaoPackagedDevice] = []
     ) {
         self.signingKey = signingKey
         self.encryptionKey = encryptionKey
@@ -718,6 +722,7 @@ nonisolated struct TaoAccount {
         self.previousEncryptionKeys = previousEncryptionKeys
         self.deviceKey = deviceKey
         self.requestKey = requestKey
+        self.packagedDevices = packagedDevices
     }
 
     /// This identity with a device key and a request key: itself when it has both, with fresh ones
@@ -729,7 +734,8 @@ nonisolated struct TaoAccount {
             signingKey: signingKey, encryptionKey: encryptionKey, accountID: accountID,
             keyGeneration: keyGeneration, previousEncryptionKeys: previousEncryptionKeys,
             deviceKey: deviceKey ?? Curve25519.KeyAgreement.PrivateKey(),
-            requestKey: requestKey ?? Curve25519.Signing.PrivateKey()
+            requestKey: requestKey ?? Curve25519.Signing.PrivateKey(),
+            packagedDevices: packagedDevices
         )
     }
 
@@ -785,10 +791,12 @@ nonisolated struct TaoAccount {
         var export = transferExport()
         export.devicePrivateKey = deviceKey?.rawRepresentation.base64URLString()
         export.requestPrivateKey = requestKey?.rawRepresentation.base64URLString()
+        export.packagedDevices = packagedDevices.isEmpty ? nil : packagedDevices
         return export
     }
 
-    /// What a transfer carries: `rawExport()` without the device key and the request key
+    /// What a transfer carries: `rawExport()` without the device key, the request key and the devices
+    /// packaged last
     /// (docs/protocol.md "Account Transfer QR").
     func transferExport() -> RawKeyExport {
         RawKeyExport(
@@ -823,7 +831,8 @@ nonisolated struct TaoAccount {
             },
             requestKey: try export.requestPrivateKey.map {
                 try Curve25519.Signing.PrivateKey(rawRepresentation: Data(base64URL: $0))
-            }
+            },
+            packagedDevices: export.packagedDevices ?? []
         )
     }
 
@@ -2516,6 +2525,19 @@ nonisolated struct AckResponsePayload: Codable {
     }
 }
 
+/// docs/protocol.md "Late devices": a device the last rotation gave a package, and the key it was sealed
+/// to. Kept with the account's keys and carried inside every package, so whoever reissues next knows,
+/// without the broker's word, whose package key that is.
+nonisolated struct TaoPackagedDevice: Codable, Equatable, Sendable {
+    var deviceID: String
+    var packagePublicKey: String
+
+    enum CodingKeys: String, CodingKey {
+        case deviceID = "device_id"
+        case packagePublicKey = "package_public_key"
+    }
+}
+
 nonisolated struct RawKeyExport: Codable {
     var version: String
     var signingPrivateKey: String
@@ -2530,6 +2552,8 @@ nonisolated struct RawKeyExport: Codable {
     /// docs/protocol.md "Device request keys": this device's Ed25519 request key (the 32-byte seed),
     /// only in the device's own Keychain item, never in a transfer.
     var requestPrivateKey: String? = nil
+    /// docs/protocol.md "Late devices": whom the last rotation gave a package; never in a transfer.
+    var packagedDevices: [TaoPackagedDevice]? = nil
 
     enum CodingKeys: String, CodingKey {
         case version
@@ -2540,6 +2564,7 @@ nonisolated struct RawKeyExport: Codable {
         case previousEncryptionPrivateKeys = "previous_encryption_private_keys"
         case devicePrivateKey = "device_private_key"
         case requestPrivateKey = "request_private_key"
+        case packagedDevices = "packaged_devices"
     }
 }
 
@@ -2566,9 +2591,13 @@ nonisolated final class TaoIdentityStore: Sendable {
     private let lastSynced = OSAllocatedUnfairLock<String?>(initialState: nil)
 
     private static func syncKey(_ export: RawKeyExport) -> String {
-        ([export.version, export.signingPrivateKey, export.encryptionPrivateKey, export.accountID ?? "",
-          String(export.keyGeneration ?? 0), export.devicePrivateKey ?? "", export.requestPrivateKey ?? ""]
-            + (export.previousEncryptionPrivateKeys ?? [])).joined(separator: "\n")
+        var fields = [
+            export.version, export.signingPrivateKey, export.encryptionPrivateKey, export.accountID ?? "",
+            String(export.keyGeneration ?? 0), export.devicePrivateKey ?? "", export.requestPrivateKey ?? "",
+        ]
+        fields += export.previousEncryptionPrivateKeys ?? []
+        for device in export.packagedDevices ?? [] { fields += [device.deviceID, device.packagePublicKey] }
+        return fields.joined(separator: "\n")
     }
 
     func save(_ identity: TaoAccount) {
@@ -4000,6 +4029,8 @@ nonisolated enum TaoKeyRotation {
         var signingPrivateKey: String
         var encryptionPrivateKey: String
         var previousEncryptionPrivateKeys: [String]
+        /// docs/protocol.md "Late devices"; nil from a client that did not say.
+        var packagedDevices: [TaoPackagedDevice]?
 
         enum CodingKeys: String, CodingKey {
             case version
@@ -4008,6 +4039,36 @@ nonisolated enum TaoKeyRotation {
             case signingPrivateKey = "signing_private_key"
             case encryptionPrivateKey = "encryption_private_key"
             case previousEncryptionPrivateKeys = "previous_encryption_private_keys"
+            case packagedDevices = "packaged_devices"
+        }
+    }
+
+    /// At most this many devices are named inside a package, which the broker takes up to 16 KiB.
+    static let packagedDevicesMax = 40
+
+    /// The account's other devices a rotation from `ownDeviceID` has to account for, each with the key
+    /// its package goes to; nil when it is left out. docs/protocol.md "Retired keys": a certificate
+    /// counts only under the current signing key — v2 at the current generation ("Device request keys"),
+    /// and v1 too (its devices certify again at every start and after taking a package). "Late devices":
+    /// one that has not taken the last keys yet has no such certificate; it gets a package when the
+    /// broker still holds the last one for it and `account` knows, from the rotation itself, that it was
+    /// sealed to the very key listed. A retired key alone certifies nothing.
+    static func packageKeys(
+        _ account: TaoAccount, devices: TaoDevicesPayload, ownDeviceID: String
+    ) -> [(device: TaoDeviceEntry, packageKey: String?)] {
+        devices.devices.filter { $0.deviceID != ownDeviceID && $0.wipe == nil }.map { device in
+            guard let key = device.deviceKey else { return (device, nil) }
+            let packageKey = key.packagePublicKey ?? key.publicKey
+            let certified = key.isV2
+                ? deviceKeyV2Verifies(
+                    accountID: account.accountID, deviceID: device.deviceID, key: key,
+                    signingKey: account.signingPublicKey, keyGeneration: account.keyGeneration)
+                : deviceKeyVerifies(
+                    accountID: account.accountID, deviceID: device.deviceID, key: key,
+                    signingKeys: [account.signingPublicKey])
+            let late = device.keyPackageWaiting == true && account.packagedDevices.contains(
+                TaoPackagedDevice(deviceID: device.deviceID, packagePublicKey: packageKey))
+            return (device, certified || late ? packageKey : nil)
         }
     }
 
@@ -4015,13 +4076,13 @@ nonisolated enum TaoKeyRotation {
         var account: TaoAccount
         /// The body of `POST /v1/accounts/me/keys/rotate`.
         var body: Data
-        /// The devices left out: no device key, or one the chain does not certify.
+        /// The devices left out: no device key, or one this device cannot trust (`packageKeys`).
         var leftOut: [String]
     }
 
     /// docs/client.md "Key rotation", reissuing: new keys, the record signed by the current key and
     /// the new one, the new bundle, a package for every other active device that is not being erased
-    /// and has a certified key. Store `account` only once the broker took `body`.
+    /// and whose key it can trust. Store `account` only once the broker took `body`.
     static func rotate(
         _ account: TaoAccount, devices: TaoDevicesPayload, ownDeviceID: String,
         now: Date = Date(), fresh: TaoAccount = .generate()
@@ -4045,34 +4106,26 @@ nonisolated enum TaoKeyRotation {
         record.signature = try fresh.sign(canon)
         let bundle = try fresh.keyBundle(issuedAt: issuedAt)
         let previous = account.previousEncryptionKeys + [try Curve25519.KeyAgreement.PrivateKey(rawRepresentation: account.encryptionPrivateKeyData)]
+        let recipients = packageKeys(account, devices: devices, ownDeviceID: ownDeviceID)
+        let packaged = recipients.compactMap { entry in
+            entry.packageKey.map { TaoPackagedDevice(deviceID: entry.device.deviceID, packagePublicKey: $0) }
+        }
+        let leftOut = recipients.filter { $0.packageKey == nil }.map(\.device.deviceID)
         let plaintext = try JSON.data(PackageContent(
             version: 1, accountID: account.accountID, keyGeneration: generation,
             signingPrivateKey: fresh.signingPrivateKeyData.base64URLString(),
             encryptionPrivateKey: fresh.encryptionPrivateKeyData.base64URLString(),
-            previousEncryptionPrivateKeys: previous.map { $0.rawRepresentation.base64URLString() }
+            previousEncryptionPrivateKeys: previous.map { $0.rawRepresentation.base64URLString() },
+            packagedDevices: Array(packaged.prefix(packagedDevicesMax))
         ))
-        var packages: [[String: String]] = []
-        var leftOut: [String] = []
-        for device in devices.devices where device.deviceID != ownDeviceID && device.wipe == nil {
-            // docs/protocol.md "Retired keys": a certificate counts only under the current signing key
-            // — v2 at the current generation ("Device request keys"), and v1 too (its devices certify
-            // again at every start and after taking a package). A retired key certifies nothing.
-            guard let key = device.deviceKey,
-                  key.isV2
-                    ? deviceKeyV2Verifies(
-                        accountID: account.accountID, deviceID: device.deviceID, key: key,
-                        signingKey: account.signingPublicKey, keyGeneration: account.keyGeneration)
-                    : deviceKeyVerifies(
-                        accountID: account.accountID, deviceID: device.deviceID, key: key,
-                        signingKeys: [account.signingPublicKey])
-            else { leftOut.append(device.deviceID); continue }
-            packages.append([
+        let packages = try packaged.map { device in
+            [
                 "device_id": device.deviceID,
                 "package": try sealPackage(
-                    devicePublicKey: key.packagePublicKey ?? key.publicKey, accountID: account.accountID, deviceID: device.deviceID,
+                    devicePublicKey: device.packagePublicKey, accountID: account.accountID, deviceID: device.deviceID,
                     generation: generation, plaintext: plaintext
                 ),
-            ])
+            ]
         }
         // docs/protocol.md "Key rotation and device keys": every other active device that is not
         // being erased is either in `packages` or named in `leave_out`; the broker refuses a
@@ -4092,7 +4145,8 @@ nonisolated enum TaoKeyRotation {
             signingKey: try Curve25519.Signing.PrivateKey(rawRepresentation: fresh.signingPrivateKeyData),
             encryptionKey: try Curve25519.KeyAgreement.PrivateKey(rawRepresentation: fresh.encryptionPrivateKeyData),
             accountID: account.accountID, keyGeneration: generation,
-            previousEncryptionKeys: previous, deviceKey: account.deviceKey, requestKey: account.requestKey
+            previousEncryptionKeys: previous, deviceKey: account.deviceKey, requestKey: account.requestKey,
+            packagedDevices: packaged
         )
         let ownCertificate = rotated.requestKey != nil && rotated.deviceKey != nil
             ? try rotated.deviceKeyCertificateV2(deviceID: ownDeviceID, issuedAt: issuedAt) : nil
@@ -4135,7 +4189,7 @@ nonisolated enum TaoKeyRotation {
         return TaoAccount(
             signingKey: signing, encryptionKey: encryption, accountID: account.accountID,
             keyGeneration: response.keyGeneration, previousEncryptionKeys: previous, deviceKey: deviceKey,
-            requestKey: account.requestKey
+            requestKey: account.requestKey, packagedDevices: content.packagedDevices ?? []
         )
     }
 }
@@ -12114,6 +12168,8 @@ nonisolated struct TaoDeviceEntry: Codable, Equatable, Identifiable, Sendable {
     var deviceKey: TaoDeviceKeyPayload? = nil
     /// docs/protocol.md "App lock interval": the server admin exempts this device from the app lock.
     var appLockExempt: Bool? = nil
+    /// docs/protocol.md "Late devices": the broker still holds the last rotation's package for it.
+    var keyPackageWaiting: Bool? = nil
 
     var id: String { deviceID }
     var isThisDevice: Bool { thisDevice == true }
@@ -12130,6 +12186,7 @@ nonisolated struct TaoDeviceEntry: Codable, Equatable, Identifiable, Sendable {
         case wipe
         case deviceKey = "device_key"
         case appLockExempt = "app_lock_exempt"
+        case keyPackageWaiting = "key_package_waiting"
     }
 }
 

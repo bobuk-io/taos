@@ -404,6 +404,18 @@ pub fn device_key_v2_problem(
     None
 }
 
+/// docs/protocol.md "Late devices": a device the last rotation gave a package, and the key it was
+/// sealed to. The rotating device keeps the list with the account's keys and every package carries it,
+/// so whoever reissues next knows, without the broker's word, whose package key that is.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, zeroize::Zeroize)]
+pub struct PackagedDevice {
+    pub device_id: String,
+    pub package_public_key: String,
+}
+
+/// At most this many devices are named inside a package, which the broker takes up to 16 KiB.
+pub const PACKAGED_DEVICES_MAX: usize = 40;
+
 pub fn key_package_aad(account_id: &str, device_id: &str, key_generation: u32) -> String {
     format!(
         "tao-silence:key-package:v1\naccount-id:{account_id}\ndevice-id:{device_id}\nkey-generation:{key_generation}"

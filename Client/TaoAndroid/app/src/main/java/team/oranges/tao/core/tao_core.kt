@@ -881,6 +881,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_tao_core_checksum_method_taoidentity_rotate(
     ): Int
+    external fun uniffi_tao_core_checksum_method_taoidentity_rotation_leaves_out(
+    ): Int
     external fun uniffi_tao_core_checksum_method_taoidentity_sign_request(
     ): Int
     external fun uniffi_tao_core_checksum_method_taoidentity_sign_request_at(
@@ -1023,6 +1025,8 @@ internal object UniffiLib {
     external fun uniffi_tao_core_fn_method_taoidentity_resign_envelope(`ptr`: Long,`envelope`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_tao_core_fn_method_taoidentity_rotate(`ptr`: Long,`devicesJson`: RustBuffer.ByValue,`ownDeviceId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_tao_core_fn_method_taoidentity_rotation_leaves_out(`ptr`: Long,`devicesJson`: RustBuffer.ByValue,`ownDeviceId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_tao_core_fn_method_taoidentity_sign_request(`ptr`: Long,`method`: RustBuffer.ByValue,`path`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,`deviceId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -1524,6 +1528,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_tao_core_checksum_method_taoidentity_rotate() and 0xFFFF) != 27066) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_tao_core_checksum_method_taoidentity_rotation_leaves_out() and 0xFFFF) != 30737) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_tao_core_checksum_method_taoidentity_sign_request() and 0xFFFF) != 24556) {
@@ -2229,6 +2236,12 @@ public interface TaoIdentityInterface {
     
     fun `rotate`(`devicesJson`: kotlin.String, `ownDeviceId`: kotlin.String): KeyRotationData
     
+    /**
+     * The account's other devices a rotation now would give no package, by id (docs/client.md "Key
+     * rotation"): `devices_json` is the `GET /v1/devices` answer.
+     */
+    fun `rotationLeavesOut`(`devicesJson`: kotlin.String, `ownDeviceId`: kotlin.String): List<kotlin.String>
+    
     fun `signRequest`(`method`: kotlin.String, `path`: kotlin.String, `body`: kotlin.ByteArray, `deviceId`: kotlin.String): SignedRequestData
     
     /**
@@ -2806,6 +2819,26 @@ open class TaoIdentity: Disposable, AutoCloseable, TaoIdentityInterface
     callWithHandle {
     uniffiRustCallWithError(CoreException) { _status ->
     UniffiLib.uniffi_tao_core_fn_method_taoidentity_rotate(
+        it,
+        
+        FfiConverterString.lower(`devicesJson`),
+        FfiConverterString.lower(`ownDeviceId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The account's other devices a rotation now would give no package, by id (docs/client.md "Key
+     * rotation"): `devices_json` is the `GET /v1/devices` answer.
+     */
+    @Throws(CoreException::class)override fun `rotationLeavesOut`(`devicesJson`: kotlin.String, `ownDeviceId`: kotlin.String): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(CoreException) { _status ->
+    UniffiLib.uniffi_tao_core_fn_method_taoidentity_rotation_leaves_out(
         it,
         
         FfiConverterString.lower(`devicesJson`),

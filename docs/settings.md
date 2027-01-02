@@ -47,7 +47,7 @@ way to say `TAO_REQUEST_MIN_VERSION=v2`.
 | `TAO_FILE_MAX_BYTES` | 64 MiB, also the most | The largest single upload. The apps send bigger files in parts of 64 MiB, so a lower value breaks those. |
 | `TAO_FILE_OWNER_QUOTA_BYTES` | none | The most one account's files may take together. |
 | `TAO_DEVICE_DORMANT_DAYS` | `7` | A device not seen for so long stops getting copies. It catches up when it returns. |
-| `TAO_DEVICE_FORGET_DAYS` | `60` | A device not seen for so long leaves its account's device list, if the person used another device since. It registers again by itself if TaoS opens on it. `0` keeps every device. |
+| `TAO_DEVICE_FORGET_DAYS` | `60` | A device not seen for so long leaves its account's device list, if the person used another device since. It registers again by itself if TaoS opens on it. A device that waits to be erased leaves the list too, but its order stays. `0` keeps every device. |
 | `TAO_FILE_VAULT_ACCOUNT_ID` | none | An account people may let read files from their Saved Messages ([file vault](protocol.md#file-vault-optional-household-server-file-access)). |
 | `TAO_FILE_VAULT_LABEL` | `server` | How the apps name it when they ask for consent. |
 

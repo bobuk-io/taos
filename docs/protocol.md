@@ -270,8 +270,10 @@ A sleeping device not seen for `TAO_DEVICE_FORGET_DAYS` (default 60, `0` for nev
 **forgotten**, so reinstalled apps and retired phones do not fill the account's device
 list: its row, push tokens, device key, deliveries and request nonces go. Only when the
 account used another of its devices since: an account nobody has used for so long keeps
-all of them, and bots keep theirs. A device ordered to [erase itself](#remote-wipe) is not forgotten: the
-order waits for it. Forgetting is tidying, not a lock: the account's keys do not become due
+all of them, and bots keep theirs. A device ordered to [erase itself](#remote-wipe) and unseen for
+as long goes too, once the broker has no push token for it (at most 30 days after the order), and no
+system message tells of it; the order stays, so its id is still refused and it is still told to erase
+itself if it ever connects. Forgetting is tidying, not a lock: the account's keys do not become due
 ([Key rotation](#key-rotation)), and a forgotten device that is opened again registers with
 `POST /v1/devices` as at every start, under its old id, reads what it missed from the history, and the
 account hears `device.added`. If the keys were reissued in the meantime it was left out, like
@@ -2021,7 +2023,7 @@ Schema 27: `device_wipes (account_id → accounts ON DELETE CASCADE, device_id, 
 ordered_at, ordered_by CHECK IN ('account','admin'), ordered_by_account_id (null for the
 operator token), last_signal_at, acknowledged_at, PRIMARY KEY (account_id, device_id))`;
 `label` is copied from the device when the wipe is ordered, since the device row goes on
-acknowledgement. Until then the broker keeps the device row with `devices.active = 0`, which is what
+acknowledgement. Until then, or until the device is [forgotten](#registration), the broker keeps the device row with `devices.active = 0`, which is what
 takes it out of the fan-out, the push and VoIP lists and the calls.
 
 <a id="sign-out"></a>

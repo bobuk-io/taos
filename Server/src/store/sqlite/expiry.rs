@@ -15,6 +15,9 @@ impl Broker {
     /// since; `connected` ones stay. An account nobody has used for that long keeps all it has, and
     /// so do bots. Unlike a removal by the admin it locks nobody out and the account's keys stay: a
     /// device that is used again registers anew at its next start.
+    ///
+    /// A device ordered to erase itself goes too, without a word, once no push can reach it: its order
+    /// stays (`device_wipes`), so it is still told to erase itself if it ever connects.
     pub fn forget_idle_devices(
         &self,
         idle_seconds: i64,
@@ -23,19 +26,19 @@ impl Broker {
         let seen_before = crate::clock::unix_millis() - idle_seconds * 1000;
         let mut connection = self.connection();
         let transaction = connection.transaction().map_err(storage_error)?;
-        let idle: Vec<(String, String, String)> = {
+        let idle: Vec<(String, String, String, bool)> = {
             let mut statement = transaction
                 .prepare(queries::FORGOTTEN_DEVICES)
                 .map_err(storage_error)?;
             statement
-                .query_map([seen_before], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+                .query_map([seen_before], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)))
                 .map_err(storage_error)?
                 .collect::<Result<Vec<_>, _>>()
                 .map_err(storage_error)?
         };
         let mut forgotten = Vec::new();
         let mut labels: BTreeMap<String, Vec<String>> = BTreeMap::new();
-        for (account_id, device_id, label) in idle {
+        for (account_id, device_id, label, active) in idle {
             let key = (account_id, device_id);
             if connected.contains(&key) {
                 continue;
@@ -49,7 +52,9 @@ impl Broker {
                     .execute(statement, params![key.0, key.1])
                     .map_err(storage_error)?;
             }
-            labels.entry(key.0.clone()).or_default().push(label);
+            if active {
+                labels.entry(key.0.clone()).or_default().push(label);
+            }
             forgotten.push(key);
         }
         for (account_id, labels) in labels {

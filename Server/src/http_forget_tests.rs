@@ -66,19 +66,49 @@ async fn a_device_unused_for_long_is_forgotten_and_comes_back_when_it_is_opened(
 }
 
 #[tokio::test]
-async fn an_account_nobody_uses_keeps_its_devices_and_so_does_an_ordered_wipe() {
-    let (dir, broker, router, _, phone, mac, bob) = wipe_setup("forget-not", None).await;
+async fn an_account_nobody_uses_keeps_its_devices() {
+    let (dir, broker, _, _, phone, mac, bob) = wipe_setup("forget-not", None).await;
     let none = std::collections::HashSet::new();
     for device in [&phone, &mac, &bob] {
         unused_for(&dir, device, 400);
     }
     assert!(broker.forget_idle_devices(FORGET_AFTER, &none).unwrap().is_empty());
+    std::fs::remove_dir_all(dir).unwrap();
+}
 
-    // The Mac is used again and orders the phone's wipe: the order waits for the phone.
+#[tokio::test]
+async fn a_device_that_never_erased_itself_is_forgotten_but_its_order_stays() {
+    let (dir, broker, router, _, phone, mac, _) = wipe_setup("forget-wiped", None).await;
+    let none = std::collections::HashSet::new();
+    fcm_token_with(&router, &phone, "fcm-phone", json!({})).await;
+    let key = claim(&router, &phone).await;
     let (status, body) = call(&router, mac.request("POST", "/v1/devices/alice-phone/wipe", "{}")).await;
     assert_eq!(status, StatusCode::OK, "{body}");
-    assert!(broker.forget_idle_devices(FORGET_AFTER, &none).unwrap().is_empty());
-    assert_eq!(rows_of(&dir, "devices", &phone), 1);
+    assert!(broker.forget_idle_devices(FORGET_AFTER, &none).unwrap().is_empty(), "seen today");
+    unused_for(&dir, &phone, 61);
+    assert!(broker.forget_idle_devices(FORGET_AFTER, &none).unwrap().is_empty(), "a push may still reach it");
+
+    // Thirty days on, the broker stops sending the signal and drops the token.
+    let later = crate::clock::unix_millis() + 31 * 24 * 3600 * 1000;
+    assert_eq!(broker.due_wipe_signals(later).unwrap().1, 1);
+    assert_eq!(broker.forget_idle_devices(FORGET_AFTER, &none).unwrap(), vec![key_of(&phone)]);
+    let (_, devices) = call(&router, mac.request("GET", "/v1/devices", "")).await;
+    let ids: Vec<_> = devices["devices"].as_array().unwrap().iter().map(|device| device["device_id"].clone()).collect();
+    assert_eq!((ids, devices["wiped"].clone()), (vec![json!("alice-mac")], json!([])));
+    let told = system_messages_of(&router, &mac, "").await;
+    assert!(told["messages"].as_array().unwrap().iter().all(|message| message["code"] != "devices.forgotten"), "{told}");
+
+    // It connects after all: its own key is not known any more, so the account's key signs, and it
+    // hears the order, cannot register again, and says when it has erased itself.
+    let inbox = |key| v3_request(&phone, key, "GET", "/v1/inbox/alice-phone", "");
+    assert_eq!(call(&router, inbox(Some(&key))).await, (StatusCode::UNAUTHORIZED, json!({ "error": "device_key_unknown" })));
+    let registration = json!({ "device_id": "alice-phone", "label": "device" }).to_string();
+    for request in [inbox(None), v3_request(&phone, None, "POST", "/v1/devices", &registration)] {
+        let (status, body) = call(&router, request).await;
+        assert_eq!((status, body["error"].clone()), (StatusCode::FORBIDDEN, json!("device_wiped")), "{body}");
+    }
+    let (status, body) = call(&router, v3_request(&phone, None, "POST", "/v1/devices/alice-phone/wiped", "{}")).await;
+    assert_eq!((status, body), (StatusCode::OK, json!({ "device_id": "alice-phone", "wiped": true })));
     std::fs::remove_dir_all(dir).unwrap();
 }
 

@@ -16,9 +16,10 @@ fi
 cd "$core_dir"
 cargo build --release
 
+target_dir="${CARGO_TARGET_DIR:-$core_dir/target}"
 case "$(uname -s)" in
-  Darwin) host_library="$core_dir/target/release/libtao_core.dylib" ;;
-  Linux) host_library="$core_dir/target/release/libtao_core.so" ;;
+  Darwin) host_library="$target_dir/release/libtao_core.dylib" ;;
+  Linux) host_library="$target_dir/release/libtao_core.so" ;;
   *)
     printf '%s\n' 'Generate Kotlin bindings on macOS or Linux.' >&2
     exit 1
@@ -28,6 +29,12 @@ esac
 cargo run --manifest-path uniffi-bindgen/Cargo.toml --locked -- \
   generate --library "$host_library" --language kotlin \
   --out-dir "$android_dir/app/src/main/java" --no-format
+
+# cargo-ndk skips copying when an existing file in jniLibs is newer than Cargo's cached output,
+# which can leave a library from a previous build with different RUSTFLAGS.
+rm -f \
+  "$android_dir/app/src/main/jniLibs/arm64-v8a/libtao_core.so" \
+  "$android_dir/app/src/main/jniLibs/x86_64/libtao_core.so"
 
 cargo ndk \
   --target arm64-v8a \

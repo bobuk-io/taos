@@ -419,7 +419,7 @@ final class TaoIOSModel: TaoMiniAppHost {
     @ObservationIgnored private var lastPushedProfileSignature: String?
     /// docs/client.md "Default contacts": when the server roster is pulled next. The server adds its bots
     /// to it, so it is pulled again once a day even in an app that is never relaunched.
-    @ObservationIgnored private var rosterPullDueAt: Date?
+    @ObservationIgnored var rosterPullDueAt: Date?
     /// A transferred identity starts without local profile fields; fetch those once before any PUT.
     @ObservationIgnored private var didLoadServerProfile = false
     /// Did the user press **Remove Photo** in this device's profile editor? Only then may the PUT
@@ -766,8 +766,7 @@ final class TaoIOSModel: TaoMiniAppHost {
                 return
             }
             // docs/client.md "Message authenticity": a banner is the bot's, or it is nothing.
-            let signer = TaoEnvelopeVerification.signerAccountID(banner.envelope)
-            guard verifyIncoming(banner.envelope, signingPublicKey: await signingKey(for: signer), fromHistory: true) == .take else {
+            guard await verifyBanner(banner.envelope) == .take else {
                 bannersByContact[contact.id] = nil
                 return
             }
@@ -880,7 +879,7 @@ final class TaoIOSModel: TaoMiniAppHost {
                 body: Data(),
                 query: "?limit=120"
             )
-            let signingKeys = await self.signingKeys(for: response.messages)
+            let signingKeys = await self.signingKeys(forPage: response.messages)
             guard let currentAccount = self.account else { return }
             isReplayingHistory = true
             defer { isReplayingHistory = false }
@@ -7678,7 +7677,7 @@ final class TaoIOSModel: TaoMiniAppHost {
                 body: Data(),
                 query: "?limit=120"
             )
-            let signingKeys = await self.signingKeys(for: response.messages)
+            let signingKeys = await self.signingKeys(forPage: response.messages)
             guard let currentAccount = self.account else { return }
             isReplayingHistory = true
             defer { isReplayingHistory = false }

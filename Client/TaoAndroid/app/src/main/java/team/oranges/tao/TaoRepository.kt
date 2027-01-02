@@ -333,7 +333,8 @@ private class TaoSession(
     @Volatile var chatMetadataDue = false
     @Volatile var chatMetadataAt = 0L
     var historyLoaded = false
-    var rosterAt = 0L
+    /** When the roster was pulled; zero makes it due. */
+    @Volatile var rosterAt = 0L
     /** Zero when the contact requests are due: at start, back in front, on a manual refresh, back online. */
     @Volatile var requestsAt = 0L
     var capabilitiesAt = 0L
@@ -2991,6 +2992,33 @@ internal class TaoRepository(val space: TaoAccountScope, private val accounts: T
     }
 
     /**
+     * Asks the broker about `signer` whatever key is held here. The answer's chain is registered as it is read, and only
+     * when it continues the one held, so a key pinned here then verifies what the account signs with its newer one. Keys
+     * that are not the held one make the roster due, which brings the contact's new encryption key and the note in its chat.
+     */
+    private suspend fun lookUpSigner(session: TaoSession, signer: String, held: String?): TaoEnvelopeVerification.Lookup = try {
+        val key = session.server.account(signer).signingPublicKey
+        if (key.isNotEmpty()) fetchedSigningKeys[signer] = key
+        if (key != held) session.rosterAt = 0L
+        TaoEnvelopeVerification.Lookup.ANSWERED
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        if (taoSenderIsGone(error)) TaoEnvelopeVerification.Lookup.GONE else TaoEnvelopeVerification.Lookup.UNREACHABLE
+    }
+
+    /** What the check makes of each envelope, in order, a failed one checked again after asking the broker about its signer. */
+    private suspend fun checkAll(session: TaoSession, envelopes: List<RemoteEnvelope>, fromHistory: Boolean): List<TaoEnvelopeVerification.Outcome> {
+        val keys = signingKeys(session, envelopes)
+        fun check(envelope: RemoteEnvelope) =
+            TaoEnvelopeVerification.check(envelope, keys[TaoEnvelopeVerification.signer(envelope)], memory.keyChains, fromHistory)
+        return withContext(Dispatchers.Default) {
+            TaoEnvelopeVerification.settle(envelopes.map { it to check(it) }, session.accountId, fromHistory,
+                lookUp = { lookUpSigner(session, it, keys[it]) }, recheck = { check(it) })
+        }
+    }
+
+    /**
      * The envelopes checked (docs/client.md "Message authenticity") and opened, in order. A null
      * payload stands for an envelope to acknowledge and forget — one this account cannot open, or
      * one the policy drops; an envelope the policy wants checked later is left out, so an inbox poll
@@ -3006,10 +3034,9 @@ internal class TaoRepository(val space: TaoAccountScope, private val accounts: T
         val (dropped, envelopes) = all.partition { TaoBlockList.drops(it, session.accountId, blocked) }
         dropped.forEach { log(appContext.getString(R.string.activity_blocked_dropped, it.messageId, taoShortAccount(TaoEnvelopeVerification.signer(it)))) }
         if (envelopes.isEmpty()) return dropped.map { TaoOpened(it, null, null) }
-        val keys = signingKeys(session, envelopes)
+        val outcomes = checkAll(session, envelopes, fromHistory)
         val checked = withContext(Dispatchers.Default) {
-            envelopes.map { envelope ->
-                val outcome = TaoEnvelopeVerification.check(envelope, keys[TaoEnvelopeVerification.signer(envelope)], memory.keyChains, fromHistory)
+            envelopes.zip(outcomes).map { (envelope, outcome) ->
                 val plaintext = when (TaoEnvelopeVerification.disposition(outcome)) {
                     TaoEnvelopeVerification.Disposition.TAKE -> open(session, envelope)
                     TaoEnvelopeVerification.Disposition.DROP_ACKED, TaoEnvelopeVerification.Disposition.RETRY_LATER -> null
@@ -4885,10 +4912,13 @@ internal class TaoRepository(val space: TaoAccountScope, private val accounts: T
             val envelope = current.server.envelope(call.invite ?: return null)
             if (envelope.senderAccountId != call.callerAccountId || envelope.recipientAccountId != current.accountId || envelope.delegatedBy != null ||
                 envelope.chatId != null || callIsBlocked(envelope.senderAccountId)) return null
-            val key = signingKeys(current, listOf(envelope))[TaoEnvelopeVerification.signer(envelope)] ?: return null
+            when (checkAll(current, listOf(envelope), fromHistory = false).single()) {
+                TaoEnvelopeVerification.Outcome.Verified -> Unit
+                TaoEnvelopeVerification.Outcome.UnknownKey -> throw TaoCallerUnchecked()
+                is TaoEnvelopeVerification.Outcome.Failed -> return null
+            }
             val plaintext = withContext(Dispatchers.Default) {
-                if (TaoEnvelopeVerification.check(envelope, key, memory.keyChains) != TaoEnvelopeVerification.Outcome.Verified) null
-                else try { current.identity.decryptEnvelope(with(TaoEnvelopeVerification) { envelope.toCore() }) } catch (_: Exception) { null }
+                try { current.identity.decryptEnvelope(with(TaoEnvelopeVerification) { envelope.toCore() }) } catch (_: Exception) { null }
             } ?: return null
             return TaoCallInvite.fromJson(plaintext, call.callId)
         }
@@ -5953,8 +5983,7 @@ internal class TaoRepository(val space: TaoAccountScope, private val accounts: T
         val id = message.transportMessageId ?: return null
         return try {
             val envelope = session.server.historyAround(id, limit = 1).firstOrNull { it.messageId == id } ?: return null
-            val key = signingKeys(session, listOf(envelope))[TaoEnvelopeVerification.signer(envelope)] ?: return null
-            if (TaoEnvelopeVerification.check(envelope, key, memory.keyChains, fromHistory = true) != TaoEnvelopeVerification.Outcome.Verified) return null
+            if (checkAll(session, listOf(envelope), fromHistory = true).single() != TaoEnvelopeVerification.Outcome.Verified) return null
             withContext(Dispatchers.Default) {
                 session.identity.messageKeyForEnvelope(with(TaoEnvelopeVerification) { envelope.toCore() })
             }

@@ -85,6 +85,16 @@ enum TaoContactPin {
     }
 }
 
+/// What asking the broker about a signer again came to (`lookUpSigner`).
+enum TaoSignerLookup {
+    /// Its keys came, and its chain with them.
+    case answered
+    /// The broker knows no such account.
+    case gone
+    /// No answer: nothing is known about the signer's keys yet.
+    case unreachable
+}
+
 @MainActor
 protocol TaoSharedCoreSyncModel: TaoSharedSecurityModel {
     var contacts: [Contact] { get set }
@@ -92,6 +102,8 @@ protocol TaoSharedCoreSyncModel: TaoSharedSecurityModel {
     var accountPins: TaoAccountPinStore { get set }
     var weState: TaoWeState? { get set }
     var fetchedSigningKeys: [String: String] { get set }
+    /// When the roster is pulled next; nil: after the next inbox poll.
+    var rosterPullDueAt: Date? { get set }
     var reportedUnverifiedSigners: Set<String> { get set }
     var reportedUntrustedWeMembers: Set<String> { get set }
     var readState: TaoReadStateTracker { get set }
@@ -366,6 +378,76 @@ extension TaoSharedCoreSyncModel {
         ) else { return nil }
         fetchedSigningKeys[accountID] = payload.signingPublicKey
         return payload.signingPublicKey
+    }
+
+    /// Asks the broker about `accountID` whatever key this device holds. The answer's chain is
+    /// registered as it is decoded, and only when it continues the one held, so a key pinned here
+    /// then verifies what the account signs with its newer one. Keys that are not the ones held make
+    /// the roster due, which brings the contact's new encryption key and the note in its chat.
+    func lookUpSigner(_ accountID: String) async -> TaoSignerLookup {
+        guard TaoAccountPath.isWireAccountID(accountID) else { return .gone }
+        do {
+            let payload: AccountPublicPayload = try await signedRequest(
+                method: "GET", path: "/v1/accounts/\(accountID)", body: Data()
+            )
+            if payload.signingPublicKey != knownSigningKey(for: accountID) { rosterPullDueAt = nil }
+            fetchedSigningKeys[accountID] = payload.signingPublicKey
+            return .answered
+        } catch TaoClientError.server(let body) where body.contains("account not found") {
+            return .gone
+        } catch {
+            return .unreachable
+        }
+    }
+
+    /// `TaoEnvelopeVerification.check`, and when it fails under the key held here, once more after
+    /// asking the broker about the signer: it may have reissued its keys since (docs/client.md "Key
+    /// rotation", Contacts). A broker that does not answer leaves the envelope unchecked, so the inbox
+    /// keeps it. `lookups` holds one answer per signer for the whole page, which was read before it.
+    func checkIncoming(
+        _ envelope: MessageEnvelopePayload, signingPublicKey: String?, fromHistory: Bool = false,
+        lookups: inout [String: TaoSignerLookup]
+    ) async -> TaoEnvelopeVerification.Outcome {
+        let outcome = TaoEnvelopeVerification.check(
+            envelope, signingPublicKey: signingPublicKey, chains: scope.keyChains, fromHistory: fromHistory
+        )
+        guard TaoEnvelopeVerification.mayBeNewerKey(
+            envelope, outcome: outcome, ownAccountID: account?.accountID, fromHistory: fromHistory
+        ) else { return outcome }
+        let signer = TaoEnvelopeVerification.signerAccountID(envelope)
+        let lookup: TaoSignerLookup
+        if let known = lookups[signer] { lookup = known } else { lookup = await lookUpSigner(signer) }
+        lookups[signer] = lookup
+        switch lookup {
+        case .gone: return outcome
+        case .unreachable: return .unknownKey
+        case .answered:
+            return TaoEnvelopeVerification.check(
+                envelope, signingPublicKey: signingPublicKey, chains: scope.keyChains, fromHistory: fromHistory
+            )
+        }
+    }
+
+    /// `signingKeys(for:)` for a page of stored envelopes that is then checked in one pass without a
+    /// suspension: the signers whose envelopes fail are looked up here, before it.
+    func signingKeys(forPage envelopes: [MessageEnvelopePayload]) async -> [String: String] {
+        let keys = await signingKeys(for: envelopes)
+        var lookups: [String: TaoSignerLookup] = [:]
+        for envelope in envelopes where !dropsAsBlocked(envelope) {
+            _ = await checkIncoming(
+                envelope, signingPublicKey: keys[TaoEnvelopeVerification.signerAccountID(envelope)], fromHistory: true, lookups: &lookups
+            )
+        }
+        return keys
+    }
+
+    /// A chat's banner, a stored envelope of its own: checked, its signer looked up again when that fails.
+    func verifyBanner(_ envelope: MessageEnvelopePayload) async -> TaoEnvelopeVerification.Disposition {
+        let key = await signingKey(for: TaoEnvelopeVerification.signerAccountID(envelope))
+        var lookups: [String: TaoSignerLookup] = [:]
+        return noteVerification(of: envelope, outcome: await checkIncoming(
+            envelope, signingPublicKey: key, fromHistory: true, lookups: &lookups
+        ))
     }
 
     /// Checks who signed `envelope` and returns what the policy makes of it (docs/client.md

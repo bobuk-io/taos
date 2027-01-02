@@ -147,6 +147,9 @@ internal data class TaoCallPeer(val accountId: String, val name: String,
                                 /** A bot has no camera and sees none (docs/client.md "Video calls"). */
                                 val isBot: Boolean = false)
 
+/** The caller's key could not be had now: the invite is neither good nor bad yet, and is read again with the next list. */
+internal class TaoCallerUnchecked : Exception()
+
 /** The account a call is made with. Several may share one engine: a call never outlives its own. */
 internal interface TaoCallHost {
     /** Null while there is no account, or it cannot call (frozen, off the network). */
@@ -159,7 +162,10 @@ internal interface TaoCallHost {
     fun callPeer(accountId: String): TaoCallPeer?
     /** The invite sealed for `peerAccountId`, as an ordinary message envelope. */
     suspend fun sealCallInvite(invite: TaoCallInvite, peerAccountId: String): JSONObject
-    /** The call's invite, out of a verified envelope of its caller for this account; null for anything else. */
+    /**
+     * The call's invite, out of a verified envelope of its caller for this account; null for anything else. Throws
+     * [TaoCallerUnchecked] when the broker could not say whose key signed it.
+     */
     suspend fun openCallInvite(call: TaoCallObject): TaoCallInvite?
     /** The caller writes a finished call into the chat: the message, its self-sync copy, and the line in its own timeline. */
     suspend fun recordCall(record: TaoCallRecord, peerAccountId: String)

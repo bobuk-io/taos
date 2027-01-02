@@ -409,7 +409,8 @@ protocol TaoCallHost: TaoScopedHost {
     func callRequest<T: Decodable>(method: String, path: String, body: Data) async throws -> T
     /// The contact behind an account id, if this account has it.
     func callPeer(accountID: String) -> TaoCallPeer?
-    /// Resolves the caller's signing key (local pin or broker lookup) to verify a call invite.
+    /// The caller's signing key after asking the broker about it again, for an invite that failed under
+    /// the pinned one; nil when there is no key or no answer.
     func callSigningKey(for accountID: String) async -> String?
     /// The caller writes a finished call into the chat: the message, its self-sync copy, and the
     /// line in its own timeline.
@@ -994,9 +995,13 @@ final class TaoCallEngine {
         }
         // Signing key missing or rotated since the local pin: ask the host once before dropping.
         Task { [weak self, weak host] in
-            guard let self, let host,
-                  let signingKey = await host.callSigningKey(for: call.callerAccountID),
-                  let currentAccount = host.callAccount,
+            guard let self, let host else { return }
+            guard let signingKey = await host.callSigningKey(for: call.callerAccountID) else {
+                // Nobody could say: the next poll that lists the call asks again while it rings.
+                self.seenCallIDs.remove(call.callID)
+                return
+            }
+            guard let currentAccount = host.callAccount,
                   currentAccount.accountID == account.accountID,
                   let invite = TaoCallInvitePayload.opened(from: call, account: currentAccount, signingPublicKey: signingKey, chains: host.scope.keyChains) else {
                 return

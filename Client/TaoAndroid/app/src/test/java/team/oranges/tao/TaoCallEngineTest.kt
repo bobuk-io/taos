@@ -226,6 +226,32 @@ class TaoCallEngineTest {
 
     // A push
 
+    @Test fun `a caller who cannot be checked now rings with a later list`() = calls {
+        host.callerUnchecked = true
+        ring()
+        assertNull(session)
+        assertEquals("nothing was ignored yet", emptyList<String>(), host.notes)
+        host.callerUnchecked = false
+        poll()
+        assertEquals(TaoCallPhase.RINGING, phase)
+    }
+
+    @Test fun `a push keeps ringing while its caller cannot be checked, and is confirmed when it can`() = calls { test ->
+        host.call = incoming()
+        val id = host.call!!.getString("call_id")
+        host.callerUnchecked = true
+        assertTrue(engine.ringFromPush(host, id, "friend", null))
+        test.advanceTimeBy(3_000)
+        test.runCurrent()
+        assertEquals(TaoCallPhase.RINGING, phase)
+        assertTrue(session!!.isUnconfirmed)
+        host.callerUnchecked = false
+        test.advanceTimeBy(3_000)
+        test.runCurrent()
+        assertFalse(session!!.isUnconfirmed)
+        assertEquals("secret", session!!.key)
+    }
+
     @Test fun `a push rings at once and is confirmed by the invite`() = calls { test ->
         host.call = incoming()
         val id = host.call!!.getString("call_id")

@@ -241,4 +241,37 @@ class TaoEnvelopeVerificationTest {
         assertNull(core.pushPreview)
         assertFalse(core.toString().contains("41"))
     }
+
+    /** What `settle` makes of `outcomes` when every lookup comes to `lookup`, with the signers it asked about. */
+    private fun settled(
+        outcomes: List<Pair<RemoteEnvelope, Outcome>>, lookup: TaoEnvelopeVerification.Lookup, fromHistory: Boolean = false
+    ): Pair<List<Outcome>, List<String>> {
+        val asked = mutableListOf<String>()
+        return kotlinx.coroutines.runBlocking {
+            TaoEnvelopeVerification.settle(outcomes, "bob-account", fromHistory, lookUp = { asked += it; lookup }, recheck = { Outcome.Verified })
+        } to asked
+    }
+
+    /** docs/client.md "Key rotation", Contacts: a failed check asks the broker about the signer, once for the page. */
+    @Test fun aFailedCheckIsSettledByAskingAboutTheSignerOnce() {
+        val failed = Outcome.Failed(TaoEnvelopeVerification.SIGNATURE_DOES_NOT_VERIFY)
+        val page = listOf(envelope() to failed, envelope() to failed, envelope(sender = mallory) to Outcome.Verified)
+        assertEquals(List(3) { Outcome.Verified } to listOf(alice), settled(page, TaoEnvelopeVerification.Lookup.ANSWERED))
+        assertEquals(listOf(failed, failed, Outcome.Verified) to listOf(alice), settled(page, TaoEnvelopeVerification.Lookup.GONE))
+        val (waiting, asked) = settled(page, TaoEnvelopeVerification.Lookup.UNREACHABLE)
+        assertEquals(listOf(Outcome.UnknownKey, Outcome.UnknownKey, Outcome.Verified), waiting)
+        assertEquals(listOf(alice), asked)
+        assertEquals(Disposition.RETRY_LATER, TaoEnvelopeVerification.disposition(waiting.first()))
+    }
+
+    /** No newer key changes these, so nobody is asked. */
+    @Test fun nobodyIsAskedAboutWhatANewerKeyCannotChange() {
+        val failed = Outcome.Failed(TaoEnvelopeVerification.SIGNATURE_DOES_NOT_VERIFY)
+        for (pair in listOf(
+            envelope(sender = "bob-account") to failed,
+            envelope() to Outcome.Failed(TaoEnvelopeVerification.RETIRED_WINDOW_CLOSED),
+            envelope(version = null) to Outcome.Failed(TaoEnvelopeVerification.V1_NOT_FROM_HISTORY),
+            envelope() to Outcome.UnknownKey,
+        )) assertEquals(listOf(pair.second) to emptyList<String>(), settled(listOf(pair), TaoEnvelopeVerification.Lookup.ANSWERED))
+    }
 }

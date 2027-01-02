@@ -135,7 +135,9 @@ struct TaoInboxTests {
         #expect(received == 1)
         #expect(Set(acked) == [forged.messageID, honest.messageID, forgedAgain.messageID])
         #expect(!acked.contains(uncheckable.messageID))
-        #expect(lookups == ["/v1/accounts/\(stranger.accountID)"])
+        // The peer once for both forgeries (it may have reissued its keys), the stranger for a first key.
+        #expect(lookups.filter { $0.hasSuffix(peer.accountID) }.count == 1)
+        #expect(Set(lookups) == ["/v1/accounts/\(peer.accountID)", "/v1/accounts/\(stranger.accountID)"])
         #expect(model.messages(for: peer.accountID).map(\.text) == ["really from your peer"])
         #expect(model.messages(for: stranger.accountID).isEmpty)
         // Both forgeries are in the Activity log, with the reason; the person got one toast about Peer.

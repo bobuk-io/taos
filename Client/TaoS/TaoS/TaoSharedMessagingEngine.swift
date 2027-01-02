@@ -325,9 +325,20 @@ extension TaoSharedMessagingEngineModel {
         let signingKeys = await self.signingKeys(for: items.map(\.envelope))
         try validateSavedClientSession(session)
         let currentAccount = self.account ?? account
-        let opened = await TaoHistoryDecryption.open(
+        var opened = await TaoHistoryDecryption.open(
             items.map(\.envelope), account: currentAccount, signingKeys: signingKeys, chains: scope.keyChains
         )
+        var lookups: [String: TaoSignerLookup] = [:]
+        for (index, item) in items.enumerated() {
+            guard let outcome = opened[index]?.verification, !dropsAsBlocked(item.envelope),
+                  TaoEnvelopeVerification.mayBeNewerKey(
+                    item.envelope, outcome: outcome, ownAccountID: currentAccount.accountID, fromHistory: true
+                  ) else { continue }
+            opened[index]?.verification = await checkIncoming(
+                item.envelope, signingPublicKey: signingKeys[TaoEnvelopeVerification.signerAccountID(item.envelope)],
+                fromHistory: true, lookups: &lookups
+            )
+        }
         try validateSavedClientSession(session)
         // docs/client.md "Delegated Self-Sync": the account's own settings first, so a delegation
         // recorded anywhere in the history counts for the delegated copies around it. The merge does
@@ -383,6 +394,7 @@ extension TaoSharedMessagingEngineModel {
         var acked: [String] = []
         var received = 0
         var readReceiptsByContact: [String: [String]] = [:]
+        var lookups: [String: TaoSignerLookup] = [:]
         try validateSavedClientSession(session)
 
         for item in inbox.messages {
@@ -405,7 +417,9 @@ extension TaoSharedMessagingEngineModel {
             }
             let signingKey = await signingKey(for: signer)
             try validateSavedClientSession(session)
-            switch verifyIncoming(item.envelope, signingPublicKey: signingKey) {
+            let outcome = await checkIncoming(item.envelope, signingPublicKey: signingKey, lookups: &lookups)
+            try validateSavedClientSession(session)
+            switch noteVerification(of: item.envelope, outcome: outcome) {
             case .take:
                 break
             case .dropAcked:

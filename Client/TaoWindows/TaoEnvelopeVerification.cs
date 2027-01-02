@@ -118,6 +118,39 @@ internal static class TaoEnvelopeVerification
             : new Outcome(Verdict.Failed, SignatureDoesNotVerify);
     }
 
+    /// <summary>What asking the broker about a signer again came to.</summary>
+    internal enum Lookup
+    {
+        /// <summary>Its keys came, and its chain with them.</summary>
+        Answered,
+        /// <summary>The broker knows no such account.</summary>
+        Gone,
+        /// <summary>No answer: nothing is known about the signer's keys yet.</summary>
+        Unreachable,
+    }
+
+    /// <summary>
+    /// <paramref name="outcome"/>, or for an envelope that failed under the key held here the outcome of checking it once more
+    /// after asking the broker about its signer, who may have reissued the keys since (docs/client.md "Key rotation",
+    /// Contacts). <paramref name="lookups"/> holds one answer per signer for the whole page, which was read before it. No
+    /// answer leaves the envelope unchecked, so the inbox keeps it. Not for a retired key past its window, which no newer key
+    /// changes, nor for the own account, whose new keys a <c>401 key_rotated</c> brings.
+    /// </summary>
+    internal static async Task<Outcome> SettleAsync(
+        MessageEnvelope envelope, Outcome outcome, string? ownAccountId, IDictionary<string, Lookup> lookups,
+        Func<string, Task<Lookup>> lookUp, Func<Outcome> recheck)
+    {
+        var signer = Signer(envelope);
+        if (outcome.Verdict != Verdict.Failed || outcome.Reason == RetiredWindowClosed || signer == ownAccountId) return outcome;
+        if (!lookups.TryGetValue(signer, out var lookup)) lookups[signer] = lookup = await lookUp(signer);
+        return lookup switch
+        {
+            Lookup.Answered => recheck(),
+            Lookup.Gone => outcome,
+            _ => new Outcome(Verdict.UnknownKey),
+        };
+    }
+
     /// <summary>What the core's envelope_key_verdict on a signer with a chain comes to (docs/protocol.md "Retired keys").</summary>
     internal static Outcome OutcomeOf(string verdict) => verdict switch
     {

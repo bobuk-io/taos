@@ -146,7 +146,9 @@ internal class FakeHost(private val account: String = "me", private val video: B
     }
     override fun callPeer(accountId: String) = peers[accountId]
     override suspend fun sealCallInvite(invite: TaoCallInvite, peerAccountId: String) = JSONObject().put("to", peerAccountId).put("plain", invite.toJson())
-    override suspend fun openCallInvite(call: TaoCallObject) = call.invite?.let { TaoCallInvite.fromJson(it.getString("plain"), call.callId) }
+    /** The broker does not say whose key signed an invite. */
+    var callerUnchecked = false
+    override suspend fun openCallInvite(call: TaoCallObject) = if (callerUnchecked) throw TaoCallerUnchecked() else call.invite?.let { TaoCallInvite.fromJson(it.getString("plain"), call.callId) }
     override suspend fun recordCall(record: TaoCallRecord, peerAccountId: String) { records += record }
     override fun callIsBlocked(accountId: String) = accountId in blocked
     override fun callNote(line: String) { notes += line }

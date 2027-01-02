@@ -57,6 +57,7 @@ if (publicIdentity.AccountId != "AEdMLa1Yg4jfrbvWb5ql3OyCPRVwISKaF20kqsuxIfO")
 
 TaoKeyPinningTests.Run(identity, publicIdentity);
 TaoEnvelopeVerificationTests.Run(identity, publicIdentity);
+await TaoEnvelopeVerificationTests.RunSettleAsync();
 TaoKeyRotationTests.Run();
 TaoCoreSecurityTests.Run();
 TaoRetiredKeysTests.Run();

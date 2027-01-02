@@ -3456,10 +3456,11 @@ public sealed partial class MainPage : Page
     {
         var contactsById = contacts.ToDictionary(contact => contact.AccountId);
         var legacyControlMessageIds = new List<string>();
+        var lookups = new Dictionary<string, TaoEnvelopeVerification.Lookup>(StringComparer.Ordinal);
         await TaoHistoryHydrator.ReplayAsync(cursor => _server!.GetHistoryAsync(cursor), async (envelope, sequence) =>
         {
             // docs/client.md "Message authenticity": a copy that is not its signer's is skipped.
-            if (await VerifyIncomingAsync(envelope, contactsById, fromHistory: true) != TaoEnvelopeVerification.Disposition.Take) return;
+            if (await VerifyIncomingAsync(envelope, contactsById, fromHistory: true, lookups: lookups) != TaoEnvelopeVerification.Disposition.Take) return;
             if (await StoreEnvelopeAsync(envelope, sequence, contactsById)) legacyControlMessageIds.Add(envelope.MessageId);
         });
         await _localStore.RemoveLegacyControlMessagesAsync(legacyControlMessageIds);
@@ -3569,11 +3570,12 @@ public sealed partial class MainPage : Page
         var newest = new Dictionary<string, (string MessageId, long? Sequence)>(StringComparer.Ordinal); // What a chat's notification is about.
         var groupAuthorsToNotify = new Dictionary<string, string>(StringComparer.Ordinal);
         var groupsRead = false;
+        var lookups = new Dictionary<string, TaoEnvelopeVerification.Lookup>(StringComparer.Ordinal);
         foreach (var item in inbox.Messages)
         {
             var envelope = item.Envelope;
             // docs/client.md "Message authenticity": the signature, under the signer's key, first.
-            switch (await VerifyIncomingAsync(envelope, contacts))
+            switch (await VerifyIncomingAsync(envelope, contacts, lookups: lookups))
             {
                 case TaoEnvelopeVerification.Disposition.DropAcked:
                     acknowledged.Add(envelope.MessageId);
@@ -3749,19 +3751,53 @@ public sealed partial class MainPage : Page
     }
 
     /// <summary>
+    /// Asks the broker about <paramref name="signer"/> whatever key is held here. The answer's chain is registered as it is
+    /// read, and only when it continues the one held, so a key pinned here then verifies what the account signs with its newer
+    /// one. Keys that are not the held one make the roster due, which brings the contact's new encryption key and the note in
+    /// its chat.
+    /// </summary>
+    private async Task<TaoEnvelopeVerification.Lookup> LookUpSignerAsync(string signer, string? held)
+    {
+        try
+        {
+            EnsureServerClient();
+            var profile = await _server!.GetAccountAsync(signer);
+            if (!string.IsNullOrEmpty(profile.SigningPublicKey)) _fetchedSigningKeys[signer] = profile.SigningPublicKey;
+            if (profile.SigningPublicKey != held) _lastRosterRefresh = DateTimeOffset.MinValue;
+            return TaoEnvelopeVerification.Lookup.Answered;
+        }
+        catch (Exception error)
+        {
+            return TaoSenderGone.Is(error) ? TaoEnvelopeVerification.Lookup.Gone : TaoEnvelopeVerification.Lookup.Unreachable;
+        }
+    }
+
+    /// <summary>
     /// docs/client.md "Message authenticity": checks who signed <paramref name="envelope"/>, puts a
-    /// failure on the status line, and returns what the policy makes of it.
+    /// failure on the status line, and returns what the policy makes of it. <paramref name="lookups"/>: the signers
+    /// asked about again so far, kept by the caller for the page the envelope came in.
     /// </summary>
     private async Task<TaoEnvelopeVerification.Disposition> VerifyIncomingAsync(
-        MessageEnvelope envelope, IDictionary<string, TaoContact> contacts, bool fromHistory = false, bool dropBlocked = true)
+        MessageEnvelope envelope, IDictionary<string, TaoContact> contacts, bool fromHistory = false, bool dropBlocked = true,
+        IDictionary<string, TaoEnvelopeVerification.Lookup>? lookups = null)
     {
         var signer = TaoEnvelopeVerification.Signer(envelope);
         // Wire's account ids: before any lookup or decryption.
         if (DropBeforeVerifying(envelope, dropBlocked) is { } early) return early;
         // docs/protocol.md "Envelope v1, read only": a v1 envelope only from a stored page, sent before the flag day.
-        var outcome = TaoEnvelopeVerification.V1Problem(envelope, fromHistory) is { } v1Problem
-            ? new TaoEnvelopeVerification.Outcome(TaoEnvelopeVerification.Verdict.Failed, v1Problem)
-            : TaoEnvelopeVerification.Check(envelope, await SigningKeyAsync(signer, contacts), fromHistory: fromHistory, facts: Facts); // "Retired keys": the window or sent_at.
+        TaoEnvelopeVerification.Outcome outcome;
+        if (TaoEnvelopeVerification.V1Problem(envelope, fromHistory) is { } v1Problem)
+        {
+            outcome = new TaoEnvelopeVerification.Outcome(TaoEnvelopeVerification.Verdict.Failed, v1Problem);
+        }
+        else
+        {
+            var key = await SigningKeyAsync(signer, contacts);
+            TaoEnvelopeVerification.Outcome Check() =>
+                TaoEnvelopeVerification.Check(envelope, key, fromHistory: fromHistory, facts: Facts); // "Retired keys": the window or sent_at.
+            outcome = await TaoEnvelopeVerification.SettleAsync(envelope, Check(), _publicIdentity?.AccountId,
+                lookups ?? new Dictionary<string, TaoEnvelopeVerification.Lookup>(StringComparer.Ordinal), account => LookUpSignerAsync(account, key), Check);
+        }
         if (outcome.Verdict == TaoEnvelopeVerification.Verdict.UnknownKey && SenderIsGone(envelope)) return TaoEnvelopeVerification.Disposition.DropAcked;
         if (outcome.Verdict == TaoEnvelopeVerification.Verdict.Failed)
         {

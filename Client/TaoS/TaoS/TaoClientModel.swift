@@ -676,7 +676,7 @@ final class TaoClientModel: TaoMiniAppHost {
     @ObservationIgnored private var didLearnPublishedProfile = false
     /// docs/client.md "Default contacts": when the server roster is pulled next. The server adds its bots
     /// to it, so it is pulled again once a day even in an app that is never relaunched.
-    @ObservationIgnored private var rosterPullDueAt: Date?
+    @ObservationIgnored var rosterPullDueAt: Date?
     /// See `TaoClientSnapshot.profileAvatarUnpublished`.
     @ObservationIgnored private var isProfileAvatarUnpublished = false
     /// Moves whenever an avatar video lands on disk, so a large avatar still showing the still
@@ -2279,8 +2279,7 @@ final class TaoClientModel: TaoMiniAppHost {
                 return
             }
             // docs/client.md "Message authenticity": a banner is the bot's, or it is nothing.
-            let signer = TaoEnvelopeVerification.signerAccountID(banner.envelope)
-            guard verifyIncoming(banner.envelope, signingPublicKey: await signingKey(for: signer), fromHistory: true) == .take else {
+            guard await verifyBanner(banner.envelope) == .take else {
                 setBanner(nil, for: contact.id)
                 return
             }
@@ -2446,7 +2445,7 @@ final class TaoClientModel: TaoMiniAppHost {
                 body: Data(),
                 query: "?limit=120"
             )
-            let signingKeys = await self.signingKeys(for: response.messages)
+            let signingKeys = await self.signingKeys(forPage: response.messages)
             guard let currentAccount = self.account else { return TaoClientError.missingAccount }
             isReplayingHistory = true
             defer { isReplayingHistory = false }

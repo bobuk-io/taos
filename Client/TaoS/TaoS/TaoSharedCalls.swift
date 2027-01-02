@@ -26,6 +26,7 @@ protocol TaoSharedCallModel: TaoCallHost {
     func isFrozenContact(_ accountID: String) -> Bool
     func isBlocked(_ accountID: String) -> Bool
     func signingKey(for accountID: String) async -> String?
+    func lookUpSigner(_ accountID: String) async -> TaoSignerLookup
     func signedRequest<T: Decodable>(method: String, path: String, body: Data, query: String) async throws -> T
     @discardableResult func appendMessage(_ message: Message) -> Bool
     func sendMessage(_ plaintext: Data, to contact: Contact, pushBehavior: String?) async throws -> SendMessageResponsePayload
@@ -54,8 +55,11 @@ extension TaoSharedCallModel {
                            signingPublicKey: contact.signingPublicKey)
     }
 
+    /// Asked when the invite failed under the caller's pinned key: the broker first, for a caller that
+    /// reissued its keys since (docs/client.md "Key rotation", Contacts).
     func callSigningKey(for accountID: String) async -> String? {
-        await signingKey(for: accountID)
+        if await lookUpSigner(accountID) == .unreachable { return nil }
+        return await signingKey(for: accountID)
     }
 
     func callIsBlocked(_ accountID: String) -> Bool { isBlocked(accountID) }

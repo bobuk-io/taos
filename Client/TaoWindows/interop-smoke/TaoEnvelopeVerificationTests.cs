@@ -65,6 +65,39 @@ internal static class TaoEnvelopeVerificationTests
         Console.WriteLine("Envelope verification: the Python vectors verify through the core, forgeries are dropped, unknown keys wait; envelope v2 opens, a changed header does not, a stored v1 envelope still does.");
     }
 
+    /// <summary>
+    /// docs/client.md "Key rotation", Contacts: a check that failed asks the broker about the signer, once for the page, and
+    /// only when a newer key could change it; no answer leaves the envelope in the inbox.
+    /// </summary>
+    internal static async Task RunSettleAsync()
+    {
+        using var stream = typeof(TaoEnvelopeVerificationTests).Assembly.GetManifestResourceStream("envelope_vectors.json")
+            ?? throw new InvalidOperationException("The envelope vectors are not embedded.");
+        using var vectors = JsonDocument.Parse(stream);
+        var envelope = vectors.RootElement.GetProperty("valid")[0].Deserialize<MessageEnvelope>(Options)!;
+        var failed = new TaoEnvelopeVerification.Outcome(TaoEnvelopeVerification.Verdict.Failed, TaoEnvelopeVerification.SignatureDoesNotVerify);
+        var verified = new TaoEnvelopeVerification.Outcome(TaoEnvelopeVerification.Verdict.Verified);
+        async Task<(TaoEnvelopeVerification.Outcome First, TaoEnvelopeVerification.Outcome Second, int Asked)> Settle(
+            TaoEnvelopeVerification.Outcome outcome, TaoEnvelopeVerification.Lookup answer, string own = "someone-else")
+        {
+            var asked = 0;
+            var lookups = new Dictionary<string, TaoEnvelopeVerification.Lookup>();
+            Task<TaoEnvelopeVerification.Lookup> LookUp(string signer) { asked++; return Task.FromResult(answer); }
+            var first = await TaoEnvelopeVerification.SettleAsync(envelope, outcome, own, lookups, LookUp, () => verified);
+            var second = await TaoEnvelopeVerification.SettleAsync(envelope, outcome, own, lookups, LookUp, () => verified);
+            return (first, second, asked);
+        }
+        Check(await Settle(failed, TaoEnvelopeVerification.Lookup.Answered) == (verified, verified, 1), "A newer key is asked for once and checked");
+        Check(await Settle(failed, TaoEnvelopeVerification.Lookup.Gone) == (failed, failed, 1), "An account that is gone stays failed");
+        var waiting = await Settle(failed, TaoEnvelopeVerification.Lookup.Unreachable);
+        Check(waiting.Asked == 1 && TaoEnvelopeVerification.DispositionFor(waiting.First) == TaoEnvelopeVerification.Disposition.RetryLater
+            && TaoEnvelopeVerification.DispositionFor(waiting.Second) == TaoEnvelopeVerification.Disposition.RetryLater, "No answer leaves it in the inbox");
+        Check((await Settle(failed, TaoEnvelopeVerification.Lookup.Answered, envelope.SenderAccountId)).Asked == 0, "Nobody asks about the own account");
+        var closed = new TaoEnvelopeVerification.Outcome(TaoEnvelopeVerification.Verdict.Failed, TaoEnvelopeVerification.RetiredWindowClosed);
+        Check(await Settle(closed, TaoEnvelopeVerification.Lookup.Answered) == (closed, closed, 0), "A retired key past its window is not asked about");
+        Console.WriteLine("Reissued contacts: a failed check asks about the signer once per page, and waits when nobody answers.");
+    }
+
     /**
      * docs/protocol.md "Envelope v2" through the core's C ABI: each case verifies on its version's canon and opens to its
      * plaintext; a signed envelope whose header changed (or v1 sealing inside v2, or no padding marker) is taken by the

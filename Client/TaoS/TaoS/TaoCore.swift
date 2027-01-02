@@ -3786,23 +3786,25 @@ nonisolated final class TaoKeyChains: Sendable {
 }
 
 /// A broker answer that carries accounts' key chains: `TaoServerClient` registers them as it decodes.
+/// A conformance to it is `nonisolated`: `TaoSignedRequests.perform` finds it with `as?`, which quietly
+/// answers nil for a conformance that belongs to the main actor (the default of an extension here).
 nonisolated protocol TaoCarriesKeyChains {
     func registerKeyChains(in chains: TaoKeyChains)
 }
 
-extension AccountPublicPayload: TaoCarriesKeyChains {
+nonisolated extension AccountPublicPayload: TaoCarriesKeyChains {
     func registerKeyChains(in chains: TaoKeyChains) { chains.register(accountID, keyChain) }
 }
 
-extension RosterResponsePayload: TaoCarriesKeyChains {
+nonisolated extension RosterResponsePayload: TaoCarriesKeyChains {
     func registerKeyChains(in chains: TaoKeyChains) { for contact in contacts { chains.register(contact.accountID, contact.keyChain) } }
 }
 
-extension ContactBundleResponsePayload: TaoCarriesKeyChains {
+nonisolated extension ContactBundleResponsePayload: TaoCarriesKeyChains {
     func registerKeyChains(in chains: TaoKeyChains) { for contact in contacts { chains.register(contact.accountID, contact.keyChain) } }
 }
 
-extension TaoWeChatPayload: TaoCarriesKeyChains {
+nonisolated extension TaoWeChatPayload: TaoCarriesKeyChains {
     func registerKeyChains(in chains: TaoKeyChains) { for member in members { chains.register(member.accountID, member.keyChain) } }
 }
 
@@ -4937,6 +4939,17 @@ nonisolated enum TaoEnvelopeVerification {
         let sentAt = Int64(envelope.sentAt)
         let sentAtMs = sentAt < 100_000_000_000 ? sentAt * 1000 : sentAt
         return sentAtMs >= envelopeV1CutoffMs ? v1AfterFlagDay : nil
+    }
+
+    /// Whether a failed check may only mean that the signer reissued its keys since this device last
+    /// heard of them, so that the broker is asked again before the envelope is given up (docs/client.md
+    /// "Key rotation", Contacts). Not for a v1 envelope out of place or a retired key past its window:
+    /// no newer key changes those. Nor for the own account, whose new keys a `401 key_rotated` brings.
+    static func mayBeNewerKey(
+        _ envelope: MessageEnvelopePayload, outcome: Outcome, ownAccountID: String?, fromHistory: Bool = false
+    ) -> Bool {
+        guard case .failed(let reason) = outcome, reason != retiredWindowClosed else { return false }
+        return v1Problem(envelope, fromHistory: fromHistory) == nil && signerAccountID(envelope) != ownAccountID
     }
 
     /// `fromHistory`: the envelope came from a stored page (history, `history/around`, a report, a

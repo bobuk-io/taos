@@ -341,14 +341,19 @@ internal class TaoCallEngine(
             return
         }
         scope.launch {
-            val invite = openInvite(host, call) ?: return@launch
+            val invite = try { openInvite(host, call) } catch (_: TaoCallerUnchecked) {
+                seen -= call.callId
+                return@launch
+            } ?: return@launch
             if (host.callAccountId != call.calleeAccountId) return@launch
             beginRinging(host, call, invite)
         }
     }
 
+    /** Null for an invite that is not its caller's; [TaoCallerUnchecked] is for the callers here, who try again. */
     private suspend fun openInvite(host: TaoCallHost, call: TaoCallObject): TaoCallInvite? =
-        try { host.openCallInvite(call) } catch (error: CancellationException) { throw error } catch (_: Exception) { null }
+        try { host.openCallInvite(call) } catch (error: CancellationException) { throw error } catch (error: TaoCallerUnchecked) { throw error }
+        catch (_: Exception) { null }
             ?: run { host.callNote("A call whose invite could not be verified was ignored."); null }
 
     private fun beginRinging(host: TaoCallHost, call: TaoCallObject, invite: TaoCallInvite) {
@@ -408,7 +413,8 @@ internal class TaoCallEngine(
     /** The invite of a call a push announced is here. */
     private suspend fun confirm(host: TaoCallHost, call: TaoCallObject) {
         val waiting = session?.takeIf { it.id == call.callId && it.isUnconfirmed } ?: return
-        val invite = if (call.callerAccountId == waiting.peerAccountId) openInvite(host, call) else null
+        // Not checked yet: `ringFromPush` reads the list again until its time is over.
+        val invite = try { if (call.callerAccountId == waiting.peerAccountId) openInvite(host, call) else null } catch (_: TaoCallerUnchecked) { return }
         if (session?.id != call.callId || session?.isUnconfirmed != true || session?.phase != TaoCallPhase.RINGING) return
         if (invite == null) { finish(call.callId, "missed", null); return }
         change(call.callId) { copy(key = invite.key, peerDeviceId = call.callerDeviceId.takeIf(String::isNotEmpty), serverRevision = call.revision,

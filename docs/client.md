@@ -571,8 +571,19 @@ lose their verified mark the same way; their note is the group's key banner when
 none otherwise. A chain that holds but does not contain the pinned key — two chains for one account —
 is held aside with the blocking notice like any other key change, and so is a chain that holds but
 does not continue the one stored with the contact ("Retired keys", Chains). The chain is stored with the
-contact (it is public) and given to the envelope check. A message from a contact signed by a key
-newer than the pinned one makes the client look the contact up again.
+contact (it is public) and given to the envelope check.
+
+A message may be signed by a key newer than the pinned one: the contact reissued its keys after the
+last roster. So a signature that fails is not the last word. The client asks
+`GET /v1/accounts/{id}` about the signer, once per signer and page (inbox, history), and checks the
+envelope again under the pinned key and the chain the answer brought. That chain is taken only when it
+holds and continues the one stored, so the broker alone cannot put another key in its place. What fails
+again is dropped. When the broker does not answer, nothing is known yet: the envelope stays in the
+inbox for the next poll, and a history page skips it. Keys other than the pinned one make the roster
+due at once; it brings the contact's new encryption key and the note above. A call's invite is checked
+the same way, and one that could not be checked is tried again with the next poll while the call rings.
+Not asked about: a v1 envelope out of place, a retired key past its window, and the own account, whose
+new keys `401 key_rotated` brings.
 
 **The own account.** Its chain is kept with the identity's public data (from `GET /v1/devices`,
 the package answer, or the own account lookup) and checks the self-sync copies and the history

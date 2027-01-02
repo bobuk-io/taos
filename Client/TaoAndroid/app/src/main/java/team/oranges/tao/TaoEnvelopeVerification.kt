@@ -107,6 +107,43 @@ internal object TaoEnvelopeVerification {
         return if (verify(envelope.toCore(), signingPublicKey)) Outcome.Verified else Outcome.Failed(SIGNATURE_DOES_NOT_VERIFY)
     }
 
+    /** What asking the broker about a signer again came to. */
+    enum class Lookup {
+        /** Its keys came, and its chain with them. */
+        ANSWERED,
+        /** The broker knows no such account. */
+        GONE,
+        /** No answer: nothing is known about the signer's keys yet. */
+        UNREACHABLE
+    }
+
+    /**
+     * `outcomes`, where every envelope that failed under the key held here is checked once more after asking the broker
+     * about its signer, who may have reissued the keys since (docs/client.md "Key rotation", Contacts): one `lookUp` per
+     * signer, whose answer is newer than the page the envelopes came in. No answer leaves the envelope unchecked, so the
+     * inbox keeps it. Not for a v1 envelope out of place or a retired key past its window, which no newer key changes,
+     * nor for the own account, whose new keys a `401 key_rotated` brings.
+     */
+    suspend fun settle(
+        outcomes: List<Pair<RemoteEnvelope, Outcome>>,
+        ownAccountId: String,
+        fromHistory: Boolean,
+        lookUp: suspend (signer: String) -> Lookup,
+        recheck: suspend (RemoteEnvelope) -> Outcome
+    ): List<Outcome> {
+        val lookups = HashMap<String, Lookup>()
+        return outcomes.map { (envelope, outcome) ->
+            val signer = signer(envelope)
+            if (outcome !is Outcome.Failed || outcome.reason == RETIRED_WINDOW_CLOSED || signer == ownAccountId ||
+                v1Problem(envelope, fromHistory) != null) return@map outcome
+            when (lookups[signer] ?: lookUp(signer).also { lookups[signer] = it }) {
+                Lookup.ANSWERED -> recheck(envelope)
+                Lookup.GONE -> outcome
+                Lookup.UNREACHABLE -> Outcome.UnknownKey
+            }
+        }
+    }
+
     /** What the core's verdict on a signer with a chain comes to (docs/protocol.md "Retired keys"). */
     fun outcome(verdict: EnvelopeKeyVerdict): Outcome = when (verdict) {
         EnvelopeKeyVerdict.CURRENT, EnvelopeKeyVerdict.RETIRED -> Outcome.Verified

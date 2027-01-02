@@ -72,6 +72,10 @@ fn english_text(code: &str, params: &Value) -> String {
         "device.wiped" => format!("{} was ordered to erase itself by {}.", device(), by()),
         "device.removed" => format!("{} was removed from your account by {}.", device(), by()),
         "device.signed_out" => format!("{} signed out of your account.", device()),
+        "devices.forgotten" => format!(
+            "Not used for a long time, so no longer among your devices: {}. A device comes back by itself when TaoS opens on it.",
+            text("devices")
+        ),
         "device.app_lock_off" => format!("The server admin turned off the app lock on {}.", device()),
         "device.app_lock_on" => format!("The server admin turned the app lock back on for {}.", device()),
         "chat.muted" | "chat.unmuted" => {

@@ -8650,6 +8650,8 @@ nonisolated enum TaoSystemMessageText {
             if let device { return deviceSignedOut(device) }
         case "device.removed":
             if let device { return deviceRemoved(device) }
+        case "devices.forgotten":
+            if let devices = message.param("devices") { return devicesForgotten(devices) }
         case "device.app_lock_off":
             if let device { return appLockOff(device) }
         case "device.app_lock_on":
@@ -8702,6 +8704,11 @@ nonisolated enum TaoSystemMessageText {
 
     private static func deviceRemoved(_ device: String) -> String {
         String(localized: "The server admin removed \(device) from your account.", comment: "system_device_removed")
+    }
+
+    private static func devicesForgotten(_ devices: String) -> String {
+        String(localized: "Not used for a long time, so no longer among your devices: \(devices). A device comes back by itself when TaoS opens on it.",
+               comment: "system_devices_forgotten")
     }
 
     private static func deviceSignedOut(_ device: String) -> String {

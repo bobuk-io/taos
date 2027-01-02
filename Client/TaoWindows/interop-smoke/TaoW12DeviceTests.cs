@@ -79,6 +79,8 @@ internal static class TaoW12DeviceTests
             "A payload without its chain says to update TaoS on the other device");
 
         // App-lock system lines (docs/client.md "App lock"): told, in the PC's language.
+        var forgotten = new TaoSystemMessage(1, "devices.forgotten", TaoSystemMessages.Info, new() { ["count"] = "4", ["devices"] = "iPhone ×3, Mac" }, "fallback", 1);
+        Check(TaoSystemMessages.Words(forgotten, "en").Contains("your devices: iPhone ×3, Mac."), "devices.forgotten in English");
         var lockOff = new TaoSystemMessage(1, "device.app_lock_off", TaoSystemMessages.Security, new() { ["label"] = "Kid's phone" }, "fallback", 1);
         Check(TaoSystemMessages.Words(lockOff, "en") == "The server admin turned off the app lock on Kid's phone.", "device.app_lock_off in English");
         Check(TaoSystemMessages.Words(lockOff with { Code = "device.app_lock_on" }, "ru").Contains("снова включил", StringComparison.Ordinal), "device.app_lock_on in Russian");

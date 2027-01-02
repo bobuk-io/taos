@@ -152,6 +152,7 @@ internal fun taoSystemWords(message: TaoSystemMessage, chatName: (String) -> Str
         }
         "device.signed_out" -> device?.let { string(R.string.system_device_signed_out, listOf(it)) }
         "device.removed" -> device?.let { string(R.string.system_device_removed, listOf(it)) }
+        "devices.forgotten" -> param("devices")?.let { string(R.string.system_devices_forgotten, listOf(it)) }
         "device.app_lock_off" -> device?.let { string(R.string.system_app_lock_off, listOf(it)) }
         "device.app_lock_on" -> device?.let { string(R.string.system_app_lock_on, listOf(it)) }
         "account.joined" -> (param("display_name") ?: param("account_id"))?.let { string(R.string.system_account_joined, listOf(it)) }

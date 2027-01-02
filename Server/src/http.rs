@@ -314,7 +314,8 @@ fn router_with_keepalive(
     if let Err(error) = broker.note_pending_hand_overs() {
         eprintln!("pending hand-overs could not be announced: {error:?}");
     }
-    // The broker's housekeeping: devices nobody uses go to sleep (TAO_DEVICE_DORMANT_DAYS).
+    // The broker's housekeeping: devices nobody uses go to sleep (TAO_DEVICE_DORMANT_DAYS) and are
+    // forgotten in the end (TAO_DEVICE_FORGET_DAYS).
     if tokio::runtime::Handle::try_current().is_ok() {
         tokio::spawn(sleep_idle_devices_forever(
             broker.clone(),
@@ -4794,6 +4795,11 @@ fn server_admin_config(broker: &Broker, ai: Option<&AiGateway>) -> Vec<ServerAdm
         ),
         row(
             "general",
+            "TAO_DEVICE_FORGET_DAYS",
+            Some(device_forget_days().to_string()),
+        ),
+        row(
+            "general",
             "TAO_PUSH_NOTIFICATION_MIN_INTERVAL_SECONDS",
             Some(push_notification_min_interval().as_secs().to_string()),
         ),
@@ -5893,6 +5899,18 @@ fn device_dormant_days() -> i64 {
         .unwrap_or(7)
 }
 
+/// 0: devices are never forgotten.
+fn device_forget_days() -> i64 {
+    forget_days(std::env::var("TAO_DEVICE_FORGET_DAYS").ok().as_deref())
+}
+
+fn forget_days(value: Option<&str>) -> i64 {
+    value
+        .and_then(|value| value.trim().parse::<i64>().ok())
+        .filter(|days| (0..=36_500).contains(days))
+        .unwrap_or(60)
+}
+
 /// docs/protocol.md "One event stream per bot": events do not pile up. Swept at start and every
 /// hour.
 const MINI_APP_EVENT_SWEEP_INTERVAL: Duration = Duration::from_secs(3600);
@@ -5910,6 +5928,7 @@ async fn sweep_mini_app_events_forever(broker: Arc<Broker>) {
 
 async fn sleep_idle_devices_forever(broker: Arc<Broker>, live_deliveries: Arc<LiveDeliveryHub>) {
     let days = device_dormant_days();
+    let forget_days = device_forget_days();
     loop {
         match broker.sleep_idle_devices(days * 24 * 3600, &live_deliveries.connected()) {
             Ok(slept) if !slept.is_empty() => {
@@ -5917,6 +5936,15 @@ async fn sleep_idle_devices_forever(broker: Arc<Broker>, live_deliveries: Arc<Li
             }
             Ok(_) => {}
             Err(error) => eprintln!("putting idle devices to sleep failed: {error:?}"),
+        }
+        if forget_days > 0 {
+            match broker.forget_idle_devices(forget_days * 24 * 3600, &live_deliveries.connected()) {
+                Ok(forgotten) if !forgotten.is_empty() => {
+                    println!("devices forgotten after {forget_days} idle days: {forgotten:?}")
+                }
+                Ok(_) => {}
+                Err(error) => eprintln!("forgetting idle devices failed: {error:?}"),
+            }
         }
         tokio::time::sleep(DEVICE_SLEEPER_INTERVAL).await;
     }
@@ -13419,4 +13447,5 @@ mod tests {
     include!("http_mute_tests.rs");
     include!("http_video_call_tests.rs");
     include!("http_sign_out_tests.rs");
+    include!("http_forget_tests.rs");
 }

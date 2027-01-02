@@ -162,6 +162,7 @@ internal static class TaoSystemMessages
                 _ => null
             },
             "device.removed" => device is null ? null : T("system_device_removed", device),
+            "devices.forgotten" => Param("devices") is { } forgotten ? T("system_devices_forgotten", forgotten) : null,
             // docs/client.md "App lock": a device the server admin exempts; Windows has no app lock, the line is told as it is.
             "device.app_lock_off" => device is null ? null : T("system_app_lock_off", device),
             "device.app_lock_on" => device is null ? null : T("system_app_lock_on", device),

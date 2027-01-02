@@ -9,6 +9,7 @@
     <string name="system_device_wiped_admin">%1$s is being erased, as ordered by the server admin.</string>
     <string name="system_device_signed_out">%1$s signed itself out of your account. If it wasn\'t you, check Settings › Devices.</string>
     <string name="system_device_removed">The server admin removed %1$s from your account.</string>
+    <string name="system_devices_forgotten">Not used for a long time, so no longer among your devices: %1$s. A device comes back by itself when TaoS opens on it.</string>
     <string name="system_app_lock_off">The server admin turned off the app lock on %1$s.</string>
     <string name="system_app_lock_on">The server admin turned the app lock back on for %1$s.</string>
     <string name="system_account_joined">%1$s joined the server by invitation.</string>

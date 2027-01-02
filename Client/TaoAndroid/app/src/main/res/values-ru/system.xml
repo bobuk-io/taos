@@ -8,6 +8,7 @@
     <string name="system_device_wiped_admin">%1$s стирается по команде администратора сервера.</string>
     <string name="system_device_signed_out">%1$s: на этом устройстве вышли из вашего аккаунта. Если это были не вы, проверьте Настройки › Устройства.</string>
     <string name="system_device_removed">Администратор сервера отключил %1$s от вашего аккаунта.</string>
+    <string name="system_devices_forgotten">Давно не использовались и больше не числятся среди ваших устройств: %1$s. Устройство вернётся само, если открыть на нём TaoS.</string>
     <string name="system_app_lock_off">Администратор сервера отключил блокировку приложения на %1$s.</string>
     <string name="system_app_lock_on">Администратор сервера снова включил блокировку приложения на %1$s.</string>
     <string name="system_account_joined">%1$s присоединился к серверу по приглашению.</string>

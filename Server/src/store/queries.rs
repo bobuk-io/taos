@@ -39,6 +39,8 @@ pub const ADD_DEVICE_DORMANT_SINCE: &str =
 pub const DEVICE_SEEN: &str = include_str!("../../sql/queries/accounts/device_seen.sql");
 pub const TOUCH_DEVICE: &str = include_str!("../../sql/queries/accounts/touch_device.sql");
 pub const IDLE_DEVICES: &str = include_str!("../../sql/queries/accounts/idle_devices.sql");
+pub const FORGOTTEN_DEVICES: &str =
+    include_str!("../../sql/queries/accounts/forgotten_devices.sql");
 pub const PUT_DEVICE_TO_SLEEP: &str =
     include_str!("../../sql/queries/accounts/put_device_to_sleep.sql");
 pub const DELETE_PUSH_TOKEN: &str =

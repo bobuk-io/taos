@@ -15940,6 +15940,23 @@
         }
       }
     },
+    "Not used for a long time, so no longer among your devices: %@. A device comes back by itself when TaoS opens on it.": {
+      "comment": "system_devices_forgotten",
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Давно не использовались и больше не числятся среди ваших устройств: %@. Устройство вернётся само, если открыть на нём TaoS."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Давно не використовувалися й більше не значаться серед ваших пристроїв: %@. Пристрій повернеться сам, якщо відкрити на ньому TaoS."
+          }
+        }
+      }
+    },
     "Not sent: the server reads %@'s chat, and that was not agreed to.": {
       "comment": "Status line",
       "localizations": {

@@ -266,6 +266,18 @@ addressed to its account since it was last seen that is still kept — exactly w
 it would have found had it never slept. `GET /v1/server-info` counts sleeping
 devices in `stats.dormant_device_count`.
 
+A sleeping device not seen for `TAO_DEVICE_FORGET_DAYS` (default 60, `0` for never) is
+**forgotten**, so reinstalled apps and retired phones do not fill the account's device
+list: its row, push tokens, device key, deliveries and request nonces go. Only when the
+account used another of its devices since: an account nobody has used for so long keeps
+all of them, and bots keep theirs. A device ordered to [erase itself](#remote-wipe) is not forgotten: the
+order waits for it. Forgetting is tidying, not a lock: the account's keys do not become due
+([Key rotation](#key-rotation)), and a forgotten device that is opened again registers with
+`POST /v1/devices` as at every start, under its old id, reads what it missed from the history, and the
+account hears `device.added`. If the keys were reissued in the meantime it was left out, like
+any device that got no package. To lock a device out, erase or remove it. The account gets
+one [system message](#system-messages) `devices.forgotten` for all the devices forgotten at once.
+
 `POST /v1/devices/{device_id}/push-token` is signed by the same device and
 registers a push token, replacing whatever token the device registered before
 (one per device, whatever its platform). An Apple device registers its APNs token:
@@ -3952,6 +3964,7 @@ the account deletes them.
 | `device.wiped` | the account | security | `device_id`, `label`, `by` (`account` or `admin`) | a [wipe](#remote-wipe) is ordered (once per device) |
 | `device.removed` | the account | security | `device_id`, `label`, `by` (`admin`) | the admin [removes a device](#server-admin-accounts-and-devices) |
 | `device.signed_out` | the account | security | `device_id`, `label` | a device [signs itself out](#sign-out) and another active one is left |
+| `devices.forgotten` | the account | info | `count`, and `devices`: their labels as one text, like `iPhone ×3, Mac` | the broker [forgets devices](#registration) not used for `TAO_DEVICE_FORGET_DAYS` |
 | `device.app_lock_off` | the account | security | `device_id`, `label`, `by` (`admin`) | the admin [exempts a device from the app lock](#app-lock-exempt) |
 | `device.app_lock_on` | the account | info | `device_id`, `label`, `by` (`admin`) | the admin ends that exemption |
 | `chat.muted` | the account | info | `chat_id`, `name` (the group's title or the other account's own name; absent for We), `until_ms` or `forever: true`, `by` (`admin`) | the admin [mutes a chat](#muted-chats) for the account |

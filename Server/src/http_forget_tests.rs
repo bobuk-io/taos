@@ -1,0 +1,90 @@
+// docs/protocol.md "Registration": devices not used for TAO_DEVICE_FORGET_DAYS are forgotten, and come
+// back by themselves. Included into `http::tests`, so it shares that module's helpers (and those of
+// http_sign_out_tests.rs, http_device_keys_tests.rs and http_security_tests.rs).
+
+const FORGET_AFTER: i64 = 60 * 24 * 3600;
+
+/// Makes the device one that was last seen `days` ago and sleeps since a week after that.
+fn unused_for(dir: &std::path::Path, device: &HttpIdentity, days: i64) {
+    let seen = crate::clock::unix_millis() - days * 24 * 3600 * 1000;
+    let changed = rusqlite::Connection::open(dir.join("broker.sqlite3"))
+        .unwrap()
+        .execute(
+            "UPDATE devices SET created_at = ?3, last_seen_at = ?3, dormant_since = ?3 + 604800000
+             WHERE account_id = ?1 AND device_id = ?2",
+            rusqlite::params![device.account_id, device.device_id, seen],
+        )
+        .unwrap();
+    assert_eq!(changed, 1);
+}
+
+fn key_of(device: &HttpIdentity) -> (String, String) {
+    (device.account_id.clone(), device.device_id.clone())
+}
+
+#[tokio::test]
+async fn a_device_unused_for_long_is_forgotten_and_comes_back_when_it_is_opened() {
+    let (dir, broker, router, _, phone, mac, _) = wipe_setup("forget", None).await;
+    fcm_token_with(&router, &phone, "fcm-phone", json!({})).await;
+    let key = claim(&router, &phone).await;
+    let none = std::collections::HashSet::new();
+
+    // Not long enough, and then long enough but holding a live socket: it stays.
+    unused_for(&dir, &phone, 59);
+    assert!(broker.forget_idle_devices(FORGET_AFTER, &none).unwrap().is_empty());
+    unused_for(&dir, &phone, 61);
+    assert!(broker.forget_idle_devices(FORGET_AFTER, &std::collections::HashSet::from([key_of(&phone)])).unwrap().is_empty());
+
+    assert_eq!(broker.forget_idle_devices(FORGET_AFTER, &none).unwrap(), vec![key_of(&phone)]);
+    for table in ["devices", "device_push_tokens", "device_deliveries", "request_nonces"] {
+        assert_eq!(rows_of(&dir, table, &phone), 0, "{table}");
+    }
+    assert!(broker.forget_idle_devices(FORGET_AFTER, &none).unwrap().is_empty());
+    // The other device hears it once, quietly; the account's keys are not due.
+    let (_, devices) = call(&router, mac.request("GET", "/v1/devices", "")).await;
+    assert_eq!(devices["devices"].as_array().unwrap().len(), 1, "{devices}");
+    assert_ne!(devices["key_rotation_due"], json!(true));
+    let told = system_messages_of(&router, &mac, "").await["messages"].as_array().unwrap().last().unwrap().clone();
+    assert_eq!(
+        (told["code"].clone(), told["severity"].clone(), told["params"].clone()),
+        (json!("devices.forgotten"), json!("info"), json!({ "count": 1, "devices": "device" })),
+    );
+
+    // Opened again, its app still believes its request key is bound: it is told that it is not, and
+    // registers the same id with the same key, signed by the account.
+    let certificate = certificate_v2(&phone, "alice-phone", &key, &package_key(), 0);
+    let body = json!({ "device_id": "alice-phone", "label": "device", "device_key": certificate }).to_string();
+    assert_eq!(
+        call(&router, v3_request(&phone, Some(&key), "POST", "/v1/devices", &body)).await,
+        (StatusCode::UNAUTHORIZED, json!({ "error": "device_key_unknown" }))
+    );
+    let (status, answer) = call(&router, v3_request(&phone, None, "POST", "/v1/devices", &body)).await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    let (status, inbox) = call(&router, v3_request(&phone, Some(&key), "GET", "/v1/inbox/alice-phone", "")).await;
+    assert_eq!(status, StatusCode::OK, "{inbox}");
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[tokio::test]
+async fn an_account_nobody_uses_keeps_its_devices_and_so_does_an_ordered_wipe() {
+    let (dir, broker, router, _, phone, mac, bob) = wipe_setup("forget-not", None).await;
+    let none = std::collections::HashSet::new();
+    for device in [&phone, &mac, &bob] {
+        unused_for(&dir, device, 400);
+    }
+    assert!(broker.forget_idle_devices(FORGET_AFTER, &none).unwrap().is_empty());
+
+    // The Mac is used again and orders the phone's wipe: the order waits for the phone.
+    let (status, body) = call(&router, mac.request("POST", "/v1/devices/alice-phone/wipe", "{}")).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert!(broker.forget_idle_devices(FORGET_AFTER, &none).unwrap().is_empty());
+    assert_eq!(rows_of(&dir, "devices", &phone), 1);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn the_days_until_a_device_is_forgotten() {
+    for (value, days) in [(None, 60), (Some(" 90 "), 90), (Some("0"), 0), (Some("-1"), 60), (Some("soon"), 60), (Some("99999999999"), 60)] {
+        assert_eq!(super::forget_days(value), days, "{value:?}");
+    }
+}

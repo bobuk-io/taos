@@ -2,6 +2,7 @@ mod app_lock;
 mod blocks;
 mod default_contacts;
 mod deletion;
+mod expiry;
 mod files;
 mod freeze;
 mod orders;

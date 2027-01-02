@@ -292,6 +292,8 @@ struct TaoSystemMessagesTests {
         #expect(message(1, "device.wiped", params: ["label": .string("iPad"), "by": .string("admin")]).words
                 == "iPad is being erased, as ordered by the server admin.")
         #expect(message(1, "device.removed", params: ["label": .string("iPad")]).words == "The server admin removed iPad from your account.")
+        #expect(message(1, "devices.forgotten", severity: "info", params: ["count": .number(4), "devices": .string("iPhone ×3, Mac")]).words
+                == "Not used for a long time, so no longer among your devices: iPhone ×3, Mac. A device comes back by itself when TaoS opens on it.")
         #expect(message(1, "device.app_lock_off", params: ["label": .string("Kid's iPhone"), "by": .string("admin")]).words
                 == "The server admin turned off the app lock on Kid's iPhone.")
         #expect(message(1, "device.app_lock_on", severity: "info", params: ["device_id": .string("kid-phone")]).words

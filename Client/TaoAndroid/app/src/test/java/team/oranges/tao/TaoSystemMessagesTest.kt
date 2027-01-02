@@ -20,7 +20,7 @@ class TaoSystemMessagesTest {
     /** The template's name and its argument, in place of the app's strings. */
     private val names = mapOf(
         R.string.system_device_added to "added", R.string.system_keys_rotated to "rotated", R.string.system_device_wiped_account to "wiped-account",
-        R.string.system_device_wiped_admin to "wiped-admin", R.string.system_device_removed to "removed", R.string.system_device_signed_out to "signed-out", R.string.system_account_joined to "joined",
+        R.string.system_device_wiped_admin to "wiped-admin", R.string.system_device_removed to "removed", R.string.system_devices_forgotten to "forgotten", R.string.system_device_signed_out to "signed-out", R.string.system_account_joined to "joined",
         R.string.system_admin_token_failures to "token", R.string.system_clock_skew to "clock",
         R.string.system_app_lock_off to "lock-off", R.string.system_app_lock_on to "lock-on",
         R.string.system_chat_muted to "muted", R.string.system_chat_muted_until to "muted-until", R.string.system_chat_unmuted to "unmuted"
@@ -60,6 +60,7 @@ class TaoSystemMessagesTest {
         assertEquals("removed(Pixel)", words(line(4, "device.removed", params = mapOf("device_id" to "p", "label" to "Pixel", "by" to "admin"))))
         assertEquals("signed-out(Pixel)", words(line(4, "device.signed_out", params = mapOf("device_id" to "p", "label" to "Pixel"))))
         assertEquals("signed-out(p)", words(line(4, "device.signed_out", params = mapOf("device_id" to "p"))))
+        assertEquals("forgotten(iPhone ×3, Mac)", words(line(4, "devices.forgotten", params = mapOf("count" to "4", "devices" to "iPhone ×3, Mac"))))
         assertEquals("lock-off(Kid's phone)", words(line(4, "device.app_lock_off", params = mapOf("device_id" to "k", "label" to "Kid's phone", "by" to "admin"))))
         assertEquals("lock-on(k)", words(line(4, "device.app_lock_on", params = mapOf("device_id" to "k", "by" to "admin"))))
         assertEquals("joined(Anna)", words(line(5, "account.joined", params = mapOf("account_id" to "abc", "display_name" to "Anna"))))
